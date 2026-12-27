@@ -42,6 +42,8 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #ctx{position:fixed;inset:0;z-index:15;touch-action:none}
 #ctx[hidden],#ctx [hidden]{display:none}
 #ctx div{position:absolute;max-height:calc(100dvh - 16px);overflow-y:auto;width:max-content;max-width:calc(100vw - 16px);background:#fff;color:#111;border:1px solid #111;box-shadow:0 4px 14px #0005;font:16px/1.25 system-ui,sans-serif}
+#ctx .dice{display:grid;grid-template-columns:repeat(5,54px)}#ctx .dice p{grid-column:1/-1}
+#ctx .dice button{padding:0;text-align:center;font:24px/1 Neucha,cursive;border-left:1px solid #c4c4c4}#ctx .dice .last{background:#fff6b8}
 #ctx p{margin:0;padding:12px 16px;max-width:270px}
 #ctx button{display:block;width:100%;min-height:48px;padding:10px 16px;border:0;border-top:1px solid #c4c4c4;background:#fff;color:#111;font:inherit;text-align:left;cursor:pointer}
 #ctx button:first-child{border-top:0}
@@ -71,6 +73,10 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #bar[hidden],#page[hidden],#page [hidden]{display:none!important}
 #bar .act{min-height:36px;padding:4px 10px;font-size:15px;flex:none;white-space:nowrap}
 #bar .back{border-color:transparent;padding:4px 6px}
+#bar .ico,#bar .main{display:flex;align-items:center;gap:7px;line-height:1.1}.ico svg{width:20px;height:20px;flex:none}
+#page .ico{display:inline-flex;align-items:center;gap:8px}
+#bar .who{flex:1;min-width:0;align-self:stretch;padding:0 4px;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer;display:grid;align-content:center}
+#bar .who:hover{background:#fff6b8}.who small::after{content:' ▾'}
 .ttl{flex:1;min-width:0;display:grid;line-height:1.2}
 .ttl b,.ttl small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ttl b{font:19px/1.1 Neucha,cursive}
@@ -101,11 +107,11 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 .box .main{min-height:48px}
 .test{grid-template-columns:1fr auto;align-items:center}
 .test>div{display:grid;gap:6px}
-@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}#bar .back{font-size:26px;line-height:1;padding:4px 10px}#bar .back span{display:none}}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}#bar .back{font-size:26px;line-height:1;padding:4px 10px}#bar .back span{display:none}#bar .ico,#bar .main{white-space:normal;font-size:13px;padding:3px 8px;text-align:left}#bar .ico{width:88px}#bar .main{width:76px}}
 @media(max-width:560px){.test{grid-template-columns:1fr}}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .line .grow{flex:1 1 200px;text-align:left;overflow-wrap:anywhere}
-.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:20px}
+.top{flex-wrap:wrap;display:flex;justify-content:space-between;gap:12px;margin-bottom:20px}
 .box.code{grid-template-columns:1fr auto;align-items:center;margin-top:18px}
 .code b{display:block;font:clamp(40px,11vw,60px)/1 Neucha,cursive;color:var(--pen);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:480px){.box.code{grid-template-columns:1fr}}
@@ -1089,8 +1095,16 @@ const SHOW={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]}; // зав�
 const CUBE=Object.keys(FACE).map(n=>`<i style="transform:${FACE[n]} translateZ(calc(var(--s)/2))">`+Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<b></b>':'<span></span>').join('')+'</i>').join('');
 function d6(){const a=new Uint8Array(1);do crypto.getRandomValues(a);while(a[0]>251);return a[0]%6+1}
 let rolling=null;
-async function roll(k){
-  if(rolling)return;const R=ROLLS[k];if(!R.on())return;
+// Свободно хвърляне: резултатът стои, докато не се натисне, и отива при Dungeon Master
+const MAXDICE=20,diceText=v=>v.length===1?'1 зар: '+v[0]:v.length+' зара: '+v.join(' + ')+' = '+total(v);
+function throwDice(n){store('ax16dice',n);roll('',{n:()=>n,on:()=>true,hold:true,done:(sum,vals)=>{shareRoll(vals);return[String(sum)]}})}
+function askDice(b){
+  if(rolling)return;const a=b.getBoundingClientRect(),last=store('ax16dice');
+  ctxShow(a.left,a.bottom+6,Array.from({length:MAXDICE},(_,i)=>[String(i+1),()=>{ctxHide();throwDice(i+1)},i+1===last?'last':'']),'Колко зара?');ctxBox.classList.add('dice');
+  ctxBox.style.left=Math.max(8,Math.min(a.left,innerWidth-ctxBox.offsetWidth-8))+'px';
+}
+async function roll(k,R=ROLLS[k]){
+  if(rolling)return;if(!R.on())return;
   hide();document.activeElement?.blur?.();
   const box=$('dice'),tray=box.firstElementChild,vals=Array.from({length:R.n()},d6),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const me=rolling={};$('sum').textContent='';box.hidden=false;
@@ -1099,7 +1113,7 @@ async function roll(k){
     const t=document.createElement('div'),c=document.createElement('div');t.className='throw';c.className='cube';c.innerHTML=CUBE;t.append(c);
     const[x,y]=SHOW[v],end=`translateZ(calc(var(--s)/-2)) rotateX(${x}deg) rotateY(${y}deg)`;c.style.transform=end;
     if(!calm){
-      const o={duration:1300+i*170,fill:'backwards'},side=i%2?1:-1,turn=n=>360*(n+Math.floor(Math.random()*2));
+      const o={duration:1300+i*Math.min(170,1200/vals.length),fill:'backwards'},side=i%2?1:-1,turn=n=>360*(n+Math.floor(Math.random()*2));
       spins.push(
         c.animate([{transform:`translateZ(calc(var(--s)/-2)) rotateX(${x+turn(3)}deg) rotateY(${y+side*turn(2)}deg)`},{transform:end}],{...o,easing:'cubic-bezier(.15,.6,.3,1)'}),
         t.animate([{transform:`translate(${side*45}vw,-60vh)`,easing:'ease-in'},{transform:`translate(${side*14}vw,0)`,offset:.4,easing:'ease-out'},{transform:`translate(${side*6}vw,-12vh)`,offset:.58,easing:'ease-in'},{transform:'translate(0,0)',offset:.76,easing:'ease-out'},{transform:'translate(0,-2.5vh)',offset:.86,easing:'ease-in'},{transform:'none'}],o));
@@ -1108,10 +1122,10 @@ async function roll(k){
   }));
   me.skip=()=>spins.forEach(a=>a.finish());
   await Promise.all(spins.map(a=>a.finished.catch(()=>{})));
-  const sum=vals.reduce((a,b)=>a+b,0),[main,note]=R.done(sum),small=document.createElement('small');
+  const sum=vals.reduce((a,b)=>a+b,0),[main,note]=R.done(sum,vals),small=document.createElement('small');
   small.textContent=(vals.length>1?vals.join(' + ')+' = '+sum:'')+(note?(vals.length>1?'. ':'')+note:'');
   $('sum').replaceChildren(main,small);paint();
-  await new Promise(ok=>{me.skip=ok;setTimeout(ok,2600)});
+  await new Promise(ok=>{me.skip=ok;if(!R.hold)setTimeout(ok,2600)});
   box.hidden=true;rolling=null;
 }
 $('dice').onclick=()=>rolling?.skip();
@@ -1225,7 +1239,7 @@ view.addEventListener('dblclick',e=>{if(!e.target.closest('.f,.d,.pm,.roll,.own'
 const ctx=$('ctx'),ctxBox=ctx.firstElementChild;
 let editing=false,mouse=true; // editing: натиснато е поле, в което вече се пише; там остава менюто на браузъра
 function ctxShow(x,y,rows,note){
-  ctxBox.replaceChildren(...(note?[Object.assign(document.createElement('p'),{textContent:note})]:[]),...rows.map(([t,fn,c])=>{
+  ctxBox.className='';ctxBox.replaceChildren(...(note?[Object.assign(document.createElement('p'),{textContent:note})]:[]),...rows.map(([t,fn,c])=>{
     const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c||'';b.onclick=fn;return b}));
   ctx.hidden=false;
   ctxBox.style.left=Math.max(8,Math.min(x,innerWidth-ctxBox.offsetWidth-8))+'px';
@@ -1235,7 +1249,8 @@ const ctxHide=()=>{ctx.hidden=true};
 function ctxOpen(x,y){
   document.activeElement?.blur?.();hide();
   const rows=[];
-  if(dl)rows.push(['Свали листа като PNG',()=>{ctxHide();savePng(dl)}]);
+  if(dl)rows.push(['Свали листа като PDF',()=>{ctxHide();savePdf(dl)}],['Експорт на героя',()=>{ctxHide();exportHero(dl)}]);
+  if(!locked())rows.push(['Импорт на герой',()=>{ctxHide();importHero(x,y)}]);
   if(!locked())rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
   if(mode==='test')rows.push(['Герои…',()=>ctxHeroes(x,y)]);
   ctxShow(x,y,rows);
@@ -1262,7 +1277,7 @@ addEventListener('keydown',e=>{if(!ctx.hidden&&e.key==='Escape')ctxHide()});
 addEventListener('resize',ctxHide);
 
 /* --- картинка --- */
-async function draw(){
+async function draw(type='image/png'){
   const im=await createImageBitmap(await(await fetch('sheet.png')).blob());
   await document.fonts.load('40px Neucha','Аб1').catch(()=>{});
   const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
@@ -1280,18 +1295,67 @@ async function draw(){
     x.font=`${14*k}px ${FONT}`;x.textAlign='right';x.fillText(c.x.g+(b?'+'+b:''),(c.left+c.w-3)*k,y);
   }
   for(const [id,,a,b,r] of DOTS)if(val(id)){x.beginPath();x.arc(a*k,b*k,r*k,0,7);x.fill()}
-  return new Promise(r=>c.toBlob(r,'image/png'));
+  return new Promise(r=>c.toBlob(r,type,.93));
 }
-async function savePng(d){
-  say('Подготвя се картинката…');
-  try{const n=(val('name')||'Герой').replace(/[\\/:*?"<>|]/g,'');await d.save({filename:n+' - дневник.png',data:await draw()});say('')}
-  catch{say('Картинката не е свалена')}
+// PDF от една страница А4 с картинката на листа; файлът е достатъчно прост, за да се сглоби направо
+async function pdf(){
+  const jpg=new Uint8Array(await(await draw('image/jpeg')).arrayBuffer()),im=await createImageBitmap(new Blob([jpg])),PW=595.28,PH=841.89,M=14;
+  const k=Math.min((PW-2*M)/im.width,(PH-2*M)/im.height),w=im.width*k,h=im.height*k,n=x=>x.toFixed(2);
+  const page=`q ${n(w)} 0 0 ${n(h)} ${n((PW-w)/2)} ${n((PH-h)/2)} cm /I Do Q`,hex=[...((val('name')||'Герой')+' - дневник')].map(c=>c.codePointAt(0)<65536?c.codePointAt(0).toString(16).padStart(4,'0'):'').join('');
+  const parts=[],at=[];let len=0;const add=x=>{const b=typeof x==='string'?new TextEncoder().encode(x):x;parts.push(b);len+=b.length};
+  add('%PDF-1.4\n');
+  [['<</Type/Catalog/Pages 2 0 R>>'],['<</Type/Pages/Kids[3 0 R]/Count 1>>'],[`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>`],
+   [`<</Length ${page.length}>>\nstream\n`,page,'\nendstream'],[`<</Type/XObject/Subtype/Image/Width ${im.width}/Height ${im.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,'\nendstream'],
+   [`<</Title<FEFF${hex}>>>`]].forEach((o,i)=>{at.push(len);add(`${i+1} 0 obj\n`);o.forEach(add);add('\nendobj\n')});
+  const x=len;add(`xref\n0 7\n0000000000 65535 f \n${at.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
 }
-window.__draw=draw;
+const fileName=()=>(val('name')||'Герой').replace(/[\\/:*?"<>|]/g,'');
+async function savePdf(d){
+  say('Подготвя се PDF…');
+  try{await d.save({filename:fileName()+' - дневник.pdf',data:await pdf()});say('')}
+  catch{say('PDF файлът не е свален')}
+}
+
+/* --- експорт и импорт на героя --- */
+const HERO=/^(p_(si|l|in|pr|end)|inl|mnl|trl|vitg|vitlvl|own|know[1-5]|spec[1-5])$/;
+async function exportHero(d){
+  const v=copy(heroes[cur].v);delete v.roll;
+  try{await d.save({filename:fileName()+' - герой.json',data:new Blob([JSON.stringify({app:'axiom16sheet',version:1,hero:v},null,1)],{type:'application/json'})})}
+  catch{say('Героят не е свален')}
+}
+// Взема само познатите полета, за да не влезе нищо чуждо от файла
+function readHero(text){
+  let o;try{o=JSON.parse(text)}catch{return null}
+  if(o?.app!=='axiom16sheet'||!o.hero||typeof o.hero!=='object')return null;
+  const v={};for(const[k,x]of Object.entries(o.hero))if((Object.hasOwn(els,k)||HERO.test(k))&&typeof x==='string'&&x&&x.length<=(k==='own'?20000:600))v[k]=x;
+  return Object.keys(v).length?v:null;
+}
+function importHero(x,y){
+  const f=Object.assign(document.createElement('input'),{type:'file',accept:'.json,application/json'}),bad=t=>ctxShow(x,y,[['Добре',ctxHide]],t),into=cur;
+  // iPhone губи поле, което не е в страницата
+  document.querySelector('input[type=file]')?.remove();f.hidden=true;document.body.append(f);
+  f.onchange=async()=>{
+    const file=f.files[0];if(!file)return;
+    const v=file.size<200000?readHero(await file.text().catch(()=>'')):null;
+    if(!v)return bad('Това не е файл с герой. Изберете файл, свален с „Експорт на героя“.');
+    if(cur!==into||locked()||mode!=='test'&&mode!=='game')return;
+    const used=Object.keys(heroes[cur].v).some(k=>k!=='roll');
+    const put1=()=>{
+      ctxHide();if(cur!==into||locked())return;
+      if(mode==='test'&&used)swap(); // в тестовата листовка досегашният герой остава в „Герои…“
+      const h=heroes[cur];h.v=v;h.rev++;h.dirty=true;typed=true;swap(cur);h.asked=true;local();later();
+      tipSay('name','Героят е зареден');
+    };
+    if(mode==='game'&&used)ctxShow(x,y,[['Да, замени героя',put1,'no'],['Отказ',ctxHide]],'Героят ви в тази игра ще се замени с „'+(v.name||'Герой без име')+'“ от файла.');else put1();
+  };
+  f.click();
+}
+window.__draw=draw;window.__pdf=pdf;
 
 /* --- онлайн игра --- */
 // Адресът казва какво се вижда: '' начало, #test тестова листовка, #123456 игра, #123456/играч листовка пред Dungeon Master
-const LIVE=/^(xp|hp|vs|tn|iz|tu|tp|tm|over|(sd|body|head|arms|legs)_na|w[1-3]_u|luck[1-8]|ammo\d+)$/; // същият списък е и в database.rules.json
+const LIVE=/^(roll|xp|hp|vs|tn|iz|tu|tp|tm|over|(sd|body|head|arms|legs)_na|w[1-3]_u|luck[1-8]|ammo\d+)$/; // същият списък е и в database.rules.json
 const page=$('page'),bar=$('bar');
 let fb=null,db=null,uid=null,game=null,sent=null,keep=null,offs=[],goRun=0,online=true;
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
@@ -1346,13 +1410,20 @@ sheet.addEventListener('click',e=>{const f=e.target.closest('.f.no:not(.lock)');
 const go=h=>{if(location.hash===h||!h&&!location.hash)route();else location.hash=h};
 const barBtn=(t,fn,c='')=>act(t,fn,c);
 function setBar(back,title,...right){
-  bar.replaceChildren(Object.assign(act('',back[1],'back'),{ariaLabel:back[0],innerHTML:'‹<span> '+back[0]+'</span>'}),el('span','ttl',...title),...right);
+  const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи и код'}):el('span','ttl',...title);
+  bar.replaceChildren(Object.assign(act('',back[1],'back'),{ariaLabel:back[0],innerHTML:'‹<span> '+back[0]+'</span>'}),who,...right);
 }
 const count=()=>{const L=Object.values(game.data.players||{});return[L.filter(p=>p.ready).length,L.length]};
+const diceBtn=()=>{const b=act('',askDice,'ico');b.innerHTML=ICON+'<span>Хвърли зарове</span>';return b};
+function shareRoll(vals){
+  const t=Date.now()+':'+vals.join(',');
+  // старите правила на сървъра не познават това поле; тогава хвърлянето остава само на екрана
+  if(mode==='game')fb.set(dbAt('sheets/'+game.code+'/'+uid+'/roll'),t).catch(()=>{});
+}
 function playerBar(){
   const p=me(),[r,n]=count(),play=game.data.phase==='play';
   setBar(['Начало',()=>go('')],[el('b','',game.data.name),el('small','',!online?'Няма връзка…':!p.ready?(play?'Играта върви, вие попълвате':'Попълнете героя си'):play?'Играта върви':'Готови '+r+' от '+n)],
-    act('Играчи',b=>roster(b)),p.ready?el('span','badge',play?'В игра':'Готов ✓'):act('Готов за игра',askReady,'main'));
+    diceBtn(),p.ready?el('span','badge',play?'В игра':'Готов ✓'):act('Готов за игра',askReady,'main'));
 }
 function roster(b){
   const r=b.getBoundingClientRect();
@@ -1383,7 +1454,7 @@ function setMode(m){
 }
 function testSheet(){
   setMode('test');
-  setBar(['Начало',()=>go('')],[el('b','','Тестова листовка'),el('small','','Не участва в игра')]);
+  setBar(['Начало',()=>go('')],[el('b','','Тестова листовка'),el('small','','Не участва в игра')],diceBtn());
 }
 const wait=t=>{setMode('home');page.replaceChildren(el('div','in',el('p','lead',t)))};
 async function route(){
@@ -1463,7 +1534,7 @@ const hideBookNow=()=>{if(!book.hidden)closeBook()};
 
 /* Dungeon Master */
 const what=(id,v)=>peek(v,()=>val(id)||calc(id));
-const HIDE=/^(p_|inl$|mnl$|trl$|know|spec|vitlvl)/;
+const HIDE=/^(roll$|p_|inl$|mnl$|trl$|know|spec|vitlvl)/;
 function degrees(v){return peek(v,()=>Object.fromEntries(own().map(x=>[title(x),x.g])))||{}}
 // Какво се е променило между две състояния на листа: [ключ, надпис, преди, сега]
 function changes(a,b){
@@ -1495,6 +1566,7 @@ function note(u,k,label,from,to){
   if(k&&last?.k===k&&Date.now()-last.t<30000){last.to=to;last.t=Date.now();if(last.from===to)L.splice(L.indexOf(last),1);return}
   L.unshift({t:Date.now(),u,p,k,label,from,to});L.length=Math.min(L.length,300);
 }
+const dice=t=>{const v=String(t).split(':')[1]?.split(',').map(Number)||[];return v.length&&v.length<=MAXDICE&&v.every(x=>x>=1&&x<=6)?diceText(v):''};
 // Сравнява с последно видяното, затова показва и промените, станали докато Dungeon Master го е нямало
 function track(){
   if(!game.sheets)return;const P=game.data.players||{},S=game.seen,view0=mode==='view'?snap():null;
@@ -1502,9 +1574,12 @@ function track(){
   for(const u in P){
     const v=game.sheets[u]||{},s=S[u];
     if(!s)note(u,'','влезе в играта');
-    else{for(const c of changes(s.v,v))note(u,...c);if(s.r!==P[u].ready)note(u,'',P[u].ready?'натисна „Готов за игра“':'може пак да променя героя си')}
+    else{for(const c of changes(s.v,v))note(u,...c);
+      if(v.roll&&v.roll!==s.v.roll){const d=dice(v.roll);if(d){note(u,'','хвърли '+d);if(game.live)tipSay(mode==='view'?bar:game.ui?.log||bar,P[u].name+' хвърли '+d)}}
+     if(s.r!==P[u].ready)note(u,'',P[u].ready?'натисна „Готов за игра“':'може пак да променя героя си')}
     S[u]={v,r:P[u].ready};
   }
+  game.live=true;
   store('ax16dm'+game.code,{seen:S,log:game.log});
   if(mode==='view'&&P[game.at]){
     heroes.g.v={...game.sheets[game.at]};paint();
@@ -1527,7 +1602,7 @@ function buildDm(){
   D.state=el('p','lead');D.start=act('Започни играта',b=>fb.set(dbAt('games/'+g.code+'/phase'),'play').catch(()=>tipSay(b,NOPE)),'main');
   D.list=el('div','cards');D.none=el('p','','Още няма играчи. Дайте им кода или връзката.');D.log=el('ul','log');
   page.replaceChildren(el('div','in',
-    el('div','top',act('‹ Начало',()=>go('')),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',()=>fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})),'no')),
+    el('div','top',act('‹ Начало',()=>go('')),diceBtn(),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',()=>fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})),'no')),
     el('h1','',g.data.name),
     el('div','box code',el('div','',el('span','','Код за играчите'),el('b','',g.code.slice(0,3)+' '+g.code.slice(3))),act('Копирай връзката',async b=>{try{await navigator.clipboard.writeText(url);tipSay(b,'Връзката е копирана')}catch{tipSay(b,url)}})),
     el('div','go',D.state,D.start),
