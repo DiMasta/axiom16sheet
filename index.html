@@ -806,6 +806,22 @@ function adopt(d){
 }
 const hot=window.claude?.hot;
 start();
+// Браузърът може да държи старо копие: при отваряне и при връщане в таба се проверява за нова версия
+let checked=0;
+async function fresh(){
+  if(window.claude||!location.protocol.startsWith('http')||document.hidden||Date.now()-checked<5000)return;
+  checked=Date.now();
+  try{
+    const r=await fetch(location.href.split('#')[0],{cache:'no-cache'}),m=r.ok&&r.headers.get('last-modified');
+    if(!m||Date.parse(m)<=Date.parse(document.lastModified)||sessionStorage.getItem('ax16v')===m)return;
+    await r.text(); // новото копие влиза в кеша, преди да се презареди
+    if(rolling||byId[document.activeElement?.id]){checked=0;return} // не прекъсва попълването; пробва при следващото връщане
+    sessionStorage.setItem('ax16v',m);location.reload();
+  }catch{}
+}
+fresh();
+document.addEventListener('visibilitychange',fresh);
+addEventListener('pageshow',e=>{if(e.persisted)fresh()});
 try{
   hot?.snapshot?.(()=>copy({heroes,cur}));
   if(hot?.ready)hot.ready(adopt);else adopt(hot?.data);
