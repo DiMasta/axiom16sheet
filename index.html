@@ -46,6 +46,20 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #ctx button:first-child{border-top:0}
 #ctx button:hover,#ctx button:focus-visible{background:#c4c4c4;outline:0}
 #ctx .no{color:#a01313}
+/* минус и плюс до основните показатели */
+.pm{position:absolute;padding:0;border:0;background:none;cursor:pointer;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pm::before{content:"";position:absolute;inset:-32% -12%}
+.pm svg{display:block;width:100%;height:100%}
+.pm:hover circle,.pm:focus-visible circle{fill:#fff6b8}
+.pm:active svg{transform:scale(.88)}
+.pm:focus-visible{outline:0}
+.pm[aria-disabled=true]{opacity:.3}
+#tip{position:fixed;z-index:12;pointer-events:none;background:#111;color:#fff;border-radius:8px;padding:8px 12px;font:15px/1.3 system-ui,sans-serif;text-align:center;max-width:min(260px,calc(100vw - 16px));box-shadow:0 4px 14px #0006}
+#tip[hidden]{display:none}
+#tip b{display:block;font:26px/1.1 Neucha,cursive;font-variant-numeric:tabular-nums}
+#tip i{font-style:normal;margin-left:.4em;color:#ffb3a7}
+#tip i.up{color:#a9e8a0}
+#tip small{display:block;color:#ccc;font-size:12px}
 /* зарове */
 .roll{position:absolute;padding:0;border:0;background:none;cursor:pointer;z-index:1}
 .roll[hidden]{display:none}
@@ -67,6 +81,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 <div id="view"><main id="sheet"><img src="sheet.png" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><span id="st" role="status"></span></main></div>
 <button id="more" type="button" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
 <div id="ctx" hidden><div role="group" aria-label="Действия с листа"></div></div>
+<div id="tip" role="status" hidden></div>
 <div id="dice" hidden><div class="t"></div><p id="sum" role="status"></p></div>
 <div id="menu" role="listbox" hidden></div>
 <script>
@@ -343,6 +358,8 @@ const CALC={
 const W=571,H=944,$=i=>document.getElementById(i),sheet=$('sheet'),menu=$('menu');
 const pc=(v,t)=>(v/t*100)+'%';
 const byId={},els={};
+const STATS=['si','l','in','pr','end']; // само те се вдигат с Точки за Развитие
+const FIXED=['sk','vital']; // определят се от расата и не се купуват
 const mctx=document.createElement('canvas').getContext('2d');
 const FONT='Neucha,"Comic Sans MS",cursive';
 let heroes={},cur=null,col=null,ready=false;
@@ -350,7 +367,7 @@ let heroes={},cur=null,col=null,ready=false;
 for(const [id,label,x,y,w,h,t,o] of FIELDS){
   const f=byId[id]={id,label,x,y,w,h,t,o,center:t!=='t'||w<70};
   const b=document.createElement('div'),e=document.createElement('input');
-  b.className='f'+(f.center?' c':'')+((t!=='t'||o)&&w>21?' m':'');
+  b.className='f'+(f.center?' c':'')+((t!=='t'||o)&&w>21&&!FIXED.includes(id)?' m':'');
   b.style.cssText=`left:${pc(x,W)};top:${pc(y,H)};width:${pc(w,W)};height:${pc(h,H)}`;
   e.id=id;e.setAttribute('aria-label',label);e.title=label;e.autocomplete='off';e.spellcheck=false;
   if(t!=='t')e.inputMode='numeric';
@@ -366,7 +383,8 @@ for(const [id,label,x,y,r] of DOTS){
 // Копие: средата може да замрази обекта, който ѝ даваме или получаваме, и тогава писането се губи
 const copy=o=>JSON.parse(JSON.stringify(o));
 const val=id=>(cur&&heroes[cur]?.v[id])||'';
-const num=id=>{const m=(val(id)||calc(id)).trim().match(/^[+-]?\d+([.,]\d+)?(?=$|\s|[а-я])/i);return m?+m[0].replace(',','.'):NaN};
+let trace=null; // при нужда събира кои полета е прочела една сметка
+const num=id=>{trace?.add(id);const m=(val(id)||calc(id)).trim().match(/^[+-]?\d+([.,]\d+)?(?=$|\s|[а-я])/i);return m?+m[0].replace(',','.'):NaN};
 function calc(id){const c=CALC[id];if(!c)return'';const r=c[1](...c[0].map(num));return typeof r==='string'?r:isNaN(r)?'':String(F(r))}
 // Размер на шрифта, който побира текста в полето
 function fit(f,s){
@@ -381,6 +399,7 @@ function paint(){
     const p=calc(f.id);if(e.placeholder!==p)e.placeholder=p;
     e.style.fontSize=fit(f,e.value||p)/W*100+'cqw';
   }
+  for(const k in PM)PM[k][0].setAttribute('aria-disabled',!(num(k)>(race()?.[k][0]??0)));
   for(const k in ROLLS)ROLLS[k].btn.hidden=!ROLLS[k].on();
   for(const [id] of DOTS)els[id].setAttribute('aria-pressed',!!val(id));
 }
@@ -461,12 +480,81 @@ function heroMenu(){
   return M;
 }
 
+/* --- Точки за Развитие --- */
+// Всяко +1 струва новата стойност, над расовия максимум двойно (стр. 21–22). Връщането е на същата цена, до расовия минимум
+function price(id,a,b){
+  if(a>b)return-price(id,b,a);
+  const[lo,hi]=race()?.[id]||[0,Infinity];let s=0;
+  for(let n=F(a)+1;n<=b;n++)if(n>lo)s+=n>hi?2*n:n;
+  return s;
+}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tip=$('tip');let tipTimer,tipNow=null,tipRun=0;
+function tipAt(id){
+  tip.hidden=false;const a=els[id].getBoundingClientRect(),t=tip.getBoundingClientRect();
+  tip.style.left=Math.max(8,Math.min(a.left+a.width/2-t.width/2,innerWidth-t.width-8))+'px';
+  tip.style.top=(a.top-t.height-10>4?a.top-t.height-10:a.bottom+10)+'px';
+  clearTimeout(tipTimer);tipTimer=setTimeout(()=>{tip.hidden=true;tipNow=null},2600);
+}
+function tipSay(id,text){tipRun++;tipNow=null;tip.textContent=text;tipAt(id)}
+// Показва показателя и как се променят ТР
+function tipSpend(id,a,b,t0,t1){
+  const el=(n,t,c)=>Object.assign(document.createElement(n),{textContent:t,className:c||''}),n=document.createElement('span'),big=el('b','ТР '),d=t1-t0;
+  const next=price(id,b,b+1),from=tipNow??t0,run=++tipRun,t=performance.now();
+  big.append(n,el('i',(d>0?'+':'−')+Math.abs(d),d>0?'up':''));
+  tip.replaceChildren(byId[id].label+' '+a+' → '+b,big,el('small','Следващо +1: '+next+' ТР'+(b>=(race()?.[id]?.[1]??Infinity)?' (над максимума)':'')));
+  const step=now=>{if(run!==tipRun)return;const k=calm()?1:Math.min(1,(now-t)/650);tipNow=Math.round(from+(t1-from)*(1-(1-k)**3));n.textContent=tipNow;if(k<1)requestAnimationFrame(step)};
+  n.textContent=t1;tipAt(id);step(t);
+}
+// Полетата, чиято сметка минава през даден показател
+function users(id){
+  const L=[];
+  for(const k in CALC)if(k!==id&&byId[k]&&!val(k)){trace=new Set();try{if(calc(k)!==''&&trace.has(id))L.push(k)}finally{trace=null}}
+  return L;
+}
+const glow=(id,c)=>{const e=els[id].parentNode;e.getAnimations().forEach(a=>a.cancel());e.animate([{background:c,boxShadow:'0 0 0 .35cqw '+c},{background:c,boxShadow:'0 0 0 .35cqw '+c,offset:.6},{background:'transparent',boxShadow:'0 0 0 .35cqw transparent'}],{duration:2600,easing:'ease-out'})};
+// Променя основен показател: плаща с ТР, оцветява зависимите. strict: без записани ТР не продължава
+function setStat(id,text,strict){
+  const m=text.trim().match(/^\d+/),a=num(id),b=text.trim()?(m?+m[0]:NaN):base(id)();
+  const back=()=>{els[id].value=val(id);paint()};
+  if(isNaN(a)||isNaN(b)||a===b){put(id,text.trim());return paint()}
+  const cost=price(id,a,b),has=val('tr')!=='',t0=num('tr')||0;
+  if(!has&&strict){back();glow('tr','#ffd54a');return tipSay(id,num('lvl')?'Запишете колко ТР имате в „Неразпр. ТР“':'Първо хвърлете началните ТР със зарчето до „Неразпр. ТР“')}
+  if(has&&cost>0&&cost>t0){back();glow('tr','#ff9d8f');return tipSay(id,byId[id].label+' '+b+' струва '+cost+' ТР, а имате '+t0)}
+  const L=users(id),old=L.map(k=>calc(k));
+  put(id,text.trim());els[id].value=val(id);
+  if(has&&cost){put('tr',String(t0-cost));els.tr.value=val('tr')}
+  paint();
+  for(const k in els)els[k].parentNode.getAnimations().forEach(x=>x.cancel()); // свети само последната промяна
+  const up=b>a?'#8fdc84':'#ffb08a';
+  glow(id,up);L.forEach((k,i)=>glow(k,calc(k)!==old[i]?up:'#ffe58a')); // бледожълто: зависи, но още не се е променило
+  if(has&&cost){glow('tr','#ffd54a');tipSpend(id,a,b,t0,t0-cost)}
+  else if(cost)tipSay(id,byId[id].label+' '+a+' → '+b+'. „Неразпр. ТР“ е празно, затова нищо не е платено');
+}
+const PM={};
+for(const id of STATS){
+  const f=byId[id];PM[id]=[-1,1].map((d,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='pm';b.id=(d<0?'minus_':'plus_')+id;
+    b.setAttribute('aria-label',f.label+(d<0?': намали с 1':': увеличи с 1'));
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="#fff" stroke="#111" stroke-width="2"/><path d="M6.5 12h11'+(d>0?'M12 6.5v11':'')+'" stroke="#111" stroke-width="2.6" fill="none"/></svg>';
+    b.style.cssText=`left:${pc(f.x+f.w+6+i*27,W)};top:${pc(f.y+f.h/2-10.5,H)};width:${pc(21,W)};height:${pc(21,H)}`;
+    b.onclick=()=>{
+      const n=num(id),lo=race()?.[id][0]??0;
+      if(isNaN(n))return tipSay(id,'Първо изберете раса');
+      if(d<0&&n<=lo)return tipSay(id,lo+' е най-ниската стойност за тази раса');
+      setStat(id,String(n+d),true);
+    };
+    sheet.append(b);return b});
+}
+
 /* --- хвърляне на зарове --- */
 const setTo=(id,v)=>{put(id,String(v));els[id].value=String(v)};
 const vitLvl=()=>val('vit')?+(val('vitlvl')||num('lvl')||0):0; // нивото, до което Жизнеността вече е хвърлена
 const ROLLS={
   beauty:{at:[406,192,16],n:()=>3,name:'Красота',on:()=>true,done:(sum)=>{setTo('beauty',sum);return['Красота '+sum]}},
-  tr:{at:[499,136,12],n:()=>6,name:'Начални Точки за Развитие',on:()=>!val('tr')&&!num('lvl'),done:sum=>{setTo('tr',160+sum);return['160 + '+sum+' = '+(160+sum),'Точки за Развитие']}},
+  tr:{at:[499,136,12],n:()=>6,name:'Начални Точки за Развитие',on:()=>!val('tr')&&!num('lvl'),done:sum=>{
+    const used=STATS.reduce((a,k)=>a+(val(k)&&race()?price(k,race()[k][0],num(k)):0),0),all=160+sum; // показателите, вдигнати преди хвърлянето
+    setTo('tr',all-used);return used?[all+' − '+used+' = '+(all-used),'Точки за Развитие: 160 + '+sum+', минус вече вдигнатите показатели']:['160 + '+sum+' = '+all,'Точки за Развитие']}},
   // стр. 138: при ново ниво Жизненост + Виталност + (СИ/4) зара
   vit:{at:[84,193,16],n:()=>F(num('si')/4),name:'Жизненост за ново ниво',
     on:()=>vitLvl()<(num('lvl')||0)&&![num('si'),num('vital'),val('vit')?num('vit'):base('vit')()].some(isNaN),
@@ -524,6 +612,7 @@ function items(f,q){
   const part=f.id.slice(0,-3),off=o=>val(f.id)?[['Махни',gear(part,o),'w a']]:[];
   if(f.id.endsWith('_za')&&ARMOR[part])return[...ARMOR[part].map(([n,za,ab,us,og])=>[n+': '+za+', '+ab,gear(part,{za,ab,us,og})]),...off({za:'',ab:'',us:'',na:'',og:''})];
   if(f.id==='sd_za'){const p=F(num('pr')/4);if(!isNaN(p))return[...SHIELDS.map(([n,k,us])=>[n+': '+(p+k)+', уст. '+us,gear('sd',{za:p+k,ab:'100%',us})]),...off({za:'',ab:'',us:'',na:''})]}
+  if(FIXED.includes(f.id))return val(f.id)&&race()?[['По раса: '+race()[f.id],()=>pick('')]]:[];
   if(f.t==='s')return[-10,-5,-1,1,5,10].map(d=>[(d>0?'+':'−')+Math.abs(d),()=>pick(null,d)]);
   if(f.t==='n'){const g=race()?.[f.id],[a,b]=RANGE[f.id]||(Array.isArray(g)?g:[0,29]);return Array.from({length:b-a+1},(_,i)=>[String(a+i),()=>pick(String(a+i))])}
   let L=f.o==='raceskill'?RACES[val('race')]||[...new Set(Object.values(RACES).flat())]:LISTS[f.o]||[];
@@ -556,14 +645,18 @@ function place(){
 function hide(){if(open){els[open.id].setAttribute('aria-expanded','false');els[open.id].removeAttribute('aria-activedescendant')}open=null;menu.hidden=true}
 function pick(t,d){
   const f=open,e=els[f.id];
+  if(STATS.includes(f.id)){setStat(f.id,t);return hide()}
   e.value=d?String((num(f.id)||0)+d):t;
   put(f.id,e.value);paint();
   if(d)show(f);else hide();
 }
 sheet.addEventListener('focusin',e=>{const f=byId[e.target.id];f?show(f,els[f.id].value):hide()});
 sheet.addEventListener('click',e=>{const f=byId[e.target.id];if(f&&menu.hidden)show(f,els[f.id].value)});
-sheet.addEventListener('focusout',e=>{hide();sure=false;if(byId[e.target.id]){put(e.target.id,e.target.value);paint()}});
-sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;put(f.id,e.target.value);paint();if(f.id==='name')hide();else if(f.t==='t')show(f,e.target.value)});
+sheet.addEventListener('focusout',e=>{hide();sure=false;settle(e.target)});
+// Основните показатели се записват чак накрая, за да не се плаща за всяка натисната цифра
+function settle(e){if(STATS.includes(e.id)){if(e.value.trim()!==val(e.id))setStat(e.id,e.value)}else if(byId[e.id]){put(e.id,e.value);paint()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)settle(document.activeElement)});
+sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;if(!STATS.includes(f.id))put(f.id,e.target.value);paint();if(f.id==='name')hide();else if(f.t==='t')show(f,e.target.value)});
 sheet.addEventListener('keydown',e=>{
   const f=byId[e.target.id];if(!f)return;
   const o=menu.children,n=o.length,g=menu.className?6:1;
@@ -605,7 +698,7 @@ view.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
 let gz=1;
 view.addEventListener('gesturestart',e=>{e.preventDefault();gz=zoom});
 view.addEventListener('gesturechange',e=>{e.preventDefault();if(!pinch)zoomTo(gz*e.scale,e.clientX,e.clientY)});
-view.addEventListener('dblclick',e=>{if(!e.target.closest('.f,.d'))zoomTo(zoom>1?1:2.2,e.clientX,e.clientY)});
+view.addEventListener('dblclick',e=>{if(!e.target.closest('.f,.d,.pm,.roll'))zoomTo(zoom>1?1:2.2,e.clientX,e.clientY)});
 
 /* --- скрито меню: бледият бутон долу вляво или десен бутон на мишката --- */
 const ctx=$('ctx'),ctxBox=ctx.firstElementChild;
