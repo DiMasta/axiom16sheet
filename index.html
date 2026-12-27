@@ -46,6 +46,10 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #ctx button:first-child{border-top:0}
 #ctx button:hover,#ctx button:focus-visible{background:#c4c4c4;outline:0}
 #ctx .no{color:#a01313}
+/* изчислени показатели: само се четат, натискането обяснява откъде идват */
+.f.lock{cursor:help}
+.f.lock input{pointer-events:none}
+.f.lock:hover{background:none}
 /* минус и плюс до основните показатели */
 .pm{position:absolute;padding:0;border:0;background:none;cursor:pointer;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pm::before{content:"";position:absolute;inset:-32% -12%}
@@ -299,7 +303,8 @@ const WEAPONS={
 };
 const gun=i=>WEAPONS[val('w'+i+'_n')];
 const hit=i=>{const w=gun(i);return w?num(w[0])+F(num(w[1])/2)+num(w[6]?'sh_b':'me_b'):NaN};
-const first=far=>()=>{const i=[1,2,3].find(i=>gun(i)&&!!gun(i)[6]===far);return i?hit(i):NaN};
+// Оръжие извън списъка се брои за ръкопашно; АТ може да е написана на ръка
+const first=far=>()=>{const i=[1,2,3].find(i=>val('w'+i+'_n')&&!!gun(i)?.[6]===far);return i?num('w'+i+'_at'):NaN};
 const cell=k=>i=>()=>gun(i)?String(gun(i)[k]):NaN;
 // Обсегът на лъковете и прашката е число по Силата
 const reach=i=>()=>{const w=gun(i);return !w?NaN:typeof w[4]==='number'?w[4]*num('si'):w[4]};
@@ -330,14 +335,26 @@ const F=Math.floor;
 const mod=v=>v>0?Math.max(1,Math.ceil(Math.log2(v/50)-1e-9)+1):NaN; // стр. 18
 const dmg=si=>{if(si<=10)return 0;const x=F(si/10),y=si%10;return x*y+5*x*(x-1)}; // стр. 34
 const skills=i=>()=>(RACES[val('race')]||[]).slice(i,i+2).join(', ');
+// Жизненост, добавена на всяко достигнато ниво („13,16“). По-старите записи пазят само общото число
+const nums=id=>raw(id)?raw(id).split(',').map(Number):[];
+function gains(){
+  if(raw('vitg'))return nums('vitg');
+  const n=+raw('vitlvl')||0,d=+raw('vit')-base('vit')();
+  return n>0&&d>0?[d,...Array(n-1).fill(0)]:[];
+}
+// Интелектът при достигането на всяко ниво; липсващите се допълват с днешния
+function minds(n){const L=nums('inl').slice(0,n);while(L.length<n)L.push(num('in'));return L}
+// Степента на умение, записано като „Плувец (6)“ в „Способности и познания“
+const skill=n=>{for(let i=1;i<6;i++){const m=raw('know'+i).match(new RegExp(n+'\\s*\\(?\\+?\\s*(\\d+)','i'));if(m)return+m[1]}return 0};
+const total=L=>L.reduce((a,b)=>a+b,0);
 const CALC={
  vital:[[],base('vital')], sk:[[],base('sk')],
  ...Object.fromEntries(['si','l','in','pr','end'].map(k=>[k,[[],base(k)]])),
- vit:[['lvl'],n=>n?NaN:base('vit')()], // след нулево ниво Жизнеността зависи от хвърлени зарове
+ vit:[['lvl'],n=>base('vit')()+total(gains().slice(0,n))],
  mz:[['lvl'],n=>base('mz')()+(val('race')==='Гущероид'?F(n/4):0)],
  uo:[['vital'],a=>a+plus('uo')],
- swim:[['si'],a=>F(a/2)+plus('swim')], climb:[['si'],a=>F(a/2)+plus('climb')], jump:[['si'],a=>a],
- ride:[['l'],a=>F(a/2)+plus('ride')], sneak:[['l','pr'],(a,b)=>(a+b)/2], smell:[[],()=>race()?plus('smell'):NaN],
+ swim:[['si'],a=>F(a/2)+plus('swim')+skill('Плувец')], climb:[['si'],a=>F(a/2)+plus('climb')+skill('Катерач')], jump:[['si'],a=>a],
+ ride:[['l'],a=>F(a/2)+plus('ride')+skill('Ездач')], sneak:[['l','pr'],(a,b)=>(a+b)/2], smell:[[],()=>race()?plus('smell'):NaN],
  ...Object.fromEntries([1,2,3].flatMap(i=>[['at',()=>hit(i)],['td',cell(2)(i)],['d',cell(3)(i)],['r',reach(i)],['mr',cell(5)(i)]].map(([k,f])=>['w'+i+'_'+k,[[],f]]))),
  me_w:[[],first(false)], sh_w:[[],first(true)],
  height:[[],body(0)], weight:[[],body(1)],
@@ -348,7 +365,7 @@ const CALC={
  bd:[['si'],dmg], grab:[['si'],a=>3*a], res:[['pr'],a=>3*a], alert:[['pr'],a=>a/2],
  will:[['si','in'],(a,b)=>(a+b)/2], psu:[['pr','in'],(a,b)=>(a+b)/2],
  mu:[['in','lvl'],(a,b)=>(a+b)/2], ma:[['mu'],a=>a/3],
- mana:[['in','lvl'],(a,n)=>n?NaN:a], // след нулево ниво маната се трупа на ръка
+ mana:[['lvl'],n=>{const L=minds(n);return n?L[0]+total(L):num('in')}],
  carry:[['si'],a=>a*a/5], charm:[['beauty','in'],(a,b)=>(a+b)/2],
  un_b:[['lvl'],n=>n/2], wr_b:[['lvl'],n=>n/2], me_b:[['lvl'],n=>n/2], sh_b:[['lvl'],n=>n/2],
  un_l:[['pr','l','un_b'],(a,b,c)=>a+F(b/2)+c], un_h:[['pr','si','un_b'],(a,b,c)=>a+F(b/2)+c], wr_t:[['si','l','wr_b'],(a,b,c)=>a+F(b/2)+c],
@@ -359,7 +376,17 @@ const W=571,H=944,$=i=>document.getElementById(i),sheet=$('sheet'),menu=$('menu'
 const pc=(v,t)=>(v/t*100)+'%';
 const byId={},els={};
 const STATS=['si','l','in','pr','end']; // само те се вдигат с Точки за Развитие
-const FIXED=['sk','vital']; // определят се от расата и не се купуват
+// Определят се от расата или се смятат от други показатели, затова не се пишат на ръка
+const LOCK={
+  sk:'определя се от расата',vital:'определя се от расата',mz:'определя се от расата',smell:'определя се от расата',
+  vit:'от расата; на всяко ново ниво + Виталност + (СИ/4) зара, хвърлят се със зарчето',mana:'Интелектът; на всяко ново ниво се добавя още веднъж',
+  mr:'според височината',mt:'според теглото',next:'(Ниво + 1) × 1000',
+  carry:'СИ × СИ / 5',react:'Скорост + Ниво',charm:'(Красота + ИН) / 2',td:'(Скорост + Л) / 2',alert:'ПР / 2',
+  psu:'(ИН + ПР) / 2',uo:'Виталността, плюс бонус от расата',will:'(ИН + СИ) / 2',mu:'(ИН + Ниво) / 2',ma:'МУ / 3',
+  un_h:'ПР + СИ/2 + бонус',un_l:'ПР + Л/2 + бонус',wr_t:'СИ + Л/2 + бонус',me_w:'АТ на първото ръкопашно оръжие от таблицата',sh_w:'АТ на първото стрелково оръжие от таблицата',
+  bz:'Л + Ниво/2',stab:'Л + Ниво/2',bd:'според Силата, над 10',grab:'3 × СИ',res:'3 × ПР',
+  swim:'СИ/2, плюс расата и „Плувец“',climb:'СИ/2, плюс расата и „Катерач“',ride:'Л/2, плюс расата и „Ездач“',sneak:'(Л + ПР) / 2',jump:'равен на Силата'
+};
 const mctx=document.createElement('canvas').getContext('2d');
 const FONT='Neucha,"Comic Sans MS",cursive';
 let heroes={},cur=null,col=null,ready=false;
@@ -367,11 +394,12 @@ let heroes={},cur=null,col=null,ready=false;
 for(const [id,label,x,y,w,h,t,o] of FIELDS){
   const f=byId[id]={id,label,x,y,w,h,t,o,center:t!=='t'||w<70};
   const b=document.createElement('div'),e=document.createElement('input');
-  b.className='f'+(f.center?' c':'')+((t!=='t'||o)&&w>21&&!FIXED.includes(id)?' m':'');
+  b.className='f'+(f.center?' c':'')+((t!=='t'||o)&&w>21&&!LOCK[id]?' m':'')+(LOCK[id]?' lock':'');
   b.style.cssText=`left:${pc(x,W)};top:${pc(y,H)};width:${pc(w,W)};height:${pc(h,H)}`;
   e.id=id;e.setAttribute('aria-label',label);e.title=label;e.autocomplete='off';e.spellcheck=false;
   if(t!=='t')e.inputMode='numeric';
   if(t!=='t'||o){e.setAttribute('role','combobox');e.setAttribute('aria-expanded','false');e.setAttribute('aria-controls','menu')}
+  if(LOCK[id]){e.readOnly=true;e.tabIndex=-1;for(const a of['role','aria-expanded','aria-controls'])e.removeAttribute(a);b.onclick=()=>tipSay(id,label+': '+LOCK[id])}
   b.append(e);sheet.append(b);els[id]=e;
 }
 for(const [id,label,x,y,r] of DOTS){
@@ -382,7 +410,8 @@ for(const [id,label,x,y,r] of DOTS){
 }
 // Копие: средата може да замрази обекта, който ѝ даваме или получаваме, и тогава писането се губи
 const copy=o=>JSON.parse(JSON.stringify(o));
-const val=id=>(cur&&heroes[cur]?.v[id])||'';
+const raw=id=>(cur&&heroes[cur]?.v[id])||'';
+const val=id=>LOCK[id]?'':raw(id);
 let trace=null; // при нужда събира кои полета е прочела една сметка
 const num=id=>{trace?.add(id);const m=(val(id)||calc(id)).trim().match(/^[+-]?\d+([.,]\d+)?(?=$|\s|[а-я])/i);return m?+m[0].replace(',','.'):NaN};
 function calc(id){const c=CALC[id];if(!c)return'';const r=c[1](...c[0].map(num));return typeof r==='string'?r:isNaN(r)?'':String(F(r))}
@@ -399,6 +428,7 @@ function paint(){
     const p=calc(f.id);if(e.placeholder!==p)e.placeholder=p;
     e.style.fontSize=fit(f,e.value||p)/W*100+'cqw';
   }
+  for(const k of STATS)els[k].readOnly=!race();
   for(const k in PM)PM[k][0].setAttribute('aria-disabled',!(num(k)>(race()?.[k][0]??0)));
   for(const k in ROLLS)ROLLS[k].btn.hidden=!ROLLS[k].on();
   for(const [id] of DOTS)els[id].setAttribute('aria-pressed',!!val(id));
@@ -413,9 +443,8 @@ let typed=false;
 function put(id,v){
   typed=true;
   const h=heroes[cur];if((h.v[id]||'')===v)return;
-  if(id==='lvl'&&h.v.vit&&h.v.vitlvl===undefined)h.v.vitlvl=String(num('lvl')||0);
+  if(id==='lvl'){const L=minds(num('lvl')||0),n=parseInt(v)||0;if(L.some(isNaN)||isNaN(num('in')))delete h.v.inl;else{while(L.length<n)L.push(num('in'));h.v.inl=L.slice(0,n).join(',')}}
   if(v)h.v[id]=v;else delete h.v[id];
-  if(id==='vit'){if(v)h.v.vitlvl=String(num('lvl')||0);else delete h.v.vitlvl}
   h.rev++;h.dirty=true;const ok=local();
   if(!ok&&!col)say('Героят не може да се запази в този браузър');
   later();
@@ -539,7 +568,7 @@ for(const id of STATS){
 
 /* --- хвърляне на зарове --- */
 const setTo=(id,v)=>{put(id,String(v));els[id].value=String(v)};
-const vitLvl=()=>val('vit')?+(val('vitlvl')||num('lvl')||0):0; // нивото, до което Жизнеността вече е хвърлена
+const vitLvl=()=>gains().length; // за колко нива вече е хвърлено
 const ROLLS={
   beauty:{at:[406,192,16],n:()=>3,name:'Красота',on:()=>true,done:(sum)=>{setTo('beauty',sum);return['Красота '+sum]}},
   tr:{at:[499,136,12],n:()=>6,name:'Начални Точки за Развитие',on:()=>!val('tr')&&!num('lvl'),done:sum=>{
@@ -547,12 +576,12 @@ const ROLLS={
     setTo('tr',all-used);return used?[all+' − '+used+' = '+(all-used),'Точки за Развитие: 160 + '+sum+', минус вече вдигнатите показатели']:['160 + '+sum+' = '+all,'Точки за Развитие']}},
   // стр. 138: при ново ниво Жизненост + Виталност + (СИ/4) зара
   vit:{at:[84,193,16],n:()=>F(num('si')/4),name:'Жизненост за ново ниво',
-    on:()=>vitLvl()<(num('lvl')||0)&&![num('si'),num('vital'),val('vit')?num('vit'):base('vit')()].some(isNaN),
+    on:()=>vitLvl()<(num('lvl')||0)&&![num('si'),num('vital'),base('vit')()].some(isNaN),
     done:sum=>{
-      const to=vitLvl()+1,was=val('vit')?num('vit'):base('vit')(),v=num('vital'),now=was+v+sum,hp=val('hp');
-      setTo('vit',now);heroes[cur].v.vitlvl=String(to);if(hp)setTo('hp',num('hp')+v+sum);local();
+      const L=gains(),to=L.length+1,was=base('vit')()+total(L),v=num('vital'),now=was+v+sum,hp=val('hp');
+      put('vitg',[...L,v+sum].join(','));if(hp)setTo('hp',num('hp')+v+sum);
       return[was+' + '+v+' + '+sum+' = '+now,'Жизненост за '+to+'. ниво: досегашна + Виталност + зарове'];
-    }}
+  }}
 };
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#fff" stroke="#111" stroke-width="2.4"/><g fill="#111"><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></g></svg>';
 for(const k in ROLLS){
@@ -601,7 +630,6 @@ function items(f,q){
   const part=f.id.slice(0,-3),off=o=>val(f.id)?[['Махни',gear(part,o),'w a']]:[];
   if(f.id.endsWith('_za')&&ARMOR[part])return[...ARMOR[part].map(([n,za,ab,us,og])=>[n+': '+za+', '+ab,gear(part,{za,ab,us,og})]),...off({za:'',ab:'',us:'',na:'',og:''})];
   if(f.id==='sd_za'){const p=F(num('pr')/4);if(!isNaN(p))return[...SHIELDS.map(([n,k,us])=>[n+': '+(p+k)+', уст. '+us,gear('sd',{za:p+k,ab:'100%',us})]),...off({za:'',ab:'',us:'',na:''})]}
-  if(FIXED.includes(f.id))return val(f.id)&&race()?[['По раса: '+race()[f.id],()=>pick('')]]:[];
   if(f.t==='s')return[-10,-5,-1,1,5,10].map(d=>[(d>0?'+':'−')+Math.abs(d),()=>pick(null,d)]);
   if(f.t==='n'){const g=race()?.[f.id],[a,b]=RANGE[f.id]||(Array.isArray(g)?g:[0,29]);return Array.from({length:b-a+1},(_,i)=>[String(a+i),()=>pick(String(a+i))])}
   let L=f.o==='raceskill'?RACES[val('race')]||[...new Set(Object.values(RACES).flat())]:LISTS[f.o]||[];
@@ -613,6 +641,7 @@ function items(f,q){
 function join(q,k,x){const a=q.split(',').map(t=>t.trim()).filter(Boolean);if(k&&x.toLowerCase().startsWith(k.toLowerCase()))a.pop();return[...a,x].join(', ')}
 function show(f,q=''){
   if(f.t==='t'&&!f.o)return hide();
+  if(els[f.id].readOnly){hide();return tipSay(f.id,'Първо изберете раса')}
   open=f;on=-1;const L=items(f,q);menu.className=L.length&&L.every(x=>x[0].length<4)?'g':'';const R=ROLLS[f.id];if(R?.on())L.push(['Хвърли '+(R.n()===1?'1 зар':R.n()+' зара'),()=>roll(f.id),'w a']);
   if(!L.length)return hide();
   if(els[f.id].value)L.push(['Изчисти',()=>pick(''),'w a']);
@@ -644,7 +673,7 @@ sheet.addEventListener('focusout',e=>{hide();settle(e.target)});
 // Основните показатели се записват чак накрая, за да не се плаща за всяка натисната цифра
 function settle(e){if(STATS.includes(e.id)){if(e.value.trim()!==val(e.id))setStat(e.id,e.value)}else if(byId[e.id]){put(e.id,e.value);paint()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)settle(document.activeElement)});
-sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;if(!STATS.includes(f.id))put(f.id,e.target.value);paint();if(f.t==='t')show(f,e.target.value)});
+sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;if(!STATS.includes(f.id)&&f.id!=='lvl')put(f.id,e.target.value);paint();if(f.t==='t')show(f,e.target.value)});
 sheet.addEventListener('keydown',e=>{
   const f=byId[e.target.id];if(!f)return;
   const o=menu.children,n=o.length,g=menu.className?6:1;
