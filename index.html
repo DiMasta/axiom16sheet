@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8">
+<title>Дневник на героя</title>
+<meta name="description" content="Попълваем дневник на героя за българската ролева игра „Приключение с меч и магия“ по системата Аксиом16. Изглежда като оригиналния черно-бял лист, а всяко поле се пише на ръка или се избира от падащо меню. Производните показатели се смятат сами. От полето за име се сменят героите и се сваля листът като картинка. Character sheet, RPG лист.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&display=swap">
+<style>
+:root{color-scheme:light;--pen:#17379a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-ui,sans-serif}
+:focus-visible{outline:3px solid #2f62ff;outline-offset:1px}
+#view{position:fixed;inset:0;overflow:auto;display:grid;place-content:safe center;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#sheet{position:relative;margin:0 auto;aspect-ratio:571/944;background:#fff;container-type:inline-size;width:min(100vw,100vh*571/944)}
+#sheet img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.f{position:absolute}
+.f input{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0 .12em;background:transparent;color:var(--pen);font-family:Neucha,"Comic Sans MS",cursive;line-height:1;border-radius:0;outline:0}
+.f.c input{text-align:center;padding:0}
+.f input::placeholder{color:#444;opacity:1}
+.f:hover{background:#2f62ff1f}
+.f:focus-within{background:#fff6b8;outline:2px solid #2f62ff;z-index:2}
+.f.m::after{content:"";position:absolute;right:.35cqw;bottom:.35cqw;border:.5cqw solid transparent;border-top-color:#9a9a9a;border-bottom:0;pointer-events:none}
+.d{position:absolute;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%)}
+.d:hover{background:#2f62ff55}
+.d[aria-pressed=true]{background:var(--pen)}
+#menu{position:fixed;z-index:9;background:#fff;color:#111;border:1px solid #111;box-shadow:0 4px 14px #0005;max-height:260px;overflow-y:auto;display:grid;font:18px/1 Neucha,cursive}
+#menu[hidden]{display:none}
+#menu div{padding:10px 12px;cursor:pointer;min-height:40px;display:flex;align-items:center}
+#menu.g{grid-template-columns:repeat(6,42px)}#menu.g div{justify-content:center;padding:0}
+#menu.g .w{grid-column:1/-1;border-top:1px solid #c4c4c4}
+#menu div:hover,#menu div.on{background:#c4c4c4}
+#menu .a{font:16px/1.2 system-ui,sans-serif}#menu .a.t{border-top:1px solid #c4c4c4}
+#menu .cur{font-weight:bold;text-decoration:underline}
+/* зарове */
+.roll{position:absolute;padding:0;border:0;background:none;cursor:pointer;z-index:1}
+.roll[hidden]{display:none}
+.roll::before{content:"";position:absolute;inset:-35%}
+.roll svg{display:block;width:100%;height:100%;transition:transform .25s}
+.roll:hover svg{transform:rotate(-20deg) scale(1.12)}
+#dice{position:fixed;inset:0;z-index:20;background:#ffffffd9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;cursor:pointer;overflow:hidden}
+#dice[hidden]{display:none}
+#dice .t{display:flex;flex-wrap:wrap;justify-content:center;gap:34px;max-width:min(92vw,560px);--s:clamp(52px,15vw,84px)}
+.throw,.cube{width:var(--s);height:var(--s)}
+.throw{perspective:600px}
+.cube{position:relative;transform-style:preserve-3d}
+.cube i{position:absolute;inset:0;background:#fff;border:3px solid #111;border-radius:14%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12%;backface-visibility:hidden}
+.cube b{width:74%;height:74%;margin:auto;border-radius:50%;background:#111}
+#sum{font:clamp(24px,6vw,38px)/1.2 Neucha,cursive;color:var(--pen);text-align:center;min-height:2.4em;padding:0 16px;margin:0}
+#sum small{display:block;font-size:.6em;color:#333}
+#st{position:absolute;left:2.5%;top:98.1%;font:1.5cqw/1 Neucha,cursive;color:#b00020}
+</style></head><body>
+<div id="view"><main id="sheet"><img src="sheet.png" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><span id="st" role="status"></span></main></div>
+<div id="dice" hidden><div class="t"></div><p id="sum" role="status"></p></div>
+<div id="menu" role="listbox" hidden></div>
+<script>
+"use strict";
+{
+// Полета: id, надпис, x, y, ширина, височина (в пиксели от оригинала 571×944), вид, списък
+// вид: n = число с меню, s = число с бутони +/−, t = текст
+const FIELDS=[
+["name", "Име", 74, 30, 329, 20, "t", "hero"],
+["lvl", "Ниво", 473, 30, 47, 20, "n", "lvl"],
+["race", "Раса", 58, 58, 48, 15, "t", "race"],
+["sex", "Пол", 136, 58, 33, 15, "t", "sex"],
+["age", "Възраст", 241, 58, 22, 15, "t", ""],
+["height", "Височина", 328, 58, 41, 15, "t", ""],
+["weight", "Тегло", 414, 58, 35, 15, "t", ""],
+["mr", "МР", 485, 58, 20, 15, "t", ""],
+["mt", "МТ", 536, 58, 21, 15, "t", ""],
+["desc1", "Описание", 106, 81, 451, 17, "t", ""],
+["desc2", "Описание, втори ред", 14, 107, 543, 17, "t", ""],
+["xp", "Натрупан опит", 126, 134, 74, 15, "s", ""],
+["next", "Следващо ниво", 325, 134, 93, 15, "t", ""],
+["tr", "Неразпределени ТР", 512, 134, 45, 15, "s", ""],
+["vit", "Жизненост", 47, 192, 34, 18, "n", ""],
+["vital", "Виталност", 153, 193, 33, 18, "n", ""],
+["sk", "Скорост", 261, 192, 34, 18, "n", ""],
+["beauty", "Красота", 369, 191, 34, 18, "n", ""],
+["luck", "Късмет", 486, 192, 34, 19, "n", ""],
+["si", "Сила", 47, 231, 34, 18, "n", ""],
+["carry", "Допустимо тегло", 191, 231, 34, 18, "t", ""],
+["react", "Реакция", 288, 229, 34, 18, "n", ""],
+["charm", "Обаяние", 369, 230, 33, 19, "n", ""],
+["over", "Претоварване", 192, 262, 33, 19, "t", ""],
+["l", "Ловкост", 48, 268, 33, 18, "n", ""],
+["in", "Интелект", 47, 307, 34, 18, "n", ""],
+["pr", "Прецизност", 48, 344, 34, 18, "n", ""],
+["end", "Издръжливост", 47, 381, 34, 19, "n", ""],
+["alert", "Бдителност", 190, 343, 34, 18, "n", ""],
+["td", "Точки за действие", 317, 282, 39, 31, "n", ""],
+["mz", "МЗ", 413, 299, 33, 18, "n", ""],
+["psu", "ПсУ", 513, 301, 34, 19, "n", ""],
+["uo", "УО", 412, 334, 34, 18, "n", ""],
+["will", "Воля", 513, 335, 33, 19, "n", ""],
+["mu", "МУ", 413, 393, 33, 20, "n", ""],
+["mana", "Мана", 513, 394, 33, 18, "s", ""],
+["ma", "МА", 411, 430, 34, 19, "n", ""],
+["un_b", "Невъоръжена атака, бонус", 52, 455, 29, 25, "n", ""],
+["un_h", "Невъоръжена атака, ръка", 83, 455, 29, 25, "n", ""],
+["un_l", "Невъоръжена атака, крак", 114, 455, 29, 25, "n", ""],
+["wr_b", "Борба, бонус", 52, 505, 41, 25, "n", ""],
+["wr_t", "Борба, тяло", 98, 505, 46, 25, "n", ""],
+["me_b", "Ръкопашни оръжия, бонус", 52, 553, 41, 25, "n", ""],
+["me_w", "Ръкопашни оръжия, оръжие", 98, 553, 46, 25, "n", ""],
+["sh_b", "Стрелба, бонус", 52, 603, 41, 26, "n", ""],
+["sh_w", "Стрелба, оръжие", 98, 603, 46, 26, "n", ""],
+["bz", "Базова защита", 195, 441, 41, 22, "n", ""],
+["bd", "Базова щета", 195, 484, 41, 23, "t", "dmg"],
+["stab", "Стабилност", 195, 526, 41, 23, "n", ""],
+["grab", "Захват", 195, 568, 41, 22, "n", ""],
+["res", "РЕС", 195, 607, 41, 23, "t", ""],
+["sd_za", "Щит, ЗА", 323, 386, 23, 20, "n", ""],
+["sd_ab", "Щит, абсорбиране", 323, 414, 23, 14, "t", "abs"],
+["sd_us", "Щит, устойчивост", 323, 431, 23, 15, "s", ""],
+["sd_na", "Щит, нараняване", 323, 448, 23, 13, "s", ""],
+["body_za", "Тяло, ЗА", 313, 470, 20, 16, "n", ""],
+["body_ab", "Тяло, абсорбиране", 313, 491, 20, 10, "t", "abs"],
+["body_us", "Тяло, устойчивост", 313, 509, 20, 11, "s", ""],
+["body_na", "Тяло, нараняване", 313, 525, 20, 11, "s", ""],
+["body_og", "Тяло, ограничение на подвижността", 313, 542, 20, 11, "n", ""],
+["head_za", "Глава, ЗА", 397, 470, 19, 16, "n", ""],
+["head_ab", "Глава, абсорбиране", 397, 491, 19, 11, "t", "abs"],
+["head_us", "Глава, устойчивост", 397, 508, 19, 11, "s", ""],
+["head_na", "Глава, нараняване", 397, 526, 19, 11, "s", ""],
+["head_og", "Глава, ограничение на подвижността", 397, 541, 19, 11, "n", ""],
+["arms_za", "Ръце, ЗА", 463, 470, 18, 16, "n", ""],
+["arms_ab", "Ръце, абсорбиране", 463, 491, 18, 10, "t", "abs"],
+["arms_us", "Ръце, устойчивост", 463, 509, 18, 11, "s", ""],
+["arms_na", "Ръце, нараняване", 463, 526, 18, 11, "s", ""],
+["arms_og", "Ръце, ограничение на подвижността", 463, 542, 18, 11, "n", ""],
+["legs_za", "Крака, ЗА", 537, 470, 18, 16, "n", ""],
+["legs_ab", "Крака, абсорбиране", 537, 491, 18, 10, "t", "abs"],
+["legs_us", "Крака, устойчивост", 537, 508, 18, 11, "s", ""],
+["legs_na", "Крака, нараняване", 537, 525, 18, 11, "s", ""],
+["legs_og", "Крака, ограничение на подвижността", 537, 541, 18, 11, "n", ""],
+["w1_n", "Оръжие 1, име", 264, 582, 61, 17, "t", "weapon"],
+["w1_at", "Оръжие 1, АТ", 330, 582, 16, 17, "n", ""],
+["w1_td", "Оръжие 1, ТД", 352, 582, 16, 17, "n", ""],
+["w1_d", "Оръжие 1, щета", 376, 582, 39, 17, "t", "dmg"],
+["w1_r", "Оръжие 1, обсег", 424, 582, 22, 17, "t", ""],
+["w1_mr", "Оръжие 1, МР", 455, 582, 23, 17, "t", ""],
+["w1_u", "Оръжие 1, устойчивост / нараняване", 484, 582, 68, 18, "t", ""],
+["w2_n", "Оръжие 2, име", 264, 602, 61, 18, "t", "weapon"],
+["w2_at", "Оръжие 2, АТ", 330, 603, 16, 17, "n", ""],
+["w2_td", "Оръжие 2, ТД", 352, 603, 16, 17, "n", ""],
+["w2_d", "Оръжие 2, щета", 376, 603, 39, 17, "t", "dmg"],
+["w2_r", "Оръжие 2, обсег", 424, 603, 22, 17, "t", ""],
+["w2_mr", "Оръжие 2, МР", 455, 603, 23, 17, "t", ""],
+["w2_u", "Оръжие 2, устойчивост / нараняване", 484, 603, 68, 17, "t", ""],
+["w3_n", "Оръжие 3, име", 264, 623, 61, 18, "t", "weapon"],
+["w3_at", "Оръжие 3, АТ", 330, 623, 16, 18, "n", ""],
+["w3_td", "Оръжие 3, ТД", 352, 624, 16, 16, "n", ""],
+["w3_d", "Оръжие 3, щета", 376, 623, 39, 18, "t", "dmg"],
+["w3_r", "Оръжие 3, обсег", 424, 623, 22, 18, "t", ""],
+["w3_mr", "Оръжие 3, МР", 455, 623, 23, 18, "t", ""],
+["w3_u", "Оръжие 3, устойчивост / нараняване", 484, 623, 68, 18, "t", ""],
+["hp", "ЖТ", 51, 693, 33, 18, "s", ""],
+["vs", "ВЩ", 127, 692, 32, 18, "s", ""],
+["tn", "ТН", 202, 693, 33, 18, "s", ""],
+["iz", "ИЗ", 286, 692, 33, 18, "s", ""],
+["tu", "ТУ", 362, 693, 32, 18, "s", ""],
+["tp", "ТП", 437, 692, 32, 18, "s", ""],
+["tm", "ТМ", 520, 692, 33, 18, "s", ""],
+["swim", "Плуване", 72, 739, 33, 18, "n", ""],
+["sneak", "Промъкване", 196, 739, 32, 18, "n", ""],
+["climb", "Катерене", 72, 760, 33, 18, "n", ""],
+["jump", "Отскок", 196, 760, 32, 18, "n", ""],
+["ride", "Езда", 72, 781, 33, 18, "n", ""],
+["smell", "Обоняние", 196, 781, 32, 18, "n", ""],
+["race_s1", "Расови и допълнителни умения, ред 1", 250, 740, 305, 16, "t", "raceskill"],
+["race_s2", "Расови и допълнителни умения, ред 2", 250, 761, 305, 17, "t", "raceskill"],
+["race_s3", "Расови и допълнителни умения, ред 3", 250, 782, 305, 16, "t", "raceskill"],
+["know1", "Способности и познания, ред 1", 15, 824, 267, 17, "t", "know"],
+["know2", "Способности и познания, ред 2", 15, 845, 267, 17, "t", "know"],
+["know3", "Способности и познания, ред 3", 15, 866, 267, 17, "t", "know"],
+["know4", "Способности и познания, ред 4", 15, 885, 540, 17, "t", "know"],
+["know5", "Способности и познания, ред 5", 15, 906, 540, 16, "t", "know"],
+["spec1", "Специални умения, ред 1", 291, 824, 264, 17, "t", "spec"],
+["spec2", "Специални умения, ред 2", 291, 845, 264, 17, "t", "spec"],
+["spec3", "Специални умения, ред 3", 291, 866, 264, 17, "t", "spec"]
+];
+// Кръгчета: id, надпис, център x, център y, радиус
+const DOTS=[
+["luck1", "Късмет, точка 1", 486.6, 220.7, 4],
+["luck2", "Късмет, точка 2", 497.7, 220.7, 4],
+["luck3", "Късмет, точка 3", 509.6, 220.7, 4],
+["luck4", "Късмет, точка 4", 521, 220.7, 4],
+["luck5", "Късмет, точка 5", 486.6, 232.8, 4],
+["luck6", "Късмет, точка 6", 497.7, 232.8, 4],
+["luck7", "Късмет, точка 7", 509.6, 232.8, 4],
+["luck8", "Късмет, точка 8", 521, 232.8, 4],
+["ammo1", "Амуниция 1", 290.5, 649.5, 2.9],
+["ammo2", "Амуниция 2", 296.9, 649.5, 2.9],
+["ammo3", "Амуниция 3", 303.3, 649.5, 2.9],
+["ammo4", "Амуниция 4", 309.6, 649.5, 2.9],
+["ammo5", "Амуниция 5", 316.0, 649.5, 2.9],
+["ammo6", "Амуниция 6", 323.7, 649.5, 2.9],
+["ammo7", "Амуниция 7", 330.1, 649.5, 2.9],
+["ammo8", "Амуниция 8", 336.4, 649.5, 2.9],
+["ammo9", "Амуниция 9", 342.8, 649.5, 2.9],
+["ammo10", "Амуниция 10", 349.2, 649.5, 2.9],
+["ammo11", "Амуниция 11", 357.2, 649.5, 2.9],
+["ammo12", "Амуниция 12", 363.6, 649.5, 2.9],
+["ammo13", "Амуниция 13", 369.9, 649.5, 2.9],
+["ammo14", "Амуниция 14", 376.3, 649.5, 2.9],
+["ammo15", "Амуниция 15", 382.7, 649.5, 2.9],
+["ammo16", "Амуниция 16", 390.5, 649.5, 2.9],
+["ammo17", "Амуниция 17", 396.9, 649.5, 2.9],
+["ammo18", "Амуниция 18", 403.3, 649.5, 2.9],
+["ammo19", "Амуниция 19", 409.6, 649.5, 2.9],
+["ammo20", "Амуниция 20", 416.0, 649.5, 2.9],
+["ammo21", "Амуниция 21", 423.7, 649.5, 2.9],
+["ammo22", "Амуниция 22", 430.0, 649.5, 2.9],
+["ammo23", "Амуниция 23", 436.4, 649.5, 2.9],
+["ammo24", "Амуниция 24", 442.8, 649.5, 2.9],
+["ammo25", "Амуниция 25", 449.2, 649.5, 2.9],
+["ammo26", "Амуниция 26", 457.0, 649.5, 2.9],
+["ammo27", "Амуниция 27", 463.4, 649.5, 2.9],
+["ammo28", "Амуниция 28", 469.8, 649.5, 2.9],
+["ammo29", "Амуниция 29", 476.1, 649.5, 2.9],
+["ammo30", "Амуниция 30", 482.5, 649.5, 2.9],
+["ammo31", "Амуниция 31", 490.3, 649.5, 2.9],
+["ammo32", "Амуниция 32", 496.7, 649.5, 2.9],
+["ammo33", "Амуниция 33", 503.1, 649.5, 2.9],
+["ammo34", "Амуниция 34", 509.5, 649.5, 2.9],
+["ammo35", "Амуниция 35", 515.9, 649.5, 2.9],
+["ammo36", "Амуниция 36", 523.5, 649.5, 2.9],
+["ammo37", "Амуниция 37", 529.9, 649.5, 2.9],
+["ammo38", "Амуниция 38", 536.3, 649.5, 2.9],
+["ammo39", "Амуниция 39", 542.7, 649.5, 2.9],
+["ammo40", "Амуниция 40", 549.0, 649.5, 2.9]
+];
+const RACES={ // уникални расови умения, стр. 46–47
+ 'Човек':['Възприемчивост','Богоизбран'],
+ 'Елф':['Жизнен поток','Гъвкава магическа защита','Умела езда','Умело катерене'],
+ 'Джудже':['Бойна ярост','Устойчиво зрение','Изкл. поносимост на алкохол','Неумела езда','Изкл. неумело плуване'],
+ 'Гигант':['Възстановяване','Поносимост на алкохол','Изключително обоняние'],
+ 'Гущероид':['Отровна плюнка','Растяща магическа защита','Невероятно умело плуване','Изкл. неумела езда','Изкл. поносимост на отрова','Невероятно обоняние'],
+ 'Гоблин':['Магическа поносимост','Поносимост на болка','Устойчиво зрение','Понижена уст. на алкохол','Неумела езда','Изключително обоняние']
+};
+// Приложение „Раси и показатели“. [минимум, максимум] за основните показатели; най-ниската стойност е началната
+const BASE={
+ 'Човек':   {vital:2,vit:33,sk:16,mz:0,si:[5,16],l:[5,16],in:[5,16],pr:[5,16],end:[5,10]},
+ 'Елф':     {vital:1,vit:30,sk:17,mz:2,si:[4,13],l:[5,17],in:[6,18],pr:[6,17],end:[4,9], ride:2,climb:2},
+ 'Джудже':  {vital:4,vit:45,sk:14,mz:4,si:[6,18],l:[4,14],in:[4,14],pr:[5,16],end:[7,12], ride:-2,swim:-4},
+ 'Гигант':  {vital:3,vit:39,sk:15,mz:0,si:[8,22],l:[4,13],in:[3,12],pr:[5,15],end:[6,11], smell:4},
+ 'Гущероид':{vital:1,vit:29,sk:16,mz:1,si:[5,15],l:[6,17],in:[3,12],pr:[5,15],end:[6,11], ride:-4,swim:8,smell:8,uo:4},
+ 'Гоблин':  {vital:1,vit:28,sk:15,mz:0,si:[6,17],l:[4,15],in:[4,13],pr:[5,16],end:[6,12], ride:-2,smell:4}
+};
+// Осреднени ръст (см) и тегло (кг): мъж, жена
+const BODY={'Човек':[[180,83],[165,57]],'Елф':[[165,47],[160,36]],'Джудже':[[130,82],[145,69]],'Гигант':[[240,185],[220,145]],'Гущероид':[[155,49],[155,49]],'Гоблин':[[150,58],[160,46]]};
+const race=()=>BASE[val('race')];
+const base=k=>()=>{const v=race()?.[k];return v===undefined?NaN:Array.isArray(v)?v[0]:v};
+const plus=k=>race()?.[k]||0; // расов бонус или наказание
+const body=i=>()=>{const b=BODY[val('race')];return b?b[val('sex')==='Жена'?1:0][i]:NaN};
+// Приложение „Екипировка и предмети“: атака (водещ;вторичен), ТД, щета, обсег, МР, стрелково
+const WEAPONS={
+ 'Меч къс':['l','pr',6,'3 зара','2',2],'Меч дълъг':['l','pr',6,'4 зара','2',2],'Меч двуръчен':['l','si',7,'6 зара','2,5',3],
+ 'Кинжал':['pr','in',5,'2 зара','1,5',1],'Рапира':['pr','in',6,'3 зара','2',2],'Ятаган':['pr','l',6,'4 зара','2',2],'Камшик':['pr','in',6,'2 зара','5,5',1],
+ 'Брадва едноръчна':['si','pr',7,'4 зара','2',2],'Брадва бойна':['si','pr',7,'5 зара','2',2],'Брадва двуръчна':['si','l',7,'7 зара','2,5',3],'Брадва дърварска':['si','l',8,'5 зара','2,5',3],
+ 'Боздуган':['si','pr',6,'3 зара','2',2],'Боздуган с верига':['pr','si',7,'4 зара','2,5',1],'Чук':['si','pr',6,'3 зара','1,5',1],'Чук боен':['si','pr',6,'4 зара','2',2],'Чук двуръчен':['si','l',7,'5 зара+3','2,5',3],
+ 'Алебарда':['l','si',8,'9 зара','3,5',5],'Копие късо':['l','pr',6,'3 зара+3','2,5',3],'Пика':['l','pr',7,'6 зара','3,5',5],'Тояга':['l','pr',7,'3 зара','3–3,5',4],'Жезъл':['l','in',7,'2 зара','2',2],
+ 'Лък къс':['pr','l',6,'аму',3,2,1],'Лък дълъг':['pr','si',7,'аму +1/зар',4,4,1],'Лък елфически':['pr','l',7,'аму +1/зар',5,3,1],
+ 'Прашка':['pr','in',6,'аму',2,1,1],'Арбалет':['pr','in',6,'аму +1/зар','30',2,1],'Арбалет малък':['pr','in',5,'аму','20',1,1]
+};
+const gun=i=>WEAPONS[val('w'+i+'_n')];
+const hit=i=>{const w=gun(i);return w?num(w[0])+F(num(w[1])/2)+num(w[6]?'sh_b':'me_b'):NaN};
+const first=far=>()=>{const i=[1,2,3].find(i=>gun(i)&&!!gun(i)[6]===far);return i?hit(i):NaN};
+const cell=k=>i=>()=>gun(i)?String(gun(i)[k]):NaN;
+// Обсегът на лъковете и прашката е число по Силата
+const reach=i=>()=>{const w=gun(i);return !w?NaN:typeof w[4]==='number'?w[4]*num('si'):w[4]};
+// Брони: защита, абсорбция, устойчивост
+const ARMOR={
+ body:[['Ризница кожена',7,'Щ/2',8],['Ризница лакирана',6,'Щ/2',8],['Ризница подсилена',6,'Щ/2',10],['Нагръдник дървен',4,'Щ/3',8],['Ризница плетена',6,'Щ/3',12],['Ризница на плочки',7,'Щ/4',14],['Кираса бронзова',6,'Щ/5',14],['Кираса стоманена',6,'Щ/5',16],['Броня цяла',8,'Щ/5',16]],
+ head:[['Шлем кожен',4,'Щ/2',10],['Шлем бронзов',4,'Щ/4',14],['Шлем стоманен',4,'Щ/5',16]],
+ arms:[['Налакътници кожени',4,'Щ/2',8],['Налакътници бронзови',4,'Щ/4',14]],
+ legs:[['Наколенници кожени',4,'Щ/2',8],['Наколенници дървени',4,'Щ/3',8],['Наколенници бронзови',4,'Щ/4',14]]
+};
+const LISTS={
+ race:Object.keys(RACES),
+ sex:['Мъж','Жена'],
+ weapon:Object.keys(WEAPONS),
+ dmg:['1 зар','2 зара','3 зара','4 зара','(1 зар)+1','(1 зар)+2','(2 зара)+1','(2 зара)+2','(3 зара)+1','(3 зара)+2'],
+ abs:['Щ/2','Щ/3','Щ/4','Щ/5','100%'],
+ know:['Актьорско майсторство','Билкарство','Военна екипировка','Демонология','Дива природа','Езици','Ездач','Заплаха','Изработка на капани','Измама','Катерач','Култура и обичаи','Легенди и древна история','Механика','Навигация и картография','Наблюдателност','Наука','Оценяване на магически предмети','Пазарлък','Плувец','Политика','Психология','Първа помощ','Религия','Съблазняване','Тактика','Убеждаване'],
+ spec:['Акробатика','Алхимик','Архивист','Берсерк','Бой с две оръжия','Бой с едно балансирано оръжие','Бой с едно небалансирано оръжие','Борец','Бърза мисъл','Бързият Джо','Бързо развитие','Войн','Възстановяване на мана','Горянин','Двоен изстрел','Друид','Екзорсист','Жажда за живот','Изобретател','Ковач','Крадец','Лидер','Магическа защита','Магьосник','Майстор стрелец','Певец','Поток от изстрели','Продължителна атака','Специалист в защита','Специалист в магическа школа','Специалист в оръжия','Специалист в юмручен бой','Твърда кожа','Точен удар','Точно око','Убиец','Художник-илюзионист']
+};
+const MULTI=['know','spec','raceskill']; // тук изборът се добавя към вече написаното
+const RANGE={lvl:[0,29],luck:[3,8],beauty:[3,18]};
+// Формули от „Приключение с меч и магия“, книга първа; NaN = липсва показател
+const F=Math.floor;
+const mod=v=>v>0?Math.max(1,Math.ceil(Math.log2(v/50)-1e-9)+1):NaN; // стр. 18
+const dmg=si=>{if(si<=10)return 0;const x=F(si/10),y=si%10;return x*y+5*x*(x-1)}; // стр. 34
+const skills=i=>()=>(RACES[val('race')]||[]).slice(i,i+2).join(', ');
+const CALC={
+ vital:[[],base('vital')], sk:[[],base('sk')],
+ ...Object.fromEntries(['si','l','in','pr','end'].map(k=>[k,[[],base(k)]])),
+ vit:[['lvl'],n=>n?NaN:base('vit')()], // след нулево ниво Жизнеността зависи от хвърлени зарове
+ mz:[['lvl'],n=>base('mz')()+(val('race')==='Гущероид'?F(n/4):0)],
+ uo:[['vital'],a=>a+plus('uo')],
+ swim:[['si'],a=>F(a/2)+plus('swim')], climb:[['si'],a=>F(a/2)+plus('climb')], jump:[['si'],a=>a/2],
+ ride:[['l'],a=>F(a/2)+plus('ride')], sneak:[['l','pr'],(a,b)=>(a+b)/2], smell:[[],()=>race()?plus('smell'):NaN],
+ ...Object.fromEntries([1,2,3].flatMap(i=>[['at',()=>hit(i)],['td',cell(2)(i)],['d',cell(3)(i)],['r',reach(i)],['mr',cell(5)(i)]].map(([k,f])=>['w'+i+'_'+k,[[],f]]))),
+ me_w:[[],first(false)], sh_w:[[],first(true)],
+ height:[[],body(0)], weight:[[],body(1)],
+ lvl:[[],()=>0], next:[['lvl'],n=>(n+1)*1000],
+ mr:[['height'],h=>mod(h<4?h*100:h)], mt:[['weight'],mod],
+ td:[['sk','l'],(a,b)=>(a+b)/2], react:[['sk','lvl'],(a,b)=>a+b],
+ bz:[['l','lvl'],(a,b)=>a+F(b/2)], stab:[['l','lvl'],(a,b)=>a+F(b/2)],
+ bd:[['si'],dmg], grab:[['si'],a=>3*a], res:[['pr'],a=>3*a], alert:[['pr'],a=>a/2],
+ will:[['si','in'],(a,b)=>(a+b)/2], psu:[['pr','in'],(a,b)=>(a+b)/2],
+ mu:[['in','lvl'],(a,b)=>(a+b)/2], ma:[['mu'],a=>a/3],
+ mana:[['in','lvl'],(a,n)=>n?NaN:a], // след нулево ниво маната се трупа на ръка
+ carry:[['si'],a=>a*a/5], charm:[['beauty','in'],(a,b)=>(a+b)/2],
+ un_b:[['lvl'],n=>n/2], wr_b:[['lvl'],n=>n/2], me_b:[['lvl'],n=>n/2], sh_b:[['lvl'],n=>n/2],
+ un_l:[['pr','l','un_b'],(a,b,c)=>a+F(b/2)+c], un_h:[['pr','si','un_b'],(a,b,c)=>a+F(b/2)+c], wr_t:[['si','l','wr_b'],(a,b,c)=>a+F(b/2)+c],
+ hp:[['vit'],v=>v-(num('tn')||0)], iz:[['end'],a=>a], tm:[['mana'],a=>a],
+ race_s1:[[],skills(0)], race_s2:[[],skills(2)], race_s3:[[],skills(4)]
+};
+const W=571,H=944,$=i=>document.getElementById(i),sheet=$('sheet'),menu=$('menu');
+const pc=(v,t)=>(v/t*100)+'%';
+const byId={},els={};
+const mctx=document.createElement('canvas').getContext('2d');
+const FONT='Neucha,"Comic Sans MS",cursive';
+let heroes={},cur=null,col=null,ready=false;
+
+for(const [id,label,x,y,w,h,t,o] of FIELDS){
+  const f=byId[id]={id,label,x,y,w,h,t,o,center:t!=='t'||w<70};
+  const b=document.createElement('div'),e=document.createElement('input');
+  b.className='f'+(f.center?' c':'')+((t!=='t'||o)&&w>21?' m':'');
+  b.style.cssText=`left:${pc(x,W)};top:${pc(y,H)};width:${pc(w,W)};height:${pc(h,H)}`;
+  e.id=id;e.setAttribute('aria-label',label);e.title=label;e.autocomplete='off';e.spellcheck=false;
+  if(t!=='t')e.inputMode='numeric';
+  if(t!=='t'||o){e.setAttribute('role','combobox');e.setAttribute('aria-expanded','false');e.setAttribute('aria-controls','menu')}
+  b.append(e);sheet.append(b);els[id]=e;
+}
+for(const [id,label,x,y,r] of DOTS){
+  const b=document.createElement('button');b.className='d';b.id=id;b.title=label;b.setAttribute('aria-label',label);
+  b.style.cssText=`left:${pc(x,W)};top:${pc(y,H)};width:${pc(r*2,W)};height:${pc(r*2,H)}`;
+  b.onclick=()=>{put(id,val(id)?'':'1');paint()};
+  sheet.append(b);els[id]=b;
+}
+// Копие: средата може да замрази обекта, който ѝ даваме или получаваме, и тогава писането се губи
+const copy=o=>JSON.parse(JSON.stringify(o));
+const val=id=>(cur&&heroes[cur]?.v[id])||'';
+const num=id=>{const m=(val(id)||calc(id)).trim().match(/^[+-]?\d+([.,]\d+)?(?=$|\s|[а-я])/i);return m?+m[0].replace(',','.'):NaN};
+function calc(id){const c=CALC[id];if(!c)return'';const r=c[1](...c[0].map(num));return typeof r==='string'?r:isNaN(r)?'':String(F(r))}
+// Размер на шрифта, който побира текста в полето
+function fit(f,s){
+  let z=Math.min(f.h*.86,16);mctx.font=`100px ${FONT}`;
+  const n=mctx.measureText(s||'').width/100*z,room=f.w-3;
+  return n>room?Math.max(z*room/n,z*.5):z;
+}
+function paint(){
+  for(const f of Object.values(byId)){
+    const e=els[f.id],v=val(f.id);
+    if(e.value!==v&&e!==document.activeElement)e.value=v;
+    const p=calc(f.id);if(e.placeholder!==p)e.placeholder=p;
+    e.style.fontSize=fit(f,e.value||p)/W*100+'cqw';
+  }
+  for(const k in ROLLS)ROLLS[k].btn.hidden=!ROLLS[k].on();
+  for(const [id] of DOTS)els[id].setAttribute('aria-pressed',!!val(id));
+}
+
+/* --- запазване --- */
+// Съобщение в долния край на листа, само когато има проблем или се чака
+const say=t=>$('st').textContent=t;
+function local(){try{localStorage.setItem('ax16',JSON.stringify({heroes,cur}));return true}catch{return false}}
+function blank(){const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);heroes[id]={v:{},made:Date.now(),rev:0,dirty:false};cur=id}
+let typed=false;
+function put(id,v){
+  typed=true;
+  const h=heroes[cur];if((h.v[id]||'')===v)return;
+  if(id==='lvl'&&h.v.vit&&h.v.vitlvl===undefined)h.v.vitlvl=String(num('lvl')||0);
+  if(v)h.v[id]=v;else delete h.v[id];
+  if(id==='vit'){if(v)h.v.vitlvl=String(num('lvl')||0);else delete h.v.vitlvl}
+  h.rev++;h.dirty=true;const ok=local();
+  if(!ok&&!col)say('Героят не може да се запази в този браузър');
+  later();
+}
+let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(flush,700)};
+let busy=false,dl=null,sure=false;const gone=new Set();
+async function flush(){
+  if(!col||!ready||busy)return;busy=true;
+  let bad=false;
+  for(const [id,h] of Object.entries(heroes))if(h.dirty){
+    const rev=h.rev;
+    try{await col.doc(id).set({v:{...h.v},made:h.made});if(h.rev===rev)h.dirty=false}
+    catch(e){bad=true}
+  }
+  busy=false;local();
+  if(bad)say('Героят е записан само в този браузър');
+  else if(Object.values(heroes).some(h=>h.dirty))later();
+  else say('');
+}
+async function connect(){
+  const c=window.claude;
+  // Извън claude.ai: героите са в този браузър, а картинката се сваля направо
+  if(!c?.use){dl={save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};return}
+  c.use('downloads').then(d=>{dl=d}).catch(()=>{});
+  const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+  const uid=db&&user&&await user.id();if(!uid)return;
+  const k=db.collection('data/users/'+uid);
+  k.onSnapshot(q=>{
+    const seen=new Set();
+    for(const d of q.docs){seen.add(d.id);const x=d.data(),h=heroes[d.id];
+      if(gone.has(d.id)||h?.dirty)continue;
+      heroes[d.id]={v:copy(x.v||{}),made:x.made||0,rev:h?.rev||0,dirty:false,srv:true}}
+    if(!q.metadata.fromCache){
+      const first=!ready;col=k;ready=true;
+      for(const [id,h] of Object.entries(heroes))if(!seen.has(id)&&!h.dirty&&h.srv&&id!==cur)delete heroes[id];
+      if(first)later();
+    }
+    const c0=heroes[cur],ids=[...seen].filter(i=>heroes[i]);
+    if(!c0||(!Object.keys(c0.v).length&&!c0.asked&&ids.length)){
+      if(c0)delete heroes[cur];
+      if(ids.length)cur=ids.sort((a,b)=>heroes[b].made-heroes[a].made)[0];else blank();
+    }
+    local();paint();
+  },()=>{col=null;say('Героят се записва само в този браузър')});
+}
+function swap(id){if(id)cur=id;else{blank();heroes[cur].asked=true}local();for(const f in byId)els[f].value=val(f);paint()}
+async function remove(){
+  const id=cur;gone.add(id);delete heroes[id];
+  swap(Object.keys(heroes).sort((a,b)=>heroes[b].made-heroes[a].made)[0]);
+  if(col)try{await col.doc(id).delete()}catch{gone.delete(id);say('Изтриването не успя')}
+}
+// Менюто на полето „Име“: героите и действията с листа
+function heroMenu(){
+  const L=Object.entries(heroes).sort((a,b)=>a[1].made-b[1].made);
+  const M=L.length>1?L.map(([id,h])=>[h.v.name||'Герой без име',()=>{swap(id);hide()},id===cur?'cur':'']):[];
+  M.push(['Нов герой',()=>{swap();show(byId.name)},'a t']);
+  if(dl)M.push(['Свали листа като картинка',()=>{hide();savePng(dl)},'a']);
+  const zb=z=>()=>{const b=els.name.getBoundingClientRect();zoomTo(z,b.left+20,b.top+b.height/2);show(byId.name)};
+  M.push(['Увеличи листа',zb(zoom*1.4),'a']);
+  if(zoom>1)M.push(['Покажи целия лист',zb(1),'a']);
+  if(Object.keys(heroes[cur].v).length)M.push([sure?'Натиснете пак, за да изтриете героя':'Изтрий този герой',()=>{if(sure){sure=false;remove();hide()}else{sure=true;show(byId.name)}},'a']);
+  return M;
+}
+
+/* --- хвърляне на зарове --- */
+const setTo=(id,v)=>{put(id,String(v));els[id].value=String(v)};
+const vitLvl=()=>val('vit')?+(val('vitlvl')||num('lvl')||0):0; // нивото, до което Жизнеността вече е хвърлена
+const ROLLS={
+  beauty:{at:[406,192,16],n:()=>3,name:'Красота',on:()=>true,done:(sum)=>{setTo('beauty',sum);return['Красота '+sum]}},
+  tr:{at:[499,136,12],n:()=>6,name:'Начални Точки за Развитие',on:()=>!val('tr')&&!num('lvl'),done:sum=>{setTo('tr',160+sum);return['160 + '+sum+' = '+(160+sum),'Точки за Развитие']}},
+  // стр. 138: при ново ниво Жизненост + Виталност + (СИ/4) зара
+  vit:{at:[84,193,16],n:()=>F(num('si')/4),name:'Жизненост за ново ниво',
+    on:()=>vitLvl()<(num('lvl')||0)&&![num('si'),num('vital'),val('vit')?num('vit'):base('vit')()].some(isNaN),
+    done:sum=>{
+      const to=vitLvl()+1,was=val('vit')?num('vit'):base('vit')(),v=num('vital'),now=was+v+sum,hp=val('hp');
+      setTo('vit',now);heroes[cur].v.vitlvl=String(to);if(hp)setTo('hp',num('hp')+v+sum);local();
+      return[was+' + '+v+' + '+sum+' = '+now,'Жизненост за '+to+'. ниво: досегашна + Виталност + зарове'];
+    }}
+};
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#fff" stroke="#111" stroke-width="2.4"/><g fill="#111"><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></g></svg>';
+for(const k in ROLLS){
+  const R=ROLLS[k],[x,y,z]=R.at,b=R.btn=document.createElement('button');
+  b.className='roll';b.id='roll_'+k;b.innerHTML=ICON;b.title='Хвърли зарове: '+R.name;b.setAttribute('aria-label',b.title);
+  b.style.cssText=`left:${pc(x,W)};top:${pc(y,H)};width:${pc(z,W)};height:${pc(z,H)}`;
+  b.onclick=()=>roll(k);sheet.append(b);
+}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const FACE={1:'',6:'rotateY(180deg)',3:'rotateY(90deg)',4:'rotateY(-90deg)',2:'rotateX(90deg)',5:'rotateX(-90deg)'};
+const SHOW={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]}; // завъртане, което обръща страната към нас
+const CUBE=Object.keys(FACE).map(n=>`<i style="transform:${FACE[n]} translateZ(calc(var(--s)/2))">`+Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<b></b>':'<span></span>').join('')+'</i>').join('');
+function d6(){const a=new Uint8Array(1);do crypto.getRandomValues(a);while(a[0]>251);return a[0]%6+1}
+let rolling=null;
+async function roll(k){
+  if(rolling)return;const R=ROLLS[k];if(!R.on())return;
+  hide();document.activeElement?.blur?.();
+  const box=$('dice'),tray=box.firstElementChild,vals=Array.from({length:R.n()},d6),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const me=rolling={};$('sum').textContent='';box.hidden=false;
+  const spins=[];
+  tray.replaceChildren(...vals.map((v,i)=>{
+    const t=document.createElement('div'),c=document.createElement('div');t.className='throw';c.className='cube';c.innerHTML=CUBE;t.append(c);
+    const[x,y]=SHOW[v],end=`translateZ(calc(var(--s)/-2)) rotateX(${x}deg) rotateY(${y}deg)`;c.style.transform=end;
+    if(!calm){
+      const o={duration:1300+i*170,fill:'backwards'},side=i%2?1:-1,turn=n=>360*(n+Math.floor(Math.random()*2));
+      spins.push(
+        c.animate([{transform:`translateZ(calc(var(--s)/-2)) rotateX(${x+turn(3)}deg) rotateY(${y+side*turn(2)}deg)`},{transform:end}],{...o,easing:'cubic-bezier(.15,.6,.3,1)'}),
+        t.animate([{transform:`translate(${side*45}vw,-60vh)`,easing:'ease-in'},{transform:`translate(${side*14}vw,0)`,offset:.4,easing:'ease-out'},{transform:`translate(${side*6}vw,-12vh)`,offset:.58,easing:'ease-in'},{transform:'translate(0,0)',offset:.76,easing:'ease-out'},{transform:'translate(0,-2.5vh)',offset:.86,easing:'ease-in'},{transform:'none'}],o));
+    }
+    return t;
+  }));
+  me.skip=()=>spins.forEach(a=>a.finish());
+  await Promise.all(spins.map(a=>a.finished.catch(()=>{})));
+  const sum=vals.reduce((a,b)=>a+b,0),[main,note]=R.done(sum),small=document.createElement('small');
+  small.textContent=(vals.length>1?vals.join(' + ')+' = '+sum:'')+(note?(vals.length>1?'. ':'')+note:'');
+  $('sum').replaceChildren(main,small);paint();
+  await new Promise(ok=>{me.skip=ok;setTimeout(ok,2600)});
+  box.hidden=true;rolling=null;
+}
+$('dice').onclick=()=>rolling?.skip();
+addEventListener('keydown',e=>{if(rolling&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();rolling.skip()}},true);
+
+/* --- падащо меню --- */
+let open=null,on=-1;
+function items(f,q){
+  if(f.id==='name')return heroMenu();
+  const arm=ARMOR[f.id.slice(0,4)];
+  if(arm&&f.id.endsWith('_za'))return arm.map(([n,...v])=>[n+': '+v[0]+', '+v[1],()=>{['za','ab','us'].forEach((k,i)=>{const e=f.id.slice(0,5)+k;els[e].value=v[i];put(e,String(v[i]))});paint();hide()}]);
+  if(f.id==='sd_za'){const p=F(num('pr')/4);if(!isNaN(p))return[['Малък щит: '+(p+1),p+1],['Среден щит: '+(p+2),p+2],['Голям щит: '+(p+3),p+3]].map(([t,v])=>[t,()=>pick(String(v))])}
+  if(f.t==='s')return[-10,-5,-1,1,5,10].map(d=>[(d>0?'+':'−')+Math.abs(d),()=>pick(null,d)]);
+  if(f.t==='n'){const g=race()?.[f.id],[a,b]=RANGE[f.id]||(Array.isArray(g)?g:[0,29]);return Array.from({length:b-a+1},(_,i)=>[String(a+i),()=>pick(String(a+i))])}
+  let L=f.o==='raceskill'?RACES[val('race')]||[...new Set(Object.values(RACES).flat())]:LISTS[f.o]||[];
+  const k=MULTI.includes(f.o)?q.split(',').pop().trim():q,m=L.filter(x=>x.toLowerCase().startsWith(k.toLowerCase()));
+  if(k&&m.length&&!L.includes(k))L=m;
+  return L.map(x=>[x,()=>pick(MULTI.includes(f.o)?join(q,k,x):x)]);
+}
+// Добавя умение към реда или довършва започнатата дума
+function join(q,k,x){const a=q.split(',').map(t=>t.trim()).filter(Boolean);if(k&&x.toLowerCase().startsWith(k.toLowerCase()))a.pop();return[...a,x].join(', ')}
+function show(f,q=''){
+  if(f.t==='t'&&!f.o)return hide();
+  if(f.id!=='name')sure=false;
+  open=f;on=-1;const L=items(f,q);menu.className=L.length&&L.every(x=>x[0].length<4)?'g':'';const R=ROLLS[f.id];if(R?.on())L.push(['Хвърли '+(R.n()===1?'1 зар':R.n()+' зара'),()=>roll(f.id),'w a']);
+  if(!L.length)return hide();
+  if(els[f.id].value&&f.id!=='name')L.push(['Изчисти',()=>pick(''),'w a']);
+  menu.replaceChildren(...L.map(([t,go,c],i)=>{
+    const o=document.createElement('div');o.textContent=t;o.id='o'+i;o.setAttribute('role','option');o.className=c||'';
+    o.onpointerdown=e=>e.preventDefault();
+    o.onclick=go;return o}));
+  menu.hidden=false;els[f.id].setAttribute('aria-expanded','true');place();
+}
+function place(){
+  if(!open)return;const r=els[open.id].getBoundingClientRect(),m=menu.getBoundingClientRect();
+  const bar=0;
+  if(r.bottom<bar||r.top>innerHeight)return hide();
+  menu.style.minWidth=menu.className?'':Math.min(r.width,320)+'px';
+  menu.style.left=Math.max(4,Math.min(r.left,innerWidth-m.width-4))+'px';
+  menu.style.top=(r.bottom+m.height+6>innerHeight&&r.top-m.height>bar?r.top-m.height-4:r.bottom+4)+'px';
+}
+function hide(){if(open){els[open.id].setAttribute('aria-expanded','false');els[open.id].removeAttribute('aria-activedescendant')}open=null;menu.hidden=true}
+function pick(t,d){
+  const f=open,e=els[f.id];
+  e.value=d?String((num(f.id)||0)+d):t;
+  put(f.id,e.value);paint();
+  if(d)show(f);else hide();
+}
+sheet.addEventListener('focusin',e=>{const f=byId[e.target.id];f?show(f,els[f.id].value):hide()});
+sheet.addEventListener('click',e=>{const f=byId[e.target.id];if(f&&menu.hidden)show(f,els[f.id].value)});
+sheet.addEventListener('focusout',e=>{hide();sure=false;if(byId[e.target.id]){put(e.target.id,e.target.value);paint()}});
+sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;put(f.id,e.target.value);paint();if(f.id==='name')hide();else if(f.t==='t')show(f,e.target.value)});
+sheet.addEventListener('keydown',e=>{
+  const f=byId[e.target.id];if(!f)return;
+  const o=menu.children,n=o.length,g=menu.className?6:1;
+  if(e.key==='Escape')return hide();
+  if(e.key==='Enter'){if(open&&on>=0)o[on].click();else hide();return}
+  const s={ArrowDown:g,ArrowUp:-g,...(on>=0&&g>1?{ArrowRight:1,ArrowLeft:-1}:{})}[e.key];
+  if(!s)return;e.preventDefault();if(!open){show(f,e.target.value);return}
+  o[on]?.classList.remove('on');on=on<0?(s>0?0:n-1):Math.max(0,Math.min(n-1,on+s));
+  o[on].classList.add('on');o[on].scrollIntoView({block:'nearest'});e.target.setAttribute('aria-activedescendant','o'+on);
+});
+addEventListener('scroll',place,true);
+
+/* --- мащаб: целият лист по подразбиране; щипване, Ctrl + колелце, Ctrl и + − 0, двойно натискане --- */
+const view=$('view');let zoom=1;
+function fitView(){sheet.style.width=Math.floor(Math.min(innerWidth,innerHeight*W/H))*zoom+'px';place()}
+function zoomTo(z,x=innerWidth/2,y=innerHeight/2){
+  const a=sheet.getBoundingClientRect(),fx=(x-a.left)/a.width,fy=(y-a.top)/a.height;
+  zoom=Math.max(1,Math.min(6,z));if(zoom<1.03)zoom=1;fitView();
+  const b=sheet.getBoundingClientRect();
+  view.scrollLeft+=b.left+fx*b.width-x;view.scrollTop+=b.top+fy*b.height-y;place();
+}
+addEventListener('resize',fitView);
+view.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomTo(zoom*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.004),e.clientX,e.clientY)},{passive:false});
+addEventListener('keydown',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  const k={'+':1.25,'=':1.25,'-':.8,'0':0}[e.key];if(k===undefined)return;
+  e.preventDefault();zoomTo(k?zoom*k:1);
+});
+let pinch=null;
+const two=e=>{const[a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}};
+view.addEventListener('touchstart',e=>{if(e.touches.length===2){hide();pinch={...two(e),z:zoom}}},{passive:true});
+view.addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length!==2)return;e.preventDefault();const t=two(e);
+  view.scrollLeft-=t.x-pinch.x;view.scrollTop-=t.y-pinch.y;pinch.x=t.x;pinch.y=t.y;
+  zoomTo(pinch.z*t.d/pinch.d,t.x,t.y);
+},{passive:false});
+view.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
+// Safari на Mac: щипване върху тъчпада
+let gz=1;
+view.addEventListener('gesturestart',e=>{e.preventDefault();gz=zoom});
+view.addEventListener('gesturechange',e=>{e.preventDefault();if(!pinch)zoomTo(gz*e.scale,e.clientX,e.clientY)});
+view.addEventListener('dblclick',e=>{if(!e.target.closest('.f,.d'))zoomTo(zoom>1?1:2.2,e.clientX,e.clientY)});
+
+/* --- картинка --- */
+async function draw(){
+  const im=await createImageBitmap(await(await fetch('sheet.png')).blob());
+  await document.fonts.load('40px Neucha','Аб1').catch(()=>{});
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+  const x=c.getContext('2d'),k=im.width/W;x.drawImage(im,0,0);x.textBaseline='middle';
+  for(const f of Object.values(byId)){
+    const v=val(f.id),s=v||calc(f.id);if(!s)continue;
+    x.save();x.beginPath();x.rect(f.x*k,f.y*k,f.w*k,f.h*k);x.clip();
+    x.font=`${fit(f,s)*k}px ${FONT}`;x.fillStyle='#17379a';x.textAlign=f.center?'center':'left';
+    x.fillText(s,(f.center?f.x+f.w/2:f.x+1.5)*k,(f.y+f.h/2+.5)*k);x.restore();
+  }
+  x.fillStyle='#17379a';
+  for(const [id,,a,b,r] of DOTS)if(val(id)){x.beginPath();x.arc(a*k,b*k,r*k,0,7);x.fill()}
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function savePng(d){
+  say('Подготвя се картинката…');
+  try{const n=(val('name')||'Герой').replace(/[\\/:*?"<>|]/g,'');await d.save({filename:n+' - дневник.png',data:await draw()});say('')}
+  catch{say('Картинката не е свалена')}
+}
+window.__draw=draw;
+
+function start(){
+  let s=null;try{s=JSON.parse(localStorage.getItem('ax16'))}catch{}
+  if(s?.heroes){heroes=s.heroes;cur=s.cur}
+  if(!heroes[cur]){cur=Object.keys(heroes)[0];if(!cur)blank()}
+  fitView();paint();document.fonts?.load('20px Neucha','Аб').then(paint).catch(()=>{});
+  connect().catch(()=>{});
+}
+// Състоянието отпреди обновяване на страницата; не пипа вече написаното
+function adopt(d){
+  if(!d?.heroes||typed)return;d=copy(d);
+  for(const[id,h]of Object.entries(d.heroes))if(!heroes[id]||(h.rev||0)>(heroes[id].rev||0))heroes[id]=h;
+  if(heroes[d.cur])cur=d.cur;
+  paint();later();
+}
+const hot=window.claude?.hot;
+start();
+try{
+  hot?.snapshot?.(()=>copy({heroes,cur}));
+  if(hot?.ready)hot.ready(adopt);else adopt(hot?.data);
+}catch{}
+}
+</script></body></html>
