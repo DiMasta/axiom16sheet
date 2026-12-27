@@ -30,7 +30,11 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #menu div:hover,#menu div.on{background:#c4c4c4}
 #menu .a{font:16px/1.2 system-ui,sans-serif}#menu .a.t{border-top:1px solid #c4c4c4}
 #menu .cur{font-weight:bold;text-decoration:underline}
-/* скрито меню: десен бутон или задържане с пръст */
+/* скрито меню: бледият бутон долу вляво или десен бутон на мишката */
+#more{position:fixed;left:env(safe-area-inset-left,0);bottom:env(safe-area-inset-bottom,0);z-index:8;width:48px;height:40px;padding:0;border:0;background:none;color:#111;opacity:.16;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#more svg{display:block;width:18px;height:18px;margin:20px auto 0}
+#more:hover,#more:focus-visible{opacity:.7}
+#sheet img{pointer-events:none} /* задържане върху листа да не отваря менюто за картинки */
 #view{-webkit-touch-callout:none}
 #sheet{-webkit-user-select:none;user-select:none}
 #sheet input{-webkit-user-select:text;user-select:text}
@@ -61,6 +65,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #st{position:absolute;left:2.5%;top:98.1%;font:1.5cqw/1 Neucha,cursive;color:#b00020}
 </style></head><body>
 <div id="view"><main id="sheet"><img src="sheet.png" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><span id="st" role="status"></span></main></div>
+<button id="more" type="button" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
 <div id="ctx" hidden><div role="group" aria-label="Действия с листа"></div></div>
 <div id="dice" hidden><div class="t"></div><p id="sum" role="status"></p></div>
 <div id="menu" role="listbox" hidden></div>
@@ -596,9 +601,9 @@ view.addEventListener('gesturestart',e=>{e.preventDefault();gz=zoom});
 view.addEventListener('gesturechange',e=>{e.preventDefault();if(!pinch)zoomTo(gz*e.scale,e.clientX,e.clientY)});
 view.addEventListener('dblclick',e=>{if(!e.target.closest('.f,.d'))zoomTo(zoom>1?1:2.2,e.clientX,e.clientY)});
 
-/* --- скрито меню: десен бутон на мишката или задържане с пръст --- */
+/* --- скрито меню: бледият бутон долу вляво или десен бутон на мишката --- */
 const ctx=$('ctx'),ctxBox=ctx.firstElementChild;
-let hold=null,held=false,editing=false; // editing: натиснато е поле, в което вече се пише; там остава менюто на браузъра
+let editing=false,mouse=true; // editing: натиснато е поле, в което вече се пише; там остава менюто на браузъра
 function ctxShow(x,y,rows,note){
   ctxBox.replaceChildren(...(note?[Object.assign(document.createElement('p'),{textContent:note})]:[]),...rows.map(([t,fn,c])=>{
     const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c||'';b.onclick=fn;return b}));
@@ -615,26 +620,15 @@ function ctxOpen(x,y){
   ctxShow(x,y,rows);
 }
 function resetSheet(){const h=heroes[cur];h.v={};h.rev++;h.dirty=true;swap(cur);h.asked=true;local();later()}
-const drop=()=>{clearTimeout(hold?.t);hold=null};
-addEventListener('pointerdown',e=>{editing=e.target===document.activeElement&&!!byId[e.target.id]},true);
+$('more').onclick=()=>ctxOpen(8,innerHeight-8);
+addEventListener('pointerdown',e=>{mouse=e.pointerType==='mouse';editing=e.target===document.activeElement&&!!byId[e.target.id]},true);
 view.addEventListener('mousedown',e=>{if(e.button===2&&!editing)e.preventDefault()}); // десният бутон да не отваря списъка на полето
 view.addEventListener('contextmenu',e=>{
-  if(editing)return;e.preventDefault();
-  if(hold){drop();held=true}
+  if(editing||!mouse)return;e.preventDefault();
   if(ctx.hidden)ctxOpen(e.clientX,e.clientY);
 });
-// Safari на iPhone не праща contextmenu, затова задържането се мери и тук
-view.addEventListener('touchstart',e=>{
-  drop();held=false;if(e.touches.length!==1||editing)return;
-  const{clientX:x,clientY:y}=e.touches[0];
-  hold={x,y,t:setTimeout(()=>{hold=null;held=true;if(ctx.hidden)ctxOpen(x,y)},550)};
-},{passive:true});
-view.addEventListener('touchmove',e=>{const t=e.touches[0];if(hold&&Math.hypot(t.clientX-hold.x,t.clientY-hold.y)>10)drop()},{passive:true});
-view.addEventListener('scroll',drop);
-view.addEventListener('touchend',e=>{drop();if(held){held=false;e.preventDefault()}},{passive:false}); // вдигането на пръста да не избере полето отдолу
-view.addEventListener('touchcancel',drop);
 ctx.addEventListener('click',e=>{if(e.target===ctx)ctxHide()});
-ctx.addEventListener('contextmenu',e=>{e.preventDefault();if(e.target===ctx&&!held)ctxHide()});
+ctx.addEventListener('contextmenu',e=>{e.preventDefault();if(e.target===ctx)ctxHide()});
 addEventListener('keydown',e=>{if(!ctx.hidden&&e.key==='Escape')ctxHide()});
 addEventListener('resize',ctxHide);
 
