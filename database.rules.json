@@ -56,10 +56,79 @@
           ".read": "auth != null && auth.uid === $u",
           ".write": "auth != null && root.child('games/' + $g + '/dm').val() === auth.uid && !newData.exists()",
           "$f": {
-            ".write": "auth != null && auth.uid === $u && root.child('games/' + $g + '/players/' + $u).exists() && (root.child('games/' + $g + '/players/' + $u + '/ready').val() !== true || $f.matches(/^(roll|xp|hp|vs|tn|iz|tu|tp|tm|over|(sd|body|head|arms|legs)_na|w[1-3]_u|luck[1-8]|ammo[0-9]+|cu|ag|au|inv|notes)$/))",
+            ".write": "auth != null && root.child('games/' + $g + '/players/' + $u).exists() && ((root.child('games/' + $g + '/dm').val() === auth.uid && $f.matches(/^(hp|vs|tm)$/) && newData.exists()) || (auth.uid === $u && (root.child('games/' + $g + '/players/' + $u + '/ready').val() !== true || $f.matches(/^(roll|xp|hp|vs|tn|iz|tu|tp|tm|over|(sd|body|head|arms|legs)_na|w[1-3]_u|luck[1-8]|ammo[0-9]+|cu|ag|au|inv|notes)$/))))",
             ".validate": "$f.matches(/^[a-z][a-z0-9_]*$/) && $f.length <= 16 && newData.isString() && ((newData.val().length <= 600) || ($f.matches(/^(own|inv|sp)$/) && newData.val().length <= 20000) || ($f === 'notes' && newData.val().length <= 2000))"
           }
         }
+      }
+    },
+    "battles": {
+      "$g": {
+        ".read": "auth != null && (root.child('games/' + $g + '/dm').val() === auth.uid || root.child('games/' + $g + '/players/' + auth.uid).exists())",
+        ".write": "auth != null && root.child('games/' + $g + '/dm').val() === auth.uid",
+        ".validate": "newData.hasChildren(['n', 'ph'])",
+        "n": { ".validate": "newData.isNumber() && newData.val() >= 4 && newData.val() <= 26" },
+        "ph": { ".validate": "newData.val() === 'prep' || newData.val() === 'place' || newData.val() === 'fight'" },
+        "at": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9000000000000000.0" },
+        "cells": {
+          "$c": { ".validate": "$c.matches(/^[0-9]+_[0-9]+$/) && newData.isString() && newData.val().length <= 10" }
+        },
+        "units": {
+          "$u": {
+            ".write": "auth != null && auth.uid === $u && data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['k', 's', 'hp', 'x', 'y'])",
+            "k": { ".validate": "newData.val() === 'hero' || newData.val() === 'foe'" },
+            "s": { ".validate": "newData.isString() && newData.val().length <= 2500" },
+            "hp": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+            "vs": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" },
+            "tm": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" },
+            "sn": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 999" },
+            "sr": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" },
+            "f": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 25 && (newData.val() === data.val() || root.child('games/' + $g + '/dm').val() === auth.uid || root.child('battles/' + $g + '/ph').val() === 'place' || root.child('battles/' + $g + '/turn/id').val() === auth.uid)" },
+            "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 25 && (newData.val() === data.val() || root.child('games/' + $g + '/dm').val() === auth.uid || root.child('battles/' + $g + '/ph').val() === 'place' || root.child('battles/' + $g + '/turn/id').val() === auth.uid)" },
+            "$other": { ".validate": false }
+          }
+        },
+        "turn": {
+          ".write": "auth != null && root.child('games/' + $g + '/players/' + auth.uid).exists() && data.child('id').val() === auth.uid && newData.exists()",
+          ".validate": "newData.hasChildren(['r', 'p', 'id', 'd', 'w'])",
+          "r": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999" },
+          "p": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 2" },
+          "id": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "d": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+          "w": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+          "$other": { ".validate": false }
+        },
+        "act": {
+          ".write": "auth != null && root.child('games/' + $g + '/players/' + auth.uid).exists() && (root.child('battles/' + $g + '/turn/id').val() === auth.uid || data.child('t').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['id', 'f', 't', 'st'])",
+          "id": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "f": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "t": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "n": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "st": { ".validate": "newData.val() === 'def' || newData.val() === 'ctr'" },
+          "k": { ".validate": "newData.isString() && newData.val().length <= 2" },
+          "td": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "at": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "s": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "d": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "far": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "m": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "mr": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "c": { ".validate": "newData.isNumber() && newData.val() >= -999 && newData.val() <= 9999" },
+          "$other": { ".validate": false }
+        },
+        "log": {
+          "$k": {
+            ".write": "auth != null && root.child('games/' + $g + '/players/' + auth.uid).exists() && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['t', 'm'])",
+            "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9000000000000000.0" },
+            "m": { ".validate": "newData.isString() && newData.val().length <= 400" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
       }
     }
   }
