@@ -1796,26 +1796,84 @@ window.__draw=draw;window.__pdf=pdf;
 const LIVE=/^(roll|xp|hp|vs|tn|iz|tu|tp|tm|over|(sd|body|head|arms|legs)_na|w[1-3]_u|luck[1-8]|ammo\d+|cu|ag|au|inv|notes)$/; // същият списък е и в database.rules.json
 const TWO=/^(cu|ag|au|inv|sp|notes)$/;
 const page=$('page'),bar=$('bar');
-let fb=null,db=null,uid=null,game=null,sent=null,keep=null,offs=[],goRun=0,online=true;
+let fb=null,db=null,auth=null,uid=null,game=null,sent=null,keep=null,offs=[],goRun=0,online=true;
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const myGames=()=>store('ax16games')||[];
-const noteGame=(c,n,dm)=>store('ax16games',[{c,n,dm},...myGames().filter(g=>g.c!==c)].slice(0,20));
-const forget=c=>{store('ax16games',myGames().filter(g=>g.c!==c));store('ax16dm'+c,null)};
+const mineAt=(u,c)=>dbAt('users/'+u+(c?'/'+c:'')),signed=()=>auth?.currentUser&&!auth.currentUser.isAnonymous?auth.currentUser:null;
+const noteGame=(c,n,dm)=>{store('ax16games',[{c,n,dm},...myGames().filter(g=>g.c!==c)].slice(0,20));if(signed())fb.set(mineAt(uid,c),{n,dm,at:Date.now()}).catch(()=>{})};
+const hideGame=c=>{store('ax16games',myGames().filter(g=>g.c!==c));if(signed())fb.remove(mineAt(uid,c)).catch(()=>{})};
+const forget=c=>{hideGame(c);store('ax16dm'+c,null)};
 const me=()=>game?.data?.players?.[uid];
 const locked=()=>mode==='view'||mode==='game'&&!!me()?.ready;
 function can(id){return mode==='view'?false:mode!=='game'||!me()?.ready||LIVE.test(id)}
 // Сметка върху чужд лист, без да се пипа отвореният
 function peek(v,fn){const s=[heroes,cur];heroes={x:{v}};cur='x';try{return fn()}catch{return''}finally{[heroes,cur]=s}}
 
-async function cloud(){
-  if(db)return true;
+// Зарежда връзката със сървъра, без да създава потребител
+let booting=null;
+const boot=()=>booting??=(async()=>{
   const conf=(await import('./firebase-config.js')).default;if(!conf)return false;
-  fb=await import('./firebase.js');
-  const app=fb.initializeApp(conf),auth=fb.initializeAuth(app,{persistence:[fb.indexedDBLocalPersistence,fb.browserLocalPersistence]}),d=fb.getDatabase(app);
-  if(conf.emulator){fb.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fb.connectDatabaseEmulator(d,'127.0.0.1',9000)}
-  await auth.authStateReady();
-  uid=(auth.currentUser||(await fb.signInAnonymously(auth)).user).uid;db=d;return true;
+  fb=await import('./firebase.js?v=2');[auth,db]=connectTo(conf);
+  await auth.authStateReady();uid=auth.currentUser?.uid||null;return true;
+})().catch(e=>{booting=db=auth=null;throw e});
+function connectTo(conf,name){
+  const app=fb.initializeApp(conf,name),a=fb.initializeAuth(app,{persistence:name?fb.inMemoryPersistence:[fb.indexedDBLocalPersistence,fb.browserLocalPersistence],popupRedirectResolver:fb.browserPopupRedirectResolver}),d=fb.getDatabase(app);
+  if(conf.emulator){fb.connectAuthEmulator(a,'http://127.0.0.1:9099',{disableWarnings:true});fb.connectDatabaseEmulator(d,'127.0.0.1',9000)}
+  return[a,d,app];
 }
+async function cloud(){
+  if(!await boot())return false;
+  uid=(auth.currentUser||(await fb.signInAnonymously(auth)).user).uid;return true;
+}
+
+/* профил: с Google игрите се отварят от всяко устройство; без него са вързани за браузъра */
+async function login(b){
+  if(b.disabled)return;b.disabled=true;
+  const G=new fb.GoogleAuthProvider(),u=auth.currentUser;G.setCustomParameters({prompt:'select_account'});
+  try{
+    try{await(u?fb.linkWithPopup(u,G):fb.signInWithPopup(auth,G))}
+    catch(e){
+      const c=e.code==='auth/credential-already-in-use'&&fb.GoogleAuthProvider.credentialFromError(e);if(!c)throw e;
+      await moveTo(c,u.uid);clear();await fb.signInWithCredential(auth,c);
+    }
+    uid=auth.currentUser.uid;clear();await shareGames().catch(()=>{});route();
+  }catch(e){
+    b.disabled=false;const c=e.code||'';
+    if(/popup-closed|cancelled-popup/.test(c))return;
+    tipSay(b,/operation-not-allowed|unauthorized-domain|configuration-not-found/.test(c)?'Входът с Google още не е включен на този сайт':/popup-blocked/.test(c)?'Браузърът спря прозореца на Google. Разрешете го и опитайте пак':NOPE);
+  }
+}
+// Профилът вече е ползван другаде: игрите от този браузър минават към него
+async function moveTo(cred,old){
+  const[a,d,app]=connectTo((await import('./firebase-config.js')).default,'move'+Date.now());
+  try{
+    const id=(await fb.signInWithCredential(a,cred)).user.uid;
+    for(const g of myGames()){
+      const x=(await fb.get(dbAt('games/'+g.c))).val();if(!x)continue;
+      if(x.dm===old){await fb.set(dbAt('games/'+g.c+'/dm'),id);continue}
+      const p=x.players?.[old];if(!p||x.players[id]||x.dm===id)continue;
+      const v=(await fb.get(dbAt('sheets/'+g.c+'/'+old))).val(),me='games/'+g.c+'/players/'+id;
+      await fb.set(fb.ref(d,me),{name:p.name,ready:false,online:false,at:fb.serverTimestamp()});
+      if(v)await fb.update(fb.ref(d,'sheets/'+g.c+'/'+id),v);
+      if(p.ready)await fb.set(fb.ref(d,me+'/ready'),true);
+    }
+  }finally{fb.deleteApp(app).catch(()=>{})}
+}
+// Списъкът с игри на профила; при първо влизане се допълва с игрите от този браузър
+async function shareGames(){
+  if(!signed())return;
+  if(store('ax16sync')!==uid){
+    const d={},t=Date.now();myGames().forEach((g,i)=>{d[g.c]={n:g.n,dm:!!g.dm,at:t-i}});
+    if(Object.keys(d).length)await fb.update(mineAt(uid),d);
+  }
+  const L=(await fb.get(mineAt(uid))).val()||{};store('ax16sync',uid);
+  store('ax16games',Object.entries(L).sort((a,b)=>b[1].at-a[1].at).slice(0,50).map(([c,g])=>({c,n:g.n,dm:g.dm})));
+}
+async function logout(){
+  await fb.signOut(auth);uid=null;for(const g of myGames())store('ax16dm'+g.c,null);
+  store('ax16games',null);store('ax16sync',null);home();
+}
+const loginBtn=()=>act('Влез с Google',login,'main');
 const dbAt=p=>fb.ref(db,p);
 const listen=(p,fn,bad)=>offs.push(fb.onValue(dbAt(p),s=>fn(s.val()),bad));
 const NOPE='Не се получи. Проверете връзката с интернет и опитайте пак.';
@@ -1947,11 +2005,13 @@ function home(msg='',code='',name=''){
       try{await fb.set(dbAt('games/'+c),{dm:uid,name:n,phase:'lobby',at:fb.serverTimestamp()});return go('#'+c)}catch(e){if(i>3)throw e}
     }
   });
-  const L=myGames(),mine=L.length?el('section','box wide',el('h2','','Вашите игри'),...L.map(g=>el('div','line',act(g.n,()=>go('#'+g.c),'grow'),el('small','',(g.dm?'Dungeon Master':'Играч')+', код '+g.c),act('Скрий',b=>{
-    const r=b.getBoundingClientRect();ctxShow(r.left,r.bottom+6,[['Да, скрий я',()=>{ctxHide();store('ax16games',myGames().filter(x=>x.c!==g.c));home()}],['Отказ',ctxHide]],'Играта остава на сървъра. Връщате се в нея с код '+g.c+' от същия браузър.')})))):'';
+  const mine=el('section','box wide'),drawMine=()=>{const L=myGames();mine.hidden=!L.length;mine.replaceChildren(el('h2','','Вашите игри'),...L.map(g=>el('div','line',act(g.n,()=>go('#'+g.c),'grow'),el('small','',(g.dm?'Dungeon Master':'Играч')+', код '+g.c),act('Скрий',b=>{
+    const r=b.getBoundingClientRect();ctxShow(r.left,r.bottom+6,[['Да, скрий я',()=>{ctxHide();hideGame(g.c);drawMine()}],['Отказ',ctxHide]],'Играта остава на сървъра. Връщате се в нея с код '+g.c+(signed()?'.':' от същия браузър.'))}))))};drawMine();
+  const who=el('section','box wide test'),drawWho=()=>{const u=signed(),mail=u&&(u.email||u.providerData[0]?.email||'');who.replaceChildren(el('div','',el('h2','','Вашият профил'),el('p','',u?'Влезли сте'+(mail?' като '+mail:'')+'. Игрите ви се отварят от всяко устройство с този профил.':'Влезте с Google и ще отваряте игрите си от всяко устройство, като Dungeon Master или като играч. Игрите от този браузър се запазват.')),u?act('Излез',logout):loginBtn());return who};drawWho().querySelector('button').disabled=true;
+  boot().then(async on=>{if(!who.isConnected)return;if(!on){who.hidden=true;return}drawWho();if(signed()){await shareGames();if(who.isConnected)drawMine()}}).catch(()=>{});
   const test=el('section','box wide test',el('div','',el('h2','','Тестова листовка'),el('p','','Пробвайте листа на героя свободно. Не участва в игра и се пази само в този браузър.')),act('Отвори листовката',()=>go('#test')));
   const alert=msg?el('p','bad lead',msg):'';if(msg)alert.setAttribute('role','alert');
-  page.replaceChildren(el('div','in',el('h1','','Приключение с меч и магия'),el('p','lead','Играйте заедно, всеки от своя телефон или компютър.'),alert,el('div','cols',mine,join,make,test)));
+  page.replaceChildren(el('div','in',el('h1','','Приключение с меч и магия'),el('p','lead','Играйте заедно, всеки от своя телефон или компютър.'),alert,el('div','cols',mine,join,make,who,test)));
   // докато няма връзка със сървър, това личи веднага
   import('./firebase-config.js').then(m=>{if(m.default)return;for(const f of[join,make]){f.querySelector('button').disabled=true;f.querySelector('.bad').textContent=OFF}}).catch(()=>{});
   if(code)(ni.value?join.querySelector('button'):ni).focus();
@@ -1965,7 +2025,9 @@ function openGame(code,d){
   listen('.info/connected',c=>{online=!!c;if(c){const o=dbAt('games/'+code+'/players/'+uid+'/online');fb.onDisconnect(o).set(false);fb.set(o,true).catch(()=>{})}if(mode==='game')playerBar()});
   listen('games/'+code,x=>{
     if(!x?.players?.[uid]){if(game!==mine)return;const n=game.data.name;clear();forget(code);history.replaceState(null,'',location.pathname);return home(x?'Dungeon Master ви премахна от „'+n+'“.':'Играта „'+n+'“ е изтрита.')}
-    const was=me()?.ready,ph=game.data.phase;game.data=x;if(mode!=='game')return;
+    const was=me()?.ready,ph=game.data.phase;game.data=x;
+    if(online&&!me().online)fb.set(dbAt('games/'+code+'/players/'+uid+'/online'),true).catch(()=>{}); // излязъл е от друго устройство, но тук още играе
+    if(mode!=='game')return;
     if(was!==me().ready){if(document.activeElement?.closest?.('#sheet'))document.activeElement.blur();hideBookNow();gate();paint();tipSay(bar,me().ready?'Героят е заключен. Чакаме останалите':'Dungeon Master отключи героя ви')}
     if(ph!==x.phase)tipSay(bar,'Играта започна!');
     playerBar();
@@ -2050,6 +2112,7 @@ function buildDm(){
     el('div','top',act('‹ Начало',()=>go('')),diceBtn(),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',()=>fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})),'no')),
     el('h1','',g.data.name),
     el('div','box code',el('div','',el('span','','Код за играчите'),el('b','',g.code.slice(0,3)+' '+g.code.slice(3))),act('Копирай връзката',async b=>{try{await navigator.clipboard.writeText(url);tipSay(b,'Връзката е копирана')}catch{tipSay(b,url)}})),
+    signed()?'':el('div','line keep',el('p','grow','Тази игра се отваря като Dungeon Master само от този браузър. За достъп от друго устройство влезте с Google.'),loginBtn()),
     el('div','go',D.state,D.start),
     el('div','dm',el('section','',el('h2','','Играчи'),D.none,D.list),el('section','',el('h2','','Промени'),D.log))));
 }

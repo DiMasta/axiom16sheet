@@ -16,12 +16,14 @@
 
 Dungeon Master създава игра и получава 6-цифрен код. Играчите влизат с кода, попълват героя си и натискат „Готов за игра“. Тогава героят се заключва: остават полетата от `LIVE` в `index.html`, а същият списък е и в `database.rules.json`, така че го пази и сървърът. Само Dungeon Master може да отключи герой.
 
+Без вход играта е вързана за браузъра, в който е създадена. С „Влез с Google“ тя се отваря от всяко устройство със същия профил; игрите, направени преди входа, се запазват. Списъкът с игри на профила е в `users/{uid}`.
+
 Включване на сървъра (безплатен план на Firebase):
 
 1. https://console.firebase.google.com → нов проект.
 2. Build → Realtime Database → Create Database, регион Belgium, locked mode.
 3. В раздела Rules се поставя целият `database.rules.json` → Publish.
-4. Build → Authentication → Sign-in method → Anonymous → Enable.
+4. Build → Authentication → Sign-in method → Anonymous → Enable. Оттам се включва и Google, а в Authentication → Settings → Authorized domains се добавя адресът на сайта (`dimasta.github.io`).
 5. Project settings → Your apps → Web (`</>`) → `firebaseConfig` се поставя в `firebase-config.js` като `export default {…};`. Трябва да съдържа и `databaseURL`.
 
 ## Листовката

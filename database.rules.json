@@ -1,11 +1,27 @@
 {
   "rules": {
+    "users": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u",
+        "$g": {
+          ".validate": "$g.matches(/^[0-9]{6}$/) && newData.hasChildren(['n', 'dm', 'at'])",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "dm": { ".validate": "newData.isBoolean()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "games": {
       "$g": {
         ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.child('dm').val() === auth.uid) || (data.child('dm').val() === auth.uid && !newData.exists()))",
         ".validate": "$g.matches(/^[0-9]{6}$/) && newData.hasChildren(['dm', 'name', 'phase', 'at'])",
-        "dm": { ".validate": "newData.isString()" },
+        "dm": {
+          ".write": "auth != null && data.val() === auth.uid && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
         "at": { ".validate": "newData.isNumber()" },
         "phase": {
