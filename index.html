@@ -40,7 +40,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #sheet input{-webkit-user-select:text;user-select:text}
 #ctx{position:fixed;inset:0;z-index:15;touch-action:none}
 #ctx[hidden],#ctx [hidden]{display:none}
-#ctx div{position:absolute;width:max-content;max-width:calc(100vw - 16px);background:#fff;color:#111;border:1px solid #111;box-shadow:0 4px 14px #0005;font:16px/1.25 system-ui,sans-serif}
+#ctx div{position:absolute;max-height:calc(100dvh - 16px);overflow-y:auto;width:max-content;max-width:calc(100vw - 16px);background:#fff;color:#111;border:1px solid #111;box-shadow:0 4px 14px #0005;font:16px/1.25 system-ui,sans-serif}
 #ctx p{margin:0;padding:12px 16px;max-width:270px}
 #ctx button{display:block;width:100%;min-height:48px;padding:10px 16px;border:0;border-top:1px solid #c4c4c4;background:#fff;color:#111;font:inherit;text-align:left;cursor:pointer}
 #ctx button:first-child{border-top:0}
@@ -90,7 +90,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 // Полета: id, надпис, x, y, ширина, височина (в пиксели от оригинала 571×944), вид, списък
 // вид: n = число с меню, s = число с бутони +/−, t = текст
 const FIELDS=[
-["name", "Име", 74, 30, 329, 20, "t", "hero"],
+["name", "Име", 74, 30, 329, 20, "t", ""],
 ["lvl", "Ниво", 473, 30, 47, 20, "n", "lvl"],
 ["race", "Раса", 58, 58, 48, 15, "t", "race"],
 ["sex", "Пол", 136, 58, 33, 15, "t", "sex"],
@@ -421,7 +421,7 @@ function put(id,v){
   later();
 }
 let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(flush,700)};
-let busy=false,dl=null,sure=false;const gone=new Set();
+let busy=false,dl=null;const gone=new Set();
 async function flush(){
   if(!col||!ready||busy)return;busy=true;
   let bad=false;
@@ -461,25 +461,15 @@ async function connect(){
     local();paint();
   },()=>{col=null;say('Героят се записва само в този браузър')});
 }
-function swap(id){if(id)cur=id;else{blank();heroes[cur].asked=true}local();for(const f in byId)els[f].value=val(f);paint()}
+function swap(id){
+  if(id)cur=id;else{blank();heroes[cur].asked=true}
+  for(const k in heroes)if(k!==cur&&!Object.keys(heroes[k].v).length){gone.add(k);delete heroes[k];col?.doc(k).delete().catch(()=>{})} // празните листове не се трупат
+  local();for(const f in byId)els[f].value=val(f);paint()}
 async function remove(){
   const id=cur;gone.add(id);delete heroes[id];
   swap(Object.keys(heroes).sort((a,b)=>heroes[b].made-heroes[a].made)[0]);
   if(col)try{await col.doc(id).delete()}catch{gone.delete(id);say('Изтриването не успя')}
 }
-// Менюто на полето „Име“: героите и действията с листа
-function heroMenu(){
-  const L=Object.entries(heroes).sort((a,b)=>a[1].made-b[1].made);
-  const M=L.length>1?L.map(([id,h])=>[h.v.name||'Герой без име',()=>{swap(id);hide()},id===cur?'cur':'']):[];
-  M.push(['Нов герой',()=>{swap();show(byId.name)},'a t']);
-  if(dl)M.push(['Свали листа като картинка',()=>{hide();savePng(dl)},'a']);
-  const zb=z=>()=>{const b=els.name.getBoundingClientRect();zoomTo(z,b.left+20,b.top+b.height/2);show(byId.name)};
-  M.push(['Увеличи листа',zb(zoom*1.4),'a']);
-  if(zoom>1)M.push(['Покажи целия лист',zb(1),'a']);
-  if(Object.keys(heroes[cur].v).length)M.push([sure?'Натиснете пак, за да изтриете героя':'Изтрий този герой',()=>{if(sure){sure=false;remove();hide()}else{sure=true;show(byId.name)}},'a']);
-  return M;
-}
-
 /* --- Точки за Развитие --- */
 // Всяко +1 струва новата стойност, над расовия максимум двойно (стр. 21–22). Връщането е на същата цена, до расовия минимум
 function price(id,a,b){
@@ -608,7 +598,6 @@ addEventListener('keydown',e=>{if(rolling&&['Escape','Enter',' '].includes(e.key
 /* --- падащо меню --- */
 let open=null,on=-1;
 function items(f,q){
-  if(f.id==='name')return heroMenu();
   const part=f.id.slice(0,-3),off=o=>val(f.id)?[['Махни',gear(part,o),'w a']]:[];
   if(f.id.endsWith('_za')&&ARMOR[part])return[...ARMOR[part].map(([n,za,ab,us,og])=>[n+': '+za+', '+ab,gear(part,{za,ab,us,og})]),...off({za:'',ab:'',us:'',na:'',og:''})];
   if(f.id==='sd_za'){const p=F(num('pr')/4);if(!isNaN(p))return[...SHIELDS.map(([n,k,us])=>[n+': '+(p+k)+', уст. '+us,gear('sd',{za:p+k,ab:'100%',us})]),...off({za:'',ab:'',us:'',na:''})]}
@@ -624,10 +613,9 @@ function items(f,q){
 function join(q,k,x){const a=q.split(',').map(t=>t.trim()).filter(Boolean);if(k&&x.toLowerCase().startsWith(k.toLowerCase()))a.pop();return[...a,x].join(', ')}
 function show(f,q=''){
   if(f.t==='t'&&!f.o)return hide();
-  if(f.id!=='name')sure=false;
   open=f;on=-1;const L=items(f,q);menu.className=L.length&&L.every(x=>x[0].length<4)?'g':'';const R=ROLLS[f.id];if(R?.on())L.push(['Хвърли '+(R.n()===1?'1 зар':R.n()+' зара'),()=>roll(f.id),'w a']);
   if(!L.length)return hide();
-  if(els[f.id].value&&f.id!=='name')L.push(['Изчисти',()=>pick(''),'w a']);
+  if(els[f.id].value)L.push(['Изчисти',()=>pick(''),'w a']);
   menu.replaceChildren(...L.map(([t,go,c],i)=>{
     const o=document.createElement('div');o.textContent=t;o.id='o'+i;o.setAttribute('role','option');o.className=c||'';
     o.onpointerdown=e=>e.preventDefault();
@@ -652,11 +640,11 @@ function pick(t,d){
 }
 sheet.addEventListener('focusin',e=>{const f=byId[e.target.id];f?show(f,els[f.id].value):hide()});
 sheet.addEventListener('click',e=>{const f=byId[e.target.id];if(f&&menu.hidden)show(f,els[f.id].value)});
-sheet.addEventListener('focusout',e=>{hide();sure=false;settle(e.target)});
+sheet.addEventListener('focusout',e=>{hide();settle(e.target)});
 // Основните показатели се записват чак накрая, за да не се плаща за всяка натисната цифра
 function settle(e){if(STATS.includes(e.id)){if(e.value.trim()!==val(e.id))setStat(e.id,e.value)}else if(byId[e.id]){put(e.id,e.value);paint()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)settle(document.activeElement)});
-sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;if(!STATS.includes(f.id))put(f.id,e.target.value);paint();if(f.id==='name')hide();else if(f.t==='t')show(f,e.target.value)});
+sheet.addEventListener('input',e=>{const f=byId[e.target.id];if(!f)return;if(!STATS.includes(f.id))put(f.id,e.target.value);paint();if(f.t==='t')show(f,e.target.value)});
 sheet.addEventListener('keydown',e=>{
   const f=byId[e.target.id];if(!f)return;
   const o=menu.children,n=o.length,g=menu.className?6:1;
@@ -716,6 +704,15 @@ function ctxOpen(x,y){
   const rows=[];
   if(dl)rows.push(['Свали листа като PNG',()=>{ctxHide();savePng(dl)}]);
   rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
+  rows.push(['Герои…',()=>ctxHeroes(x,y)]);
+  ctxShow(x,y,rows);
+}
+function ctxHeroes(x,y){
+  const L=Object.entries(heroes).filter(([id,h])=>id===cur||Object.keys(h.v).length).sort((a,b)=>a[1].made-b[1].made);
+  const title=h=>(h.v.name||'Герой без име')+(h.v.race?', '+h.v.race.toLowerCase():'');
+  const rows=L.map(([id,h])=>[(id===cur?'✓ ':'')+title(h),()=>{ctxHide();if(id!==cur)swap(id)}]);
+  rows.push(['+ Нов герой',()=>{ctxHide();swap()}]);
+  if(L.length>1)rows.push(['Изтрий този герой',()=>ctxShow(x,y,[['Да, изтрий го',()=>{ctxHide();remove()},'no'],['Отказ',ctxHide]],'„'+title(heroes[cur])+'“ ще се изтрие. Това не може да се върне.'),'no']);
   ctxShow(x,y,rows);
 }
 function resetSheet(){const h=heroes[cur];h.v={};h.rev++;h.dirty=true;swap(cur);h.asked=true;local();later()}
