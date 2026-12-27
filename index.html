@@ -29,6 +29,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #menu.g .w{grid-column:1/-1;border-top:1px solid #c4c4c4}
 #menu div:hover,#menu div.on{background:#c4c4c4}
 #menu .a{font:16px/1.2 system-ui,sans-serif}#menu .a.t{border-top:1px solid #c4c4c4}
+#menu .over{color:#a33}
 #menu .cur{font-weight:bold;text-decoration:underline}
 /* скрито меню: бледият бутон долу вляво или десен бутон на мишката */
 #more{position:fixed;left:env(safe-area-inset-left,0);bottom:env(safe-area-inset-bottom,0);z-index:8;width:48px;height:40px;padding:0;border:0;background:none;color:#111;opacity:.16;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -47,6 +48,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #ctx button:hover,#ctx button:focus-visible{background:#c4c4c4;outline:0}
 #ctx .no{color:#a01313}
 /* изчислени показатели: само се четат, натискането обяснява откъде идват */
+.f input:read-only{cursor:pointer;caret-color:transparent;user-select:none;-webkit-user-select:none}
 .f.lock{cursor:help}
 .f.lock input{pointer-events:none}
 .f.lock:hover{background:none}
@@ -399,7 +401,8 @@ for(const [id,label,x,y,w,h,t,o] of FIELDS){
   e.id=id;e.setAttribute('aria-label',label);e.title=label;e.autocomplete='off';e.spellcheck=false;
   if(t!=='t')e.inputMode='numeric';
   if(t!=='t'||o){e.setAttribute('role','combobox');e.setAttribute('aria-expanded','false');e.setAttribute('aria-controls','menu')}
-  if(LOCK[id]){e.readOnly=true;e.tabIndex=-1;for(const a of['role','aria-expanded','aria-controls'])e.removeAttribute(a);b.onclick=()=>tipSay(id,label+': '+LOCK[id])}
+  if(t!=='t'||o)e.readOnly=true; // полетата със списък не отварят клавиатура
+  if(LOCK[id]){e.tabIndex=-1;for(const a of['role','aria-expanded','aria-controls'])e.removeAttribute(a);b.onclick=()=>tipSay(id,label+': '+LOCK[id])}
   b.append(e);sheet.append(b);els[id]=e;
 }
 for(const [id,label,x,y,r] of DOTS){
@@ -428,7 +431,6 @@ function paint(){
     const p=calc(f.id);if(e.placeholder!==p)e.placeholder=p;
     e.style.fontSize=fit(f,e.value||p)/W*100+'cqw';
   }
-  for(const k of STATS)els[k].readOnly=!race();
   for(const k in PM)PM[k][0].setAttribute('aria-disabled',!(num(k)>(race()?.[k][0]??0)));
   for(const k in ROLLS)ROLLS[k].btn.hidden=!ROLLS[k].on();
   for(const [id] of DOTS)els[id].setAttribute('aria-pressed',!!val(id));
@@ -631,7 +633,7 @@ function items(f,q){
   if(f.id.endsWith('_za')&&ARMOR[part])return[...ARMOR[part].map(([n,za,ab,us,og])=>[n+': '+za+', '+ab,gear(part,{za,ab,us,og})]),...off({za:'',ab:'',us:'',na:'',og:''})];
   if(f.id==='sd_za'){const p=F(num('pr')/4);if(!isNaN(p))return[...SHIELDS.map(([n,k,us])=>[n+': '+(p+k)+', уст. '+us,gear('sd',{za:p+k,ab:'100%',us})]),...off({za:'',ab:'',us:'',na:''})]}
   if(f.t==='s')return[-10,-5,-1,1,5,10].map(d=>[(d>0?'+':'−')+Math.abs(d),()=>pick(null,d)]);
-  if(f.t==='n'){const g=race()?.[f.id],[a,b]=RANGE[f.id]||(Array.isArray(g)?g:[0,29]);return Array.from({length:b-a+1},(_,i)=>[String(a+i),()=>pick(String(a+i))])}
+  if(f.t==='n'){const g=race()?.[f.id],[a,b]=RANGE[f.id]||(Array.isArray(g)?g:[0,29]);const top=STATS.includes(f.id)?b+6:b;return Array.from({length:top-a+1},(_,i)=>[String(a+i),()=>pick(String(a+i)),a+i>b?'over':''])}
   let L=f.o==='raceskill'?RACES[val('race')]||[...new Set(Object.values(RACES).flat())]:LISTS[f.o]||[];
   const k=MULTI.includes(f.o)?q.split(',').pop().trim():q,m=L.filter(x=>x.toLowerCase().startsWith(k.toLowerCase()));
   if(k&&m.length&&!L.includes(k))L=m;
@@ -639,10 +641,18 @@ function items(f,q){
 }
 // Добавя умение към реда или довършва започнатата дума
 function join(q,k,x){const a=q.split(',').map(t=>t.trim()).filter(Boolean);if(k&&x.toLowerCase().startsWith(k.toLowerCase()))a.pop();return[...a,x].join(', ')}
+// Писане има само там, където списъкът не може да е пълен; пуска се от реда „Напиши…“
+let writing=null;
+const free=f=>!STATS.includes(f.id)&&!RANGE[f.id]&&!['race','sex'].includes(f.o);
+function write(f){
+  const e=els[f.id];e.blur();writing=f.id;e.readOnly=false;e.focus();
+  const n=e.value.length;e.setSelectionRange(n,n);
+}
 function show(f,q=''){
   if(f.t==='t'&&!f.o)return hide();
-  if(els[f.id].readOnly){hide();return tipSay(f.id,'Първо изберете раса')}
+  if(STATS.includes(f.id)&&!race()){hide();return tipSay(f.id,'Първо изберете раса')}
   open=f;on=-1;const L=items(f,q);menu.className=L.length&&L.every(x=>x[0].length<4)?'g':'';const R=ROLLS[f.id];if(R?.on())L.push(['Хвърли '+(R.n()===1?'1 зар':R.n()+' зара'),()=>roll(f.id),'w a']);
+  if(free(f)&&writing!==f.id)L[f.t==='s'||f.t==='n'&&menu.className?'push':'unshift'](['Напиши…',()=>write(f),'w a']);
   if(!L.length)return hide();
   if(els[f.id].value)L.push(['Изчисти',()=>pick(''),'w a']);
   menu.replaceChildren(...L.map(([t,go,c],i)=>{
@@ -667,9 +677,9 @@ function pick(t,d){
   put(f.id,e.value);paint();
   if(d)show(f);else hide();
 }
-sheet.addEventListener('focusin',e=>{const f=byId[e.target.id];f?show(f,els[f.id].value):hide()});
-sheet.addEventListener('click',e=>{const f=byId[e.target.id];if(f&&menu.hidden)show(f,els[f.id].value)});
-sheet.addEventListener('focusout',e=>{hide();settle(e.target)});
+sheet.addEventListener('focusin',e=>{const f=byId[e.target.id];f&&writing!==f.id?show(f,els[f.id].value):hide()});
+sheet.addEventListener('click',e=>{const f=byId[e.target.id];if(f&&menu.hidden&&writing!==f.id)show(f,els[f.id].value)});
+sheet.addEventListener('focusout',e=>{hide();settle(e.target);if(writing===e.target.id){e.target.readOnly=true;writing=null}});
 // Основните показатели се записват чак накрая, за да не се плаща за всяка натисната цифра
 function settle(e){if(STATS.includes(e.id)){if(e.value.trim()!==val(e.id))setStat(e.id,e.value)}else if(byId[e.id]){put(e.id,e.value);paint()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)settle(document.activeElement)});
