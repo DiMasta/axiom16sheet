@@ -509,7 +509,18 @@ const hit=i=>gun(i)?hitOf(val('w'+i+'_n')):NaN;
 const firstArm=()=>{const i=[1,2,3].find(i=>val('w'+i+'_n')&&!gun(i)?.[6]);return i?val('w'+i+'_n'):''};
 // Показателите на оръжие от книгата идват от нея и не се пишат на ръка
 // Същото важи за екипираните брони и щитове: показателите им идват от инвентара
-const auto=id=>/^w\d_(at|td|d|r|mr)$/.test(id)?!!WEAPONS[raw(id.slice(0,2)+'_n')]:/^(sd|body|head|arms|legs)_(za|ab|us|og)$/.test(id)&&!!worn(id.slice(0,-3));
+const auto=id=>/^w\d_(at|td|d|r|mr)$/.test(id)?!!WEAPONS[val(id.slice(0,2)+'_n')]:/^(sd|body|head|arms|legs)_(za|ab|us|og)$/.test(id)&&!!worn(id.slice(0,-3));
+// Екипираните оръжия заемат редове в таблицата: s е редът на предмета, u пази „Уст. / Нар.“, докато оръжието е прибрано
+const armName=x=>{const n=x.n.replace(/ \([а-я]+\)$/,'');return Object.hasOwn(ARMS,n)?n:''};
+function placeArms(L){
+  const at={},T=[1,2,3].map(i=>raw('w'+i+'_n')),E=L.filter(x=>x.p==='Е'&&armName(x)),seen=new Set(),set=(j,x)=>{at[j]=x;seen.add(armName(x))};
+  for(const x of E){const j=T.indexOf(armName(x))+1;if(j&&!at[j])set(j,x)}
+  for(const x of E)if(x.s&&!at[x.s]&&!T[x.s-1]&&!seen.has(armName(x)))set(x.s,x);
+  for(const x of E)if(!seen.has(armName(x))){const j=[1,2,3].find(j=>!at[j]&&!T[j-1]);if(j)set(j,x)}
+  return at;
+}
+let armKey=null,armAt={};
+function armIn(j){const k=[1,2,3].map(i=>raw('w'+i+'_n')).join('|')+raw('inv');if(k!==armKey){armAt=placeArms(inv());armKey=k}return armAt[j]?armName(armAt[j]):''}
 const goodName=n=>n.replace('Ризница лак','Ризница кожена лак').replace('Ризница под','Ризница кожена под');
 // Екипираното за тази част на тялото: [име, ЗА, абсорбиране, устойчивост, ограничена подвижност]
 function worn(part){
@@ -910,7 +921,7 @@ for(const [id,label,x,y,r] of DOTS){
 // Копие: средата може да замрази обекта, който ѝ даваме или получаваме, и тогава писането се губи
 const copy=o=>JSON.parse(JSON.stringify(o));
 const raw=id=>(cur&&heroes[cur]?.v[id])||'';
-const val=id=>LOCK[id]||auto(id)?'':raw(id);
+const val=id=>LOCK[id]||auto(id)?'':raw(id)||(/^w\d_n$/.test(id)?armIn(+id[1]):'');
 let trace=null; // при нужда събира кои полета е прочела една сметка
 const num=id=>{trace?.add(id);const m=(val(id)||calc(id)).trim().match(/^[+-]?\d+([.,]\d+)?(?=$|\s|[а-я])/i);return m?+m[0].replace(',','.'):NaN};
 function calc(id){const c=CALC[id];if(!c)return'';const r=c[1](...c[0].map(num));return typeof r==='string'?r:isNaN(r)?'':String(F(r))}
@@ -1250,9 +1261,14 @@ function weaponCard(n,slot){
   return c;
 }
 function setWeapon(i,n){
-  for(const k of['at','td','d','r','mr','u'])put('w'+i+'_'+k,'');
-  put('w'+i+'_n',n);for(const k of['n','at','td','d','r','mr','u'])els['w'+i+'_'+k].value='';
-  paint();if(n)for(const k of['n','at','td','d','r','mr'])glow('w'+i+'_'+k,'#8fdc84');
+  // Оръжие от инвентара се екипира или прибира; другите се записват само в таблицата
+  const L=copy(inv()),old=placeArms(L)[i],mine=n&&L.find(x=>x.p!=='Е'&&armName(x)===n);
+  if(old&&armName(old)===n)return paint();
+  for(const k of['n','at','td','d','r','mr',...(old?[]:['u'])])put('w'+i+'_'+k,'');
+  if(old){old.p='Р';old.s=i}if(mine){mine.p='Е';mine.s=i}
+  if(old||mine)saveInv(L);
+  if(n&&!mine)put('w'+i+'_n',n);for(const k of['n','at','td','d','r','mr','u'])els['w'+i+'_'+k].value=val('w'+i+'_'+k);
+  paint();if(old)tipSay('w'+i+'_n',old.n+' е в раницата');if(n)for(const k of['n','at','td','d','r','mr'])glow('w'+i+'_'+k,'#8fdc84');
 }
 function controls(x,i){
   return el('div','own-row',el('b','',x.v||'Степен'),mini('-','Намали степента',e=>step(i,-1,e),x.g<=x.m?'dim':''),el('span','g',String(x.g)),mini('+','Вдигни степента',e=>step(i,1,e),num('tr')>=stepCost(x.g+1)?'':'dim'),el('small','','+1 за '+stepCost(x.g+1)+' ТР'),mini('x','Премахни '+title(x),e=>drop(i,e),'del'));
@@ -1347,9 +1363,18 @@ const kg=x=>String(Math.round(x*100)/100).replace('.',','),dec=t=>{const x=parse
 // Списък, пазен като текст в едно поле; чете се наново само при промяна
 function stored(id,clean){let key=null,L=[];return()=>{const k=raw(id);if(k!==key){key=k;try{L=k?JSON.parse(k).map(clean).filter(Boolean):[]}catch{L=[]}}return L}}
 const text=(t,n)=>typeof t==='string'?t.slice(0,n):'';
-const inv=stored('inv',x=>x&&text(x.n,40)?{n:text(x.n,40),w:dec(x.w)??0,m:dec(x.m),q:Math.min(999,Math.max(1,F(x.q)||1)),d:text(x.d,200),p:PLACES[x.p]?x.p:'Р',...(dec(x.c)?{c:dec(x.c)}:{}),...(dec(x.v)?{v:dec(x.v)}:{}),...(dec(x.b)?{b:dec(x.b)}:{})}:null);
+const inv=stored('inv',x=>x&&text(x.n,40)?{n:text(x.n,40),w:dec(x.w)??0,m:dec(x.m),q:Math.min(999,Math.max(1,F(x.q)||1)),d:text(x.d,200),p:PLACES[x.p]?x.p:'Р',...(dec(x.c)?{c:dec(x.c)}:{}),...(dec(x.v)?{v:dec(x.v)}:{}),...(dec(x.b)?{b:dec(x.b)}:{}),...([1,2,3].includes(x.s)?{s:x.s}:{}),...(text(x.u,40)?{u:text(x.u,40)}:{})}:null);
 const magic=stored('sp',x=>x&&text(x.n,40)?{n:text(x.n,40),c:dec(x.c)??0,...(dec(x.a)?{a:dec(x.a)}:{}),...(Object.hasOwn(SPELLS,x.n)?{}:{s:text(x.s,20),l:Math.min(7,F(dec(x.l)??0)),m:text(x.m,30),e:text(x.e,160)})}:null);
-const saveInv=L=>{put('inv',L.length?JSON.stringify(L):'');for(const p of['sd','body','head','arms','legs'])if(worn(p))for(const k of['za','ab','us','og'])if(byId[p+'_'+k])put(p+'_'+k,'')}, // екипираното сменя записаното на ръка
+const saveInv=L=>{
+    const was=[1,2,3].map(j=>val('w'+j+'_n')),kept=new Set(L.map(x=>x.s)),use={};
+    for(const j of[1,2,3])if(was[j-1]&&!raw('w'+j+'_n')&&!kept.has(j)){const x=L.find(x=>!x.s&&armName(x)===was[j-1]);if(x)x.s=j} // който вече има ред, си го пази
+    const at=placeArms(L);
+    for(const x of L)if(x.s&&at[x.s]!==x){const u=raw('w'+x.s+'_u');if(u)x.u=u;delete x.s}
+    for(const j of[1,2,3]){const x=at[j],n=x?armName(x):raw('w'+j+'_n');if(n!==was[j-1])use[j]=x?.u||'';if(x){x.s=j;delete x.u}}
+    put('inv',L.length?JSON.stringify(L):'');
+    for(const j in use){put('w'+j+'_u',use[j]);els['w'+j+'_u'].value=use[j]}
+    for(const j in at)for(const k of['n','at','td','d','r','mr'])put('w'+j+'_'+k,'');
+    for(const p of['sd','body','head','arms','legs'])if(worn(p))for(const k of['za','ab','us','og'])if(byId[p+'_'+k])put(p+'_'+k,'')}, // екипираното сменя записаното на ръка
   saveMagic=L=>put('sp',L.length?JSON.stringify(L):'');
 const spell=x=>SPELLS[x.n]||[x.s||'',x.l,'','',x.m,1,x.e];
 const load=()=>inv().reduce((s,x)=>s+(x.p==='Д'?0:x.w*x.q),0);
@@ -1444,7 +1469,7 @@ function unitCost(x){
   for(const L of Object.values(GOODS))for(const g of L)if(g[0]===x.n||g[0]===m[1]&&g[6]?.opt)return g[1]+(m[2]?g[6]?.opt?.find(o=>o[0]===m[2])?.[1]||0:0);
   return 0;
 }
-const bare=({q,c,...o})=>o;
+const bare=({q,c,s,u,...o})=>o;
 function moreOf(i,b){
   const x=inv()[i];if(!x)return;const c=unitCost(x),r=b.getBoundingClientRect();if(!c)return setItem(i,{q:Math.min(999,x.q+1)});
   ctxShow(r.left,r.bottom+4,[['Купи още един за '+coins(c),()=>{ctxHide();addItem(bare(x),r,c)}],['Добави без пари',()=>{ctxHide();addItem(bare(x),r,0)}],['Отказ',ctxHide]],x.n);
@@ -1491,7 +1516,8 @@ function fillGoods(sec){
   mine.dataset.s='Вашите неща';mine.append(el('h2','','Вашите неща'),el('div','card',head,quick),cards);
   refresh.push(()=>{
     const L=inv(),more=fromOne(),r=num('tr')||0;
-    head.textContent=L.length?loadText()+'. '+packText()+'.':'Инвентарът е празен. Изберете от списъка долу.';
+    const P=Object.values(placeArms(L)).map(armName),out=L.filter(x=>x.p==='Е'&&armName(x)&&!P.includes(armName(x))).map(x=>x.n);
+    head.textContent=L.length?loadText()+'. '+packText()+'.'+(out.length?' Таблицата с оръжия е пълна и в нея не влиза: '+out.join(', ')+'.':''):'Инвентарът е празен. Изберете от списъка долу.';
     quick.replaceChildren(!L.length?act('Вземи началните неща без пари',b=>change(()=>saveInv(START.map(x=>({q:1,...x}))),0,b,'Дрехи, торба, колан, вода и храна')):'',
       ...more.map(o=>act('+ '+o.n+' от стр. 1',b=>change(()=>saveInv([...copy(inv()),{...o,q:1}]),0,b,o.n+' е в инвентара'))),
       can('tr')&&!num('lvl')&&r>0?act('Размени 1 ТР за 1 сребърник',b=>{if(canPay(1,b,'1 сребърник'))change(()=>pay(-100),1,b,'1 сребърник')}):'');
