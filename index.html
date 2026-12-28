@@ -148,7 +148,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .mine2{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}.mine2:empty{display:none}
 #bookList section>.card:nth-child(2):has(+.mine2){grid-column:1/-1}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;align-items:end}.trio label{display:grid;gap:3px;font-size:13px;color:#555;min-width:0}.trio input,.trio select{width:100%}
-.good .row .act{flex:1 1 auto}
+.good .row .act{flex:1 1 auto}.good .row .act.free{flex:0 0 auto;border-color:transparent;background:none;color:#444;text-decoration:underline}
 /* редове с умения */
 .own{position:absolute;display:flex;align-items:center;gap:.7cqw;color:var(--pen)}
 .own .nm{flex:1;min-width:0;height:100%;padding:0 .3cqw;border:0;background:none;color:inherit;font-family:Neucha,"Comic Sans MS",cursive;line-height:1;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
@@ -508,7 +508,17 @@ const ofGun=f=>i=>()=>gun(i)?f(val('w'+i+'_n')):NaN;
 const hit=i=>gun(i)?hitOf(val('w'+i+'_n')):NaN;
 const firstArm=()=>{const i=[1,2,3].find(i=>val('w'+i+'_n')&&!gun(i)?.[6]);return i?val('w'+i+'_n'):''};
 // Показателите на оръжие от книгата идват от нея и не се пишат на ръка
-const auto=id=>/^w\d_(at|td|d|r|mr)$/.test(id)&&!!WEAPONS[raw(id.slice(0,2)+'_n')];
+// Същото важи за екипираните брони и щитове: показателите им идват от инвентара
+const auto=id=>/^w\d_(at|td|d|r|mr)$/.test(id)?!!WEAPONS[raw(id.slice(0,2)+'_n')]:/^(sd|body|head|arms|legs)_(za|ab|us|og)$/.test(id)&&!!worn(id.slice(0,-3));
+const goodName=n=>n.replace('Ризница лак','Ризница кожена лак').replace('Ризница под','Ризница кожена под');
+// Екипираното за тази част на тялото: [име, ЗА, абсорбиране, устойчивост, ограничена подвижност]
+function worn(part){
+  for(const x of inv())if(x.p==='Е'){
+    if(part==='sd'){const h=SHIELDS.find(h=>'Щит '+h[0].toLowerCase()===x.n);if(h)return[x.n,h[1]+(F(num('pr')/4)||0),'100%',h[2]]}
+    else{const a=ARMOR[part].find(a=>goodName(a[0])===x.n);if(a)return[x.n,...a.slice(1)]}
+  }
+  return null;
+}
 // Оръжие извън списъка се брои за ръкопашно; АТ може да е написана на ръка
 const first=far=>()=>{const i=[1,2,3].find(i=>val('w'+i+'_n')&&!!gun(i)?.[6]===far);return i?num('w'+i+'_at'):NaN};
 const cell=k=>i=>()=>gun(i)?String(gun(i)[k]):NaN;
@@ -841,6 +851,7 @@ const CALC={
  swim:[['si'],a=>F(a/2)+plus('swim')+skill('Плувец')+bon('swim')], climb:[['si'],a=>F(a/2)+plus('climb')+skill('Катерач')+bon('climb')], jump:[['si'],a=>a],
  ride:[['l'],a=>F(a/2)+plus('ride')+skill('Ездач')+bon('ride')], sneak:[['l','pr'],(a,b)=>F((a+b)/2)+bon('sneak')], smell:[[],()=>race()?plus('smell')+bon('smell'):NaN],
  ...Object.fromEntries([1,2,3].flatMap(i=>[['at',()=>hit(i)],['td',ofGun(n=>String(timeOf(n)))(i)],['d',ofGun(hurtOf)(i)],['r',reach(i)],['mr',cell(5)(i)]].map(([k,f])=>['w'+i+'_'+k,[[],f]]))),
+ ...Object.fromEntries(['sd','body','head','arms','legs'].flatMap(p=>['za','ab','us','og'].map((k,i)=>[p+'_'+k,[[],()=>{const a=worn(p)?.[i+1];return a===undefined?NaN:String(a)}]]).filter(([k])=>k!=='sd_og'))),
  me_w:[[],first(false)], sh_w:[[],first(true)],
  height:[[],body(0)], weight:[[],body(1)],
  lvl:[[],()=>0], next:[['lvl'],n=>(n+1)*1000],
@@ -1338,7 +1349,8 @@ function stored(id,clean){let key=null,L=[];return()=>{const k=raw(id);if(k!==ke
 const text=(t,n)=>typeof t==='string'?t.slice(0,n):'';
 const inv=stored('inv',x=>x&&text(x.n,40)?{n:text(x.n,40),w:dec(x.w)??0,m:dec(x.m),q:Math.min(999,Math.max(1,F(x.q)||1)),d:text(x.d,200),p:PLACES[x.p]?x.p:'Р',...(dec(x.c)?{c:dec(x.c)}:{}),...(dec(x.v)?{v:dec(x.v)}:{}),...(dec(x.b)?{b:dec(x.b)}:{})}:null);
 const magic=stored('sp',x=>x&&text(x.n,40)?{n:text(x.n,40),c:dec(x.c)??0,...(dec(x.a)?{a:dec(x.a)}:{}),...(Object.hasOwn(SPELLS,x.n)?{}:{s:text(x.s,20),l:Math.min(7,F(dec(x.l)??0)),m:text(x.m,30),e:text(x.e,160)})}:null);
-const saveInv=L=>put('inv',L.length?JSON.stringify(L):''),saveMagic=L=>put('sp',L.length?JSON.stringify(L):'');
+const saveInv=L=>{put('inv',L.length?JSON.stringify(L):'');for(const p of['sd','body','head','arms','legs'])if(worn(p))for(const k of['za','ab','us','og'])if(byId[p+'_'+k])put(p+'_'+k,'')}, // екипираното сменя записаното на ръка
+  saveMagic=L=>put('sp',L.length?JSON.stringify(L):'');
 const spell=x=>SPELLS[x.n]||[x.s||'',x.l,'','',x.m,1,x.e];
 const load=()=>inv().reduce((s,x)=>s+(x.p==='Д'?0:x.w*x.q),0);
 const pack=()=>inv().reduce((o,x)=>{if(x.p==='Р')o.used+=(x.m||0)*x.q;if(x.p==='К')o.hung+=x.q;if(x.p==='Е'){o.room+=(x.v||0)*x.q;o.belt+=(x.b||0)*x.q}return o},{used:0,room:0,hung:0,belt:0});
@@ -1417,12 +1429,25 @@ function sizeNotes(){const k=val('notes');if(k===notesKey)return;notesKey=k;note
 function setItem(i,o,at,say){const L=copy(inv());if(!L[i])return;Object.assign(L[i],o);say?change(()=>saveInv(L),0,at,say):(saveInv(L),paint())}
 function countMenu(i,b){
   const x=inv()[i];if(!x)return ctxHide();const r=b.getBoundingClientRect?.()??b,go=d=>()=>{setItem(i,{q:Math.min(999,x.q+d)});countMenu(i,r)};
-  ctxShow(r.left,r.bottom+4,[['+1',go(1)],...(x.q>1?[['−1',go(-1)]]:[['Махни',()=>dropItem(i,r),'no']]),['Готово',ctxHide]],x.n+': '+x.q+' бр.');
+  ctxShow(r.left,r.bottom+4,[...(unitCost(x)?[['+1, купи за '+coins(unitCost(x)),()=>{const c=unitCost(x);if(afford(c,r)){addItem(bare(x),r,c);countMenu(i,r)}}]]:[]),[unitCost(x)?'+1 без пари':'+1',go(1)],...(x.q>1?[['−1',go(-1)]]:[['Махни',()=>dropItem(i,r),'no']]),['Готово',ctxHide]],x.n+': '+x.q+' бр.');
 }
 function placeMenu(i,b){const x=inv()[i],r=b.getBoundingClientRect();ctxShow(r.left,r.bottom+4,Object.entries(PLACES).map(([k,t])=>[(k===x.p?'✓ ':'')+t,()=>{ctxHide();setItem(i,{p:k},r,x.n+': '+t.toLowerCase())}]),x.n)}
 function dropItem(i,at){
   const x=inv()[i];if(!x)return;const r=at.getBoundingClientRect?.()??at,cut=()=>saveInv(copy(inv()).filter((_,j)=>j!==i)),sum=(x.c||0)*x.q;
   ctxShow(r.left,r.bottom+4,[['Махни го',()=>{ctxHide();change(cut,0,r,x.n+': махнато')},'no'],...(sum?[['Върни го в магазина за '+coins(sum),()=>{ctxHide();change(()=>{cut();pay(-sum)},0,r,x.n+': върнато за '+coins(sum))}]]:[]),['Отказ',ctxHide]],x.n+(x.q>1?', '+x.q+' бр.':''));
+}
+// Намерени и подарени неща: пита, за да не се обърка с купуването
+function freely(o,b){const r=b.getBoundingClientRect();ctxShow(r.left,r.bottom+4,[['Вземи без пари',()=>{ctxHide();addItem(o,r)}],['Отказ',ctxHide]],o.n+': намерено или подарено?')}
+// Колко струва още един брой: платената цена или тази от магазина
+function unitCost(x){
+  if(x.c)return x.c;const m=x.n.match(/^(.*?)(?: \(([а-я]+)\))?$/);
+  for(const L of Object.values(GOODS))for(const g of L)if(g[0]===x.n||g[0]===m[1]&&g[6]?.opt)return g[1]+(m[2]?g[6]?.opt?.find(o=>o[0]===m[2])?.[1]||0:0);
+  return 0;
+}
+const bare=({q,c,...o})=>o;
+function moreOf(i,b){
+  const x=inv()[i];if(!x)return;const c=unitCost(x),r=b.getBoundingClientRect();if(!c)return setItem(i,{q:Math.min(999,x.q+1)});
+  ctxShow(r.left,r.bottom+4,[['Купи още един за '+coins(c),()=>{ctxHide();addItem(bare(x),r,c)}],['Добави без пари',()=>{ctxHide();addItem(bare(x),r,0)}],['Отказ',ctxHide]],x.n);
 }
 function addItem(o,at,cost=0){
   const L=copy(inv()),same=L.find(x=>x.n===o.n&&x.w===o.w&&x.m===o.m&&(x.c||0)===(cost||0));
@@ -1436,7 +1461,7 @@ const good=([n,c,w,m,p,d,x={}])=>({n,w,m,d,p,...(x.v?{v:x.v}:{}),...(x.b?{b:x.b}
 // Оръжията и броните от страница 1, които още ги няма в инвентара
 function fromOne(){
   const names=[1,2,3].map(i=>val('w'+i+'_n')).filter(Boolean);
-  for(const p in ARMOR){const a=ARMOR[p].find(a=>val(p+'_za')&&a[2]===val(p+'_ab')&&String(a[3])===val(p+'_us'));if(a)names.push(a[0].replace('Ризница лак','Ризница кожена лак').replace('Ризница под','Ризница кожена под'))}
+  for(const p in ARMOR){const a=ARMOR[p].find(a=>val(p+'_za')&&a[2]===val(p+'_ab')&&String(a[3])===val(p+'_us'));if(a)names.push(goodName(a[0]))}
   const s=val('sd_za')&&SHIELDS.find(([,k,u])=>String(u)===val('sd_us')&&k===num('sd_za')-F(num('pr')/4));if(s)names.push('Щит '+s[0].toLowerCase());
   const all=Object.values(GOODS).flat();
   return[...new Set(names)].filter(n=>!inv().some(x=>x.n===n||x.n.startsWith(n+' ('))).map(n=>{const g=all.find(g=>g[0]===n);return g?good(g):{n:n.slice(0,40),w:0,m:null,d:'',p:'Е'}});
@@ -1449,7 +1474,7 @@ function goodCard(g){
   if(sel){sel.setAttribute('aria-label','Материал');sel.append(...opt.map(([t,a])=>new Option(t+' (+'+coins(a)+')',t)));sel.onchange=()=>draw1()}
   const f=el('p','note');card.dataset.q=(n+' '+d).toLowerCase();
   const cost=()=>c+(sel?opt.find(o=>o[0]===sel.value)[1]:0),item=()=>{const o=good(g);if(sel)o.n+=' ('+sel.value+')';return o};
-  const draw1=()=>{const k=cost();btns.replaceChildren(sel||'',act('Купи за '+coins(k),b=>addItem(item(),b,cost()),purse()>=k?'':'dim'),act('Вземи',b=>addItem(item(),b)))};
+  const draw1=()=>{const k=cost();btns.replaceChildren(sel||'',act('Купи за '+coins(k),b=>addItem(item(),b,cost()),purse()>=k?'':'dim'),act('Без пари',b=>freely(item(),b),'free'))};
   f.textContent=[kg(w)+' кг',m===null?'':'МР '+kg(m),d].filter(Boolean).join(', ');
   card.append(el('h3','',n),f,btns);refresh.push(draw1);return card;
 }
@@ -1457,7 +1482,7 @@ function itemCard(x,i){
   const c=el('article','card item'),num1=(t,v,k)=>{const e=el('input');e.inputMode='decimal';e.maxLength=7;e.value=v===null?'':kg(v);e.onchange=()=>{const n=e.value.trim()===''?k==='m'?null:0:dec(e.value);if(n===null&&e.value.trim())return e.value=v===null?'':kg(v);setItem(i,{[k]:n})};return el('label','',el('span','',t),e)};
   const d=el('input');d.value=x.d;d.maxLength=200;d.placeholder='Описание и състояние';d.setAttribute('aria-label',x.n+': описание');d.oninput=()=>setItem(i,{d:d.value});
   c.dataset.i=i;c.append(
-    el('div','own-row',el('b','',x.n),mini('-','По-малко',b=>x.q>1?setItem(i,{q:x.q-1}):dropItem(i,b)),el('span','g',String(x.q)),mini('+','Още един',()=>setItem(i,{q:Math.min(999,x.q+1)})),mini('x','Махни '+x.n,b=>dropItem(i,b),'del')),
+    el('div','own-row',el('b','',x.n),mini('-','По-малко',b=>x.q>1?setItem(i,{q:x.q-1}):dropItem(i,b)),el('span','g',String(x.q)),mini('+','Още един',b=>moreOf(i,b)),mini('x','Махни '+x.n,b=>dropItem(i,b),'del')),
     el('div','trio',num1('Тегло на брой, кг',x.w,'w'),num1('МР на брой',x.m,'m'),(()=>{const s=el('select');s.append(...Object.entries(PLACES).map(([k,t])=>new Option(t,k)));s.value=x.p;s.onchange=()=>setItem(i,{p:s.value});return el('label','',el('span','','Къде е'),s)})()),d);
   return c;
 }
@@ -1641,7 +1666,7 @@ function write(f){
 function show(f,q=''){
   if(f.t==='t'&&!f.o)return hide();
   if(f.o==='weapon'){hide();return openBook('w',null,+f.id[1])}
-  if(auto(f.id)){hide();return tipSay(f.id,f.label+': от книгата, за „'+val(f.id.slice(0,2)+'_n')+'“')}
+  if(auto(f.id)){hide();return tipSay(f.id,f.label+(/^w/.test(f.id)?': от книгата, за „'+val(f.id.slice(0,2)+'_n')+'“':': от „'+worn(f.id.slice(0,-3))[0]+'“. Сменя се от инвентара на стр. 2'))}
   if(STATS.includes(f.id)&&!race()){hide();return tipSay(f.id,'Първо изберете раса')}
   open=f;on=-1;const L=items(f,q);menu.className=L.length&&L.every(x=>x[0].length<4)?'g':'';const R=ROLLS[f.id];if(R?.on())L.push(['Хвърли '+(R.n()===1?'1 зар':R.n()+' зара'),()=>roll(f.id),'w a']);
   if(free(f)&&writing!==f.id)L[f.t==='s'||f.t==='n'&&menu.className?'push':'unshift'](['Напиши…',()=>write(f),'w a']);
@@ -2269,7 +2294,7 @@ function heroStats(v,name){
       a.push([n,at,p,(N('w'+i+'_td')||6)+load,r?+r.pop().replace(',','.'):2,far?1:0,/трошаща/.test(ARMS[n]?.[2]||'')?'т':'',far?0:two?3:2,0,N('w'+i+'_mr')||2]);
     }
     a.push(['Ръка',N('un_h'),'1',5,2,0,'т',9],['Крак',N('un_l'),'1+3',6,2,0,'т',9]);
-    const ab=val('body_ab'),div=ab==='100%'?999:+(ab.match(/\d/)||[1])[0];
+    const ab=val('body_ab')||calc('body_ab'),div=ab==='100%'?999:+(ab.match(/\d/)||[1])[0];
     return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),a};
   })||null;
 }
