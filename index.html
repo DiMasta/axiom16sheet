@@ -153,7 +153,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .own{position:absolute;display:flex;align-items:center;gap:.7cqw;color:var(--pen)}
 .own .nm{flex:1;min-width:0;height:100%;padding:0 .3cqw;border:0;background:none;color:inherit;font-family:Neucha,"Comic Sans MS",cursive;line-height:1;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
 .own .nm:hover{background:#2f62ff1f}
-.own .add{color:#6a6a6a}
+.own .add{color:#6a6a6a}.own .given{color:#333}
 .own .g{min-width:2.6cqw;text-align:center;font:2.5cqw/1 Neucha,"Comic Sans MS",cursive}
 .mini{position:relative;flex:none;width:2.75cqw;height:2.75cqw;padding:0;border:0;background:none;color:#111;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mini::before{content:"";position:absolute;inset:-18% -14%}
@@ -199,7 +199,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .act.dim{color:#6a6a6a;border-color:#9a9a9a}
 .act.no{color:#a01313;border-color:#a01313}
 .act.chip{flex:none;white-space:nowrap}
-#bookJump.duo{display:grid;grid-template-columns:1fr 1fr}#bookJump.duo .chip{white-space:normal;padding:6px 8px;font-size:15px}
+#bookJump.duo{display:grid;grid-template-columns:1fr 1.15fr .8fr;gap:6px}#bookJump.duo .chip{white-space:normal;padding:6px 4px;font-size:15px}
 .act.sel{background:#111;color:#fff}
 .own-row{display:flex;align-items:center;gap:10px;min-height:44px}
 .own-row b{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25}
@@ -280,7 +280,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 </style></head><body>
 <div id="bar" hidden></div>
 <div id="page"></div>
-<div id="view"><main id="sheet"><img src="sheet.png" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><div id="two"><img src="sheet2.png" alt="Дневник на героя, Аксиом16, стр. 2 от 2"></div><span id="st" role="status"></span></main></div>
+<div id="view"><main id="sheet"><img src="sheet.png?v=2" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><div id="two"><img src="sheet2.png" alt="Дневник на героя, Аксиом16, стр. 2 от 2"></div><span id="st" role="status"></span></main></div>
 <button id="turn" class="act main" type="button">Инвентар и магии ›</button>
 <button id="more" type="button" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
 <div id="war" role="region" aria-label="Битка" hidden></div>
@@ -403,10 +403,7 @@ const FIELDS=[
 ["climb", "Катерене", 72, 760, 33, 18, "n", ""],
 ["jump", "Отскок", 196, 760, 32, 18, "n", ""],
 ["ride", "Езда", 72, 781, 33, 18, "n", ""],
-["smell", "Обоняние", 196, 781, 32, 18, "n", ""],
-["race_s1", "Расови и допълнителни умения, ред 1", 250, 740, 305, 16, "t", "raceskill"],
-["race_s2", "Расови и допълнителни умения, ред 2", 250, 761, 305, 17, "t", "raceskill"],
-["race_s3", "Расови и допълнителни умения, ред 3", 250, 782, 305, 16, "t", "raceskill"]
+["smell", "Обоняние", 196, 781, 32, 18, "n", ""]
 ];
 // Страница 2, в пиксели от нейния оригинал (945 широк)
 for(const [id,label,x,y,w,h,t] of [["cu","Медни монети",40,652,75,49,"s"],["ag","Сребърни монети",128,652,75,49,"s"],["au","Златни монети",221,652,75,49,"s"],["wt","Общо тегло",830,610,76,49,"n"]])FIELDS.push([id,label,x*571/945,y*571/945,w*571/945,h*571/945,t,"",2]);
@@ -469,6 +466,24 @@ const RACES={ // уникални расови умения, стр. 46–47
  'Гущероид':['Отровна плюнка','Растяща магическа защита','Невероятно умело плуване','Изкл. неумела езда','Изкл. поносимост на отрова','Невероятно обоняние'],
  'Гоблин':['Магическа поносимост','Поносимост на болка','Устойчиво зрение','Понижена уст. на алкохол','Неумела езда','Изключително обоняние']
 };
+// Какво правят, по приложение „Раси и показатели“; общото важи за всяка раса, която няма свой текст
+const RACETEXT={
+ 'Възприемчивост':'Научава всяко специално умение без началната цена в ТР. Има право и на едно специално умение повече от разрешените според нивото и интелекта.',
+ 'Богоизбран':'Когато ползва късмет, може да се откаже от резултата и да хвърли отново. Важи само второто хвърляне, а двете се броят за един късмет.',
+ 'Жизнен поток':'Прелива ЖТ от себе си към друг или обратно, с допир и за 10 ТД. Натрупва Умора ЖТ/5 от прелетите, поне 1. Двамата трябва да са съгласни; може да помогне на някого в безсъзнание, но не и да вземе от него.',
+ 'Гъвкава магическа защита':'Естествената му МЗ не пречи на заклинания и магически предмети, които му помагат. Допълнително придобитата МЗ действа срещу всяка магия.',
+ 'Умела езда':'Езда +2.','Умело катерене':'Катерене +2.',
+ 'Бойна ярост':'В битка или критична ситуация превръща ЖТ в допълнителни ТД. Първата ТД в хода струва 1 ЖТ, а всяка следваща с 1 ЖТ повече: 3 ТД струват 1 + 2 + 3 = 6 ЖТ. Най-много толкова, колкото са обичайните ТД за един ход.',
+ 'Устойчиво зрение':'Вижда на тъмно като през деня, стига да има поне 20% осветеност. Не помага при пълен мрак, мъгла и други пречки.',
+ 'Изкл. поносимост на алкохол':'УО +4, когато пие алкохол.','Неумела езда':'Езда −2.','Изкл. неумело плуване':'Плуване −4.',
+ 'Възстановяване':'Почива си двойно по-бързо: +2 Почивка на час и още +2 при сън. Бонусите от удобна стая и други не се удвояват.',
+ 'Поносимост на алкохол':'УО +2, когато пие алкохол.','Изключително обоняние':'Обоняние на 4-та степен.',
+ 'Отровна плюнка':'Веднъж на ход, за 5 ТД, плюе отрова на до СИ метра, с бонусите от стрелбата. Всяка броня я спира напълно, но не може да се блокира с оръжие. Нанася 4 + Ниво/2 зара реална и също толкова шокова щета; силата на отровата е 6 + Ниво/2.',
+ 'Растяща магическа защита':'МЗ = 1 + Ниво/4.','Невероятно умело плуване':'Плуване +8.','Изкл. неумела езда':'Езда −4.','Изкл. поносимост на отрова':'УО +4 срещу отрови, но не и срещу алкохол.','Невероятно обоняние':'Обоняние на 8-ма степен.',
+ 'Магическа поносимост':'Щетите от магии на школите Въздух, Вода, Земя и Огън намаляват с Нивото. Не важи за другите им ефекти, например Забавяне.',
+ 'Поносимост на болка':'Всяка физическа щета намалява с 1 + Ниво/4.','Понижена уст. на алкохол':'УО −2, когато пие алкохол.'
+};
+const RACEAUTO=/езда|катерене|плуване|обоняние|Растяща/i; // вече са сметнати в листа
 // Приложение „Раси и показатели“. [минимум, максимум] за основните показатели; най-ниската стойност е началната
 const BASE={
  'Човек':   {vital:2,vit:33,sk:16,mz:0,si:[5,16],l:[5,16],in:[5,16],pr:[5,16],end:[5,10]},
@@ -552,13 +567,11 @@ const LISTS={
  dmg:['1 зар','2 зара','3 зара','4 зара','(1 зар)+1','(1 зар)+2','(2 зара)+1','(2 зара)+2','(3 зара)+1','(3 зара)+2'],
  abs:['Щ/2','Щ/3','Щ/4','Щ/5','100%'],
 };
-const MULTI=['raceskill']; // тук изборът се добавя към вече написаното
 const RANGE={lvl:[0,29],luck:[3,8],beauty:[3,18]};
 // Формули от „Приключение с меч и магия“, книга първа; NaN = липсва показател
 const F=Math.floor;
 const mod=v=>v>0?Math.max(1,Math.ceil(Math.log2(v/50)-1e-9)+1):NaN; // стр. 18
 const dmg=si=>{if(si<=10)return 0;const x=F(si/10),y=si%10;return x*y+5*x*(x-1)}; // стр. 34
-const skills=i=>()=>(RACES[val('race')]||[]).slice(i,i+2).join(', ');
 // Жизненост, добавена на всяко достигнато ниво („13,16“). По-старите записи пазят само общото число
 const nums=id=>raw(id)?raw(id).split(',').map(Number):[];
 function gains(){
@@ -877,8 +890,7 @@ const CALC={
  me_b:[['lvl'],()=>meleeB()+withArm(firstArm(),'at')],
  ...Object.fromEntries(['un_b','wr_b','sh_b'].map(k=>[k,[['lvl'],n=>F(n/2)+bon(k)]])),
  un_l:[['pr','l','un_b'],(a,b,c)=>a+F(b/2)+c], un_h:[['pr','si','un_b'],(a,b,c)=>a+F(b/2)+c], wr_t:[['si','l','wr_b'],(a,b,c)=>a+F(b/2)+c],
- hp:[['vit'],v=>v-(num('tn')||0)], iz:[['end'],a=>a], tm:[['mana'],a=>a],
- race_s1:[[],skills(0)], race_s2:[[],skills(2)], race_s3:[[],skills(4)]
+ hp:[['vit'],v=>v-(num('tn')||0)], iz:[['end'],a=>a], tm:[['mana'],a=>a]
 };
 const W=571,H=944,$=i=>document.getElementById(i),sheet=$('sheet'),menu=$('menu');
 const pc=(v,t)=>(v/t*100)+'%';
@@ -1133,18 +1145,20 @@ function change(fn,cost,at,head,foot,also=[]){
 }
 const stepCost=g=>g>12?2*g:g;
 const startCost=(n,v)=>{const d=SPEC[n];return val('race')==='Човек'||n==='Специалист в магическа школа'&&!own().some(x=>x.n===n)?0:d.c[val('race')]??d.c._};
-const specMax=()=>F(((num('lvl')||0)+(num('in')||0))/3);
+const MAXROWS=5; // толкова реда има в листа за всеки вид
+const specMax=()=>Math.min(MAXROWS,F(((num('lvl')||0)+(num('in')||0))/3)+(val('race')==='Човек'?1:0));
 const freeLeft=()=>num('lvl')?0:3-own().filter(x=>x.f).length;
 const REQ={si:'Сила',l:'Ловкост',in:'Интелект',pr:'Прецизност',charm:'Обаяние'};
 // Какво пречи да се вземе умението; празно, ако нищо
 function blocked(k,n){
   const d=NAMES[k][n];
   if(!race())return'Първо изберете раса';
+  if(own().filter(x=>x.k===k).length>=MAXROWS)return'Засега може да имате най-много '+MAXROWS;
   if(k==='n')return'';
   for(const q in d.q)if(!(num(q)>=d.q[q]))return'Изисква '+REQ[q]+' '+d.q[q]+(isNaN(num(q))?'':', а имате '+num(q));
   if(d.need&&spec(d.need[0])<d.need[1])return'Изисква „'+d.need[0]+'“ на '+d.need[1]+'-та степен';
   const have=own().filter(x=>x.k==='s').length;
-  if(have>=specMax())return'Броят на специалните умения е най-много (Ниво + ИН) / 3, сега '+specMax();
+  if(have>=specMax())return'Броят на специалните умения е най-много (Ниво + ИН) / 3'+(val('race')==='Човек'?' + 1 за хората':'')+', сега '+specMax();
   return'';
 }
 function learn(k,n,v,at){
@@ -1197,8 +1211,8 @@ function setRace(t){
 }
 
 /* --- редовете с умения в листа --- */
-const ROWS={n:[[15,824,267],[15,845,267],[15,866,267],[15,885,540],[15,906,540]],s:[[291,824,264],[291,845,264],[291,866,264]]};
-const LISTNAME={n:'Способности и познания',s:'Специални умения'};
+const LINES=[824,845,866,885,906],ROWS={n:LINES.map(y=>[15,y,267]),s:LINES.map(y=>[291,y,264]),r:[740,761,782].map(y=>[250,y,305])};
+const LISTNAME={n:'Способности и познания',s:'Специални умения',r:'Расови и допълнителни умения'};
 const rowBox={};
 for(const k in ROWS){const b=rowBox[k]=document.createElement('div');b.id='own_'+k;b.setAttribute('role','group');b.setAttribute('aria-label',LISTNAME[k]);sheet.append(b)}
 const SIGN={'-':'M6 12h12','+':'M6 12h12M12 6v12',x:'M7 7l10 10M17 7L7 17'};
@@ -1207,33 +1221,35 @@ function mini(s,label,fn,cls=''){
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="'+SIGN[s]+'" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>';
   b.onclick=()=>fn(b);return b;
 }
-// Клетките: по една на ред, при повече умения се сгъстяват
+// Расовите умения идват от расата; допълнителните са записани в race_s1, а в старите листове и в другите два реда
+const ALLRACE=new Set(Object.values(RACES).flat());
+const extras=()=>[...new Set([1,2,3].flatMap(i=>raw('race_s'+i).split(',')).map(t=>t.trim()).filter(t=>t&&!ALLRACE.has(t)))];
+const saveExtras=L=>{put('race_s1',L.join(', '));put('race_s2','');put('race_s3','')};
+// Всяко умение е на свой ред; само при повече от три расови редовете им се делят на две
 function cells(k){
-  const L=own().map((x,i)=>({x,i})).filter(o=>o.x.k===k),out=[];
-  for(const tight of[1,2]){
-    out.length=0;
-    for(const[x,y,w]of ROWS[k]){const n=tight*(w>300?2:1);for(let j=0;j<n;j++)out.push({left:x+j*w/n,y,w:w/n-(j<n-1?5:0),full:w/n>200})}
-    if(L.length<out.length)break;
-  }
+  const L=k==='r'?[...(RACES[val('race')]||[]).map(n=>({x:{n}})),...extras().map(n=>({x:{n,own:1}}))].map((o,i)=>({...o,i})):own().map((x,i)=>({x,i})).filter(o=>o.x.k===k);
+  const out=k==='r'&&L.length>3?[0,1].flatMap(j=>ROWS.r.map(([x,y,w])=>({left:x+j*w/2,y,w:w/2-(j?0:4),cut:j}))):ROWS[k].map(([left,y,w])=>({left,y,w}));
   return out.map((c,j)=>({...c,...L[j],more:j===out.length-1&&L.length>out.length?L.length-j:0,add:j===L.length}));
 }
 let rowKey='';
 function paintRows(){
-  const key=cur+raw('tr')+raw('own')+ownKey+locked()+num('in')+val('race')+num('lvl');if(key===rowKey)return;rowKey=key;
+  const key=cur+raw('tr')+raw('own')+ownKey+locked()+num('in')+val('race')+num('lvl')+extras();if(key===rowKey)return;rowKey=key;
   for(const k in ROWS)rowBox[k].replaceChildren(...cells(k).map(c=>rowCell(k,c)).filter(Boolean));
 }
 function rowCell(k,c){
   const o=c.i!==undefined&&!c.more;if(!o&&!c.add&&!c.more)return null;
   const d=document.createElement('div'),nm=document.createElement('button');d.className='own';nm.type='button';nm.className='nm';
   d.style.cssText=`left:${pc(c.left,W)};top:${pc(c.y,H)};width:${pc(c.w,W)};height:${pc(17,H)}`;
+  if(c.cut)d.style.boxShadow='-.55cqw 0 #c4c4c4'; // преградка между двете колони
   d.append(nm);
   if(!o){nm.classList.add('add');nm.textContent=c.more?'още '+c.more+'…':'+ добави';nm.style.fontSize=11/W*100+'cqw';nm.onclick=()=>openBook(k);return d}
-  const x=c.x,b=k==='n'?lore(x.n):0,i=c.i,t=brief(x),room=c.w-(c.full?88:50);
+  if(k==='r'){nm.textContent=nm.title=c.x.n;if(!c.x.own)nm.classList.add('given');nm.style.fontSize=Math.max(7.5,fit({w:c.w-3,h:17},c.x.n))/W*100+'cqw';nm.onclick=()=>openBook('r',c.x.n);return d}
+  const x=c.x,b=k==='n'?lore(x.n):0,i=c.i,t=brief(x),room=c.w-88;
   nm.textContent=t;nm.title=title(x);nm.style.fontSize=Math.max(8,fit({w:room,h:17},t))/W*100+'cqw';nm.onclick=()=>openBook(k,x.n);
   const g=document.createElement('span');g.className='g';g.textContent=x.g+(b?'+'+b:'');g.setAttribute('aria-label','степен '+g.textContent);
-  if(c.full)d.append(mini('-',t+': намали степента',e=>step(i,-1,e),x.g<=x.m?'dim':''));
+  d.append(mini('-',t+': намали степента',e=>step(i,-1,e),x.g<=x.m?'dim':''));
   d.append(g);
-  if(c.full)d.append(mini('+',t+': вдигни степента',e=>step(i,1,e),num('tr')>=stepCost(x.g+1)?'':'dim'));
+  d.append(mini('+',t+': вдигни степента',e=>step(i,1,e),num('tr')>=stepCost(x.g+1)?'':'dim'));
   d.append(mini('x',t+': премахни',e=>drop(i,e),'del'));
   return d;
 }
@@ -1302,6 +1318,17 @@ function skillCard(k,n){
   });
   return c;
 }
+function fillRace(sec){
+  const t=val('race'),free=()=>mode!=='view'&&can('race_s1');
+  const card=(n,own)=>{const c=el('article','card on',el('h3','',n),el('p','',own?'Допълнително умение, записано от вас. Какво прави, решава Разказвачът.':RACETEXT[n]||''));c.dataset.n=n;c.dataset.q=n.toLowerCase();
+    if(!own&&RACEAUTO.test(n)&&n!=='Гъвкава магическа защита')c.append(el('p','mine','Вече е включено в сметките на листа.'));
+    if(own&&free())c.append(el('div','row',act('Махни',b=>{const r=b.getBoundingClientRect();saveExtras(extras().filter(x=>x!==n));paint();showBook('r');tipSay(r,n+': махнато')},'no')));return c};
+  sec.push([t?'Раса '+t:'Расови умения',t?RACES[t].map(n=>card(n)):[el('p','note','Първо изберете раса и тук ще видите уменията ѝ.')]]);
+  const more=extras().map(n=>card(n,true));
+  if(free()){const inp=el('input');inp.placeholder='Име на умението';inp.setAttribute('aria-label','Име на умението');inp.maxLength=40;
+    more.push(el('article','card',el('h3','','Друго умение'),el('p','','За всичко, което Разказвачът ви е дал извън расата.'),el('div','row',inp,act('Добави',b=>{const n=inp.value.replace(/,/g,' ').trim();if(!n)return tipSay(b,'Напишете име');if(ALLRACE.has(n)||extras().includes(n))return tipSay(b,'Вече го има в списъка');if((RACES[t]||[]).length+extras().length>=6)return tipSay(b,'В листа има място за 6 умения');const r=b.getBoundingClientRect();saveExtras([...extras(),n]);paint();showBook('r',n);tipSay(r,n+' е в листа')}))))}
+  if(more.length)sec.push(['Допълнителни',more]);
+}
 function fill(kind,slot){
   refresh=[];const jump=$('bookJump'),sec=[];
   if(kind==='w'){
@@ -1309,17 +1336,17 @@ function fill(kind,slot){
     own.append(el('h3','','Оръжие извън книгата'),el('p','','За находки и оръжия от Разказвача. Показателите се попълват на ръка в листа.'),el('div','row',inp,act('Добави',b=>{const n=inp.value.trim();if(!n)return tipSay(b,'Напишете име');setWeapon(slot,n);closeBook()})));
     for(const cls of new Set(Object.values(ARMS).map(a=>a[0])))sec.push([cls,Object.keys(ARMS).filter(n=>ARMS[n][0]===cls).map(n=>weaponCard(n,slot))]);
     sec.push(['Друго',[own]]);
-  }else if(kind==='i')fillGoods(sec);else if(kind==='m')fillSpells(sec);else{
+  }else if(kind==='i')fillGoods(sec);else if(kind==='m')fillSpells(sec);else if(kind==='r')fillRace(sec);else{
     const mine=el('section'),rows=el('div','card');mine.append(el('h2','','Вашите умения'),rows);
     refresh.push(()=>{
       const L=own().map((x,i)=>({x,i})).filter(o=>o.x.k===kind);mine.hidden=!L.length&&kind==='n'&&!freeLeft();
-      rows.replaceChildren(el('p','note',kind==='s'?'Имате '+L.length+' от най-много '+(race()?specMax():'…')+': (Ниво + ИН) / 3. Всяка степен струва толкова ТР, колкото е новата степен, над 12 двойно. СУ в описанията е степента на умението.':'Всяка степен струва толкова ТР, колкото е новата степен, над 12 двойно.'+(freeLeft()>0&&race()?' Можете да вземете още '+freeLeft()+' безплатно на 6-та степен.':'')),
+      rows.replaceChildren(el('p','note',kind==='s'?'Имате '+L.length+' от най-много '+(race()?specMax():'…')+': (Ниво + ИН) / 3'+(val('race')==='Човек'?' + 1 за хората':'')+', но не повече от '+MAXROWS+'. Всяка степен струва толкова ТР, колкото е новата степен, над 12 двойно. СУ в описанията е степента на умението.':'Всяка степен струва толкова ТР, колкото е новата степен, над 12 двойно.'+(freeLeft()>0&&race()?' Можете да вземете още '+freeLeft()+' безплатно на 6-та степен.':'')),
         ...L.map(({x,i})=>{const r=controls(x,i);r.firstChild.textContent=title(x)+(kind==='n'&&lore(x.n)?' (+'+lore(x.n)+')':'');return r}));
     });
     sec.push([null,mine],[LISTNAME[kind],Object.keys(NAMES[kind]).map(n=>skillCard(kind,n))]);
   }
   only=false;const jumps=()=>sec.filter(([t])=>t).map(([t])=>act(t,()=>bookList.querySelector('[data-s="'+t+'"]').scrollIntoView({behavior:calm()?'auto':'smooth'}),'chip'));
-  jump.replaceChildren(...(kind==='m'?[act('Мога да науча',b=>{only=!only;b.classList.toggle('sel',only);b.setAttribute('aria-pressed',only);sift()},'chip')]:[]),...('wim'.includes(kind)?jumps():['s','n'].map(k=>act(LISTNAME[k],()=>{if(k!==bookOf[0])showBook(k)},'chip'+(k===kind?' sel':'')))));jump.classList.toggle('duo',!'wim'.includes(kind));
+  jump.replaceChildren(...(kind==='m'?[act('Мога да науча',b=>{only=!only;b.classList.toggle('sel',only);b.setAttribute('aria-pressed',only);sift()},'chip')]:[]),...('wim'.includes(kind)?jumps():['s','n','r'].map(k=>act(k==='r'?'Расови':LISTNAME[k],()=>{if(k!==bookOf[0])showBook(k)},'chip'+(k===kind?' sel':'')))));jump.classList.toggle('duo',!'wim'.includes(kind));
   bookList.replaceChildren(...sec.map(([t,L])=>{if(!t)return L;const s=el('section','',el('h2','',t),...L);s.dataset.s=t;return s}));
   bookPaint();
 }
@@ -1675,13 +1702,12 @@ function items(f,q){
   if(f.id==='sd_za'){const p=F(num('pr')/4);if(!isNaN(p))return[...SHIELDS.map(([n,k,us])=>[n+': '+(p+k)+', уст. '+us,gear('sd',{za:p+k,ab:'100%',us})]),...off({za:'',ab:'',us:'',na:''})]}
   if(f.t==='s')return[-10,-5,-1,1,5,10].map(d=>[(d>0?'+':'−')+Math.abs(d),()=>pick(null,d)]);
   if(f.t==='n'){const g=race()?.[f.id],[a,b]=RANGE[f.id]||(Array.isArray(g)?g:[0,29]);const st=STATS.includes(f.id),hi=st?maxOf(f.id):b,top=st?hi+6:b,t0=num('tr')||0,at=num(f.id);return Array.from({length:top-a+1},(_,i)=>[String(a+i),()=>pick(String(a+i)),(a+i>hi?'over':'')+(st&&a+i>at&&price(f.id,at,a+i)>t0?' off':'')])}
-  let L=f.o==='raceskill'?RACES[val('race')]||[...new Set(Object.values(RACES).flat())]:LISTS[f.o]||[];
-  const k=MULTI.includes(f.o)?q.split(',').pop().trim():q,m=L.filter(x=>x.toLowerCase().startsWith(k.toLowerCase()));
+  let L=LISTS[f.o]||[];
+  const k=q,m=L.filter(x=>x.toLowerCase().startsWith(k.toLowerCase()));
   if(k&&m.length&&!L.includes(k))L=m;
-  return L.map(x=>[x,()=>pick(MULTI.includes(f.o)?join(q,k,x):x)]);
+  return L.map(x=>[x,()=>pick(x)]);
 }
 // Добавя умение към реда или довършва започнатата дума
-function join(q,k,x){const a=q.split(',').map(t=>t.trim()).filter(Boolean);if(k&&x.toLowerCase().startsWith(k.toLowerCase()))a.pop();return[...a,x].join(', ')}
 // Писане има само там, където списъкът не може да е пълен; пуска се от реда „Напиши…“
 let writing=null;
 const free=f=>!STATS.includes(f.id)&&!RANGE[f.id]&&!['race','sex'].includes(f.o);
@@ -1818,7 +1844,7 @@ addEventListener('resize',ctxHide);
 
 /* --- картинка --- */
 async function draw(type='image/png',leaf=1){
-  const im=await createImageBitmap(await(await fetch(leaf===2?'sheet2.png':'sheet.png')).blob());
+  const im=await createImageBitmap(await(await fetch(leaf===2?'sheet2.png':'sheet.png?v=2')).blob());
   await document.fonts.load('40px Neucha','Аб1').catch(()=>{});
   const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
   const x=c.getContext('2d'),k=im.width/W;x.drawImage(im,0,0);x.textBaseline='middle';
@@ -1830,6 +1856,8 @@ async function draw(type='image/png',leaf=1){
   }
   x.fillStyle='#17379a';
   if(leaf===2)drawTwo(x,k);else for(const kind in ROWS)for(const c of cells(kind))if(c.x){
+    if(c.cut){x.fillStyle='#c4c4c4';x.fillRect((c.left-3)*k,(c.y-.5)*k,3*k,18*k);x.fillStyle='#17379a'}
+    if(kind==='r'){x.font=`${fit({w:c.w-3,h:17},c.x.n)*k}px ${FONT}`;x.textAlign='left';x.fillText(c.x.n,(c.left+1.5)*k,(c.y+8.5)*k,(c.w-3)*k);continue}
     const t=title(c.x),b=kind==='n'?lore(c.x.n):0,y=(c.y+9)*k;
     x.font=`${fit({w:c.w-28,h:17},t)*k}px ${FONT}`;x.textAlign='left';x.fillText(t,(c.left+1.5)*k,y,(c.w-28)*k);
     x.font=`${14*k}px ${FONT}`;x.textAlign='right';x.fillText(c.x.g+(b?'+'+b:''),(c.left+c.w-3)*k,y);
@@ -1869,7 +1897,7 @@ async function savePdf(d){
 }
 
 /* --- експорт и импорт на героя --- */
-const HERO=/^(p_(si|l|in|pr|end)|inl|mnl|trl|vitg|vitlvl|own|inv|sp|notes|know[1-5]|spec[1-5])$/;
+const HERO=/^(p_(si|l|in|pr|end)|inl|mnl|trl|vitg|vitlvl|own|inv|sp|notes|know[1-5]|spec[1-5]|race_s[1-3])$/;
 const longest=k=>/^(own|inv|sp)$/.test(k)?20000:k==='notes'?2000:600;
 async function exportHero(d){
   const v=copy(heroes[cur].v);delete v.roll;
@@ -2179,6 +2207,7 @@ function changes(a,b){
   if(a.notes!==b.notes){const c=t=>(t||'').replace(/\s+/g,' ').slice(0,60);L.push(['notes','Бележки',c(a.notes),c(b.notes)])}
   const bag=v=>peek(v,()=>{const o={};for(const x of inv())o[x.n]=(o[x.n]?o[x.n]+'; ':'')+x.q+' бр., '+PLACES[x.p].toLowerCase()+(x.d?', '+x.d:'');return o})||{},book1=v=>peek(v,()=>Object.fromEntries(magic().map(x=>[x.n,'в книгата'])))||{};
   for(const[k,t,f]of[['inv','Инвентар, ',bag],['sp','Заклинание ',book1]])if(a[k]!==b[k]){const x=f(a),y=f(b);for(const n of new Set([...Object.keys(x),...Object.keys(y)]))if(x[n]!==y[n])L.push([k+' '+n,t+n,x[n]||'',y[n]||''])}
+  {const x=peek(a,()=>extras().join(', '))||'',y=peek(b,()=>extras().join(', '))||'';if(x!==y)L.push(['race_s1','Допълнителни умения',x,y])}
   if(a.own!==b.own){const x=degrees(a),y=degrees(b);for(const n of new Set([...Object.keys(x),...Object.keys(y)]))if(x[n]!==y[n])L.push(['own '+n,n,x[n]===undefined?'':x[n]+' степен',y[n]===undefined?'':y[n]+' степен'])}
   return L;
 }
