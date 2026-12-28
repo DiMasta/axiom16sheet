@@ -497,8 +497,16 @@ const WEAPONS={
  'Светкавична пръчка':['si','pr',7,'2+2 зара','2',2],'Гонещ диск':['pr','izo',8,'3 зара',1,'',1],'Малък дракон':['pr','izo',6,'аму','15',1,1],'Гръмострел':['pr','izo',7,'аму ×2','25','',1]
 };
 const gun=i=>WEAPONS[val('w'+i+'_n')];
-const hitOf=w=>num(w[0])+F(num(w[1])/2)+num(w[6]?'sh_b':'me_b');
-const hit=i=>{const w=gun(i);return w?hitOf(w):NaN};
+// Умения, които помагат само с определени оръжия: атака, щета и ТД
+const withArm=(n,k)=>own().reduce((t,x)=>t+(x.k==='s'&&info(x)?.w?.(x.g,n,x.v)[k]||0),0);
+const isHammer=n=>/^Чук/.test(n||''),armClass=n=>ARMS[n]?.[0];
+const meleeB=()=>F(num('lvl')/2)+bon('me_b');
+const hitOf=n=>{const w=WEAPONS[n];return num(w[0])+F(num(w[1])/2)+(w[6]?num('sh_b'):meleeB())+withArm(n,'at')};
+const hurtOf=n=>{const d=WEAPONS[n][3],k=withArm(n,'d'),m=d.match(/^(.*зара?)\+(\d+)$/);return!k?d:/аму/.test(d)?d+' +'+k:m?m[1]+'+'+(+m[2]+k):d+'+'+k};
+const timeOf=n=>{const t=WEAPONS[n][2],k=withArm(n,'td');return k?Math.min(t,Math.max(3,t+k)):t};
+const ofGun=f=>i=>()=>gun(i)?f(val('w'+i+'_n')):NaN;
+const hit=i=>gun(i)?hitOf(val('w'+i+'_n')):NaN;
+const firstArm=()=>{const i=[1,2,3].find(i=>val('w'+i+'_n')&&!gun(i)?.[6]);return i?val('w'+i+'_n'):''};
 // Показателите на оръжие от книгата идват от нея и не се пишат на ръка
 const auto=id=>/^w\d_(at|td|d|r|mr)$/.test(id)&&!!WEAPONS[raw(id.slice(0,2)+'_n')];
 // Оръжие извън списъка се брои за ръкопашно; АТ може да е написана на ръка
@@ -774,18 +782,18 @@ const SPEC={
  'Екзорсист':{q:{},c:{_:5},t:'Боец срещу демони и немъртви.',b:[[0,'+СУ/3 физическа и магическа щета срещу немъртви'],[0,'„Легенди и древна история“ +СУ/2, „Религия“ и „Демонология“ +СУ/3'],[7,'ПсУ +10 срещу създания на мрака'],[9,'Атака +3 срещу немъртви'],[11,'Жертвоприношение: по +3 щета за всяка вложена ЖТ'],[12,'Максимумите за Прецизност и Интелект +1']],e:g=>({max_pr:at(g,12,1),max_in:at(g,12,1)}),kb:g=>({'Религия':per(g,3),'Демонология':per(g,3),'Легенди и древна история':per(g,2)})},
  'Жажда за живот':{q:{},c:{_:10},t:'Самолечение и по-ниска граница на смъртта.',b:[[0,'При ново ниво до СУ допълнителни ЖТ, по 1 ТР за всяка'],[0,'Границата на смъртта е −16 −СУ'],[0,'+СУ/3 ЖТ на час сън'],[0,'Под половин Жизненост лекува СУ ЖТ на рунд за 6 ТМ'],[12,'Сам решава кога да се лекува']]},
  'Изобретател':{q:{in:12,pr:10},c:{'Джудже':3,_:5},t:'Сглобява уреди по древните джуджешки схеми.',b:[[0,'Сглобява уреди и ползва оръжията на Изобретателя'],[0,'„Механика“ и „Изработка на капани“ +СУ/2'],[9,'ПсУ +2'],[11,'Създава механични големи'],[12,'Максимумите за Интелект и Прецизност +1']],e:g=>({psu:at(g,9,2),max_in:at(g,12,1),max_pr:at(g,12,1)}),kb:g=>({'Механика':per(g,2),'Изработка на капани':per(g,2)})},
- 'Ковач':{q:{si:10,pr:10},c:{'Джудже':3,_:5},k:'s_smith',t:'Поправя и кове оръжия и брони.',b:[[0,'Поправя с умение СУ; кове майсторски оръжия'],[0,'„Военна екипировка“ и „Изработка на капани“ +СУ/2'],[0,'Атака с чук +СУ/6 (добавя се на ръка)'],[7,'+2 при обезвреждане на капани'],[9,'+3 щета с чук'],[11,'Жизненост +10'],[12,'Максимумът за Сила +1']],e:g=>({vit:at(g,11,10),max_si:at(g,12,1)}),kb:g=>({'Военна екипировка':per(g,2),'Изработка на капани':per(g,2)})},
+ 'Ковач':{q:{si:10,pr:10},c:{'Джудже':3,_:5},k:'s_smith',t:'Поправя и кове оръжия и брони.',b:[[0,'Поправя с умение СУ; кове майсторски оръжия'],[0,'„Военна екипировка“ и „Изработка на капани“ +СУ/2'],[0,'Атака с чук +СУ/6'],[7,'+2 при обезвреждане на капани'],[9,'+3 щета с чук'],[11,'Жизненост +10'],[12,'Максимумът за Сила +1']],e:g=>({vit:at(g,11,10),max_si:at(g,12,1)}),w:(g,n)=>isHammer(n)?{at:per(g,6),d:at(g,9,3)}:{},kb:g=>({'Военна екипировка':per(g,2),'Изработка на капани':per(g,2)})},
  'Крадец':{q:{l:10,pr:10},c:{'Гигант':7,_:5},t:'Ключалки, капани и чужди джобове.',b:[[0,'Промъкване +СУ/2'],[0,'Отключва и обезврежда капани с умение СУ, поне 10 ТД'],[0,'Джебчийство (ПР + СУ)/2 срещу Бдителността'],[9,'Бдителност +2'],[11,'Катерене +4'],[12,'Максимумът за Ловкост +1']],e:g=>({sneak:per(g,2),alert:at(g,9,2),climb:at(g,11,4),max_l:at(g,12,1)})},
  'Лидер':{q:{charm:12},c:{_:5},t:'Води и окуражава групата.',b:[[0,'„Политика“, „Убеждаване“ и „Психология“ +СУ/2'],[0,'ПсУ на другарите +СУ/5'],[0,'Боен вик за 10 ТД в радиус СУ метра, до края на битката'],[3,'Викът дава +1 Умора на ход'],[5,'Викът дава +1 шанс за успех'],[6,'Викът дава +1 Реакция'],[9,'Викът дава +1 БЗ'],[11,'Викът дава още +1 Умора на ход'],[12,'Викът дава още +1 шанс, Реакция и БЗ']],kb:g=>({'Политика':per(g,2),'Убеждаване':per(g,2),'Психология':per(g,2)})},
  'Магическа защита':{q:{},c:{'Елф':15,'Джудже':15,_:5},t:'Вътрешна сила срещу магията.',b:[[0,'МЗ +СУ/4'],[12,'Избира магическа школа, чиито ефекти намаляват наполовина']],e:g=>({mz:per(g,4)})},
  'Магьосник':{q:{},c:{_:5},t:'Изучава магическото изкуство.',b:[[0,'МУ +СУ'],[0,'При всяка нова степен може да научи заклинание без свитък'],[0,'+СУ Мана при всяко ново ниво'],[0,'„Оценяване на магически предмети“ +СУ'],[9,'Мана +20'],[12,'Може да стане специалист в магическа школа']],e:g=>({mu:g,lm:g,mana:at(g,9,20)}),kb:g=>({'Оценяване на магически предмети':g})},
  'Майстор стрелец':{q:{},c:{_:5},k:'s_archer',t:'Поразява отдалеч.',b:[[0,'Стрелба и РЕС +СУ/2'],[0,'Реакция +СУ/3'],[7,'Стрелба +1, когато е клекнал'],[11,'+6 щета на изстрел'],[12,'Стреля и плътно обграден без предизвикана атака']],e:g=>({sh_b:per(g,2),res:per(g,2),react:per(g,3)})},
- 'Певец':{q:{charm:12,pr:8},c:{'Елф':3,'Джудже':6,'Гоблин':6,_:5},t:'Песните му лекуват, вдъхновяват и приспиват.',b:[[0,'Магически и обикновени песни: СУ + 3 зара > 16 + Усложнение'],[0,'+СУ/3 Мана при всяко ново ниво'],[0,'Атака с ножове +СУ/3 (добавя се на ръка)'],[0,'МУ +СУ/4'],[0,'„Култура и обичаи“ и „Легенди и древна история“ +СУ/3'],[11,'Заклинания с 2 ТД по-бързо'],[12,'Скорост +1, Обаяние +3']],e:g=>({lm:per(g,3),mu:per(g,4),sk:at(g,12,1),charm:at(g,12,3)}),kb:g=>({'Култура и обичаи':per(g,3),'Легенди и древна история':per(g,3)})},
+ 'Певец':{q:{charm:12,pr:8},c:{'Елф':3,'Джудже':6,'Гоблин':6,_:5},t:'Песните му лекуват, вдъхновяват и приспиват.',b:[[0,'Магически и обикновени песни: СУ + 3 зара > 16 + Усложнение'],[0,'+СУ/3 Мана при всяко ново ниво'],[0,'Атака с ножове +СУ/3'],[0,'МУ +СУ/4'],[0,'„Култура и обичаи“ и „Легенди и древна история“ +СУ/3'],[11,'Заклинания с 2 ТД по-бързо'],[12,'Скорост +1, Обаяние +3']],e:g=>({lm:per(g,3),mu:per(g,4),sk:at(g,12,1),charm:at(g,12,3)}),w:(g,n)=>n==='Кинжал'?{at:per(g,3)}:{},kb:g=>({'Култура и обичаи':per(g,3),'Легенди и древна история':per(g,3)})},
  'Поток от изстрели':{q:{},c:{_:5},t:'Все по-бърза стрелба с лък, прашка или на ръка.',b:[[0,'Всеки следващ изстрел е с 1 ТД по-бърз, за СУ/2 изстрела, после се забавя обратно'],[0,'+1 шанс за всеки следващ изстрел по същата цел'],[0,'Прекъсва се при движение; не важи за арбалет и гръмострел']]},
  'Продължителна атака':{q:{},c:{_:5},t:'С един замах удря повече противници.',b:[[0,'До СУ/3 допълнителни противници в обсега'],[12,'Удря всички в обсега, допълнителното време е наполовина']]},
  'Специалист в защита':{q:{},c:{_:5},k:'s_defender',t:'Щит, броня и париране.',b:[[0,'ЗА на щита до +СУ/2, по 1 ТД за всяка точка, най-много два пъти над обичайната'],[0,'Париране +СУ/3'],[3,'ЗА на кожени и дървени брони +1'],[5,'ЗА на плетени ризници +1'],[9,'ЗА на ковани брони +1'],[11,'Защитна позиция за 3 ТД: двойна защита от щита'],[12,'БЗ +2']],e:g=>({bz:at(g,12,2)})},
  'Специалист в магическа школа':{s:'Школа',q:{},need:['Магьосник',12],c:{_:5},v:['Огън','Вода','Земя','Въздух','Хаос','Ред','Светлина','Мрак'],vl:'Школа',t:'Първата школа е без начална цена.',b:[[0,'МУ +СУ за магии от школата, −СУ за противоположната'],[0,'+СУ/2 Мана при всяко ново ниво'],[12,'Максимумът за Интелект +1']],e:g=>({lm:per(g,2),max_in:at(g,12,1)})},
- 'Специалист в оръжия':{s:'Спец',q:{},c:{_:5},v:['Брадви','Копия и тояги','Мечове','Трошащи','Фехтовални','Лъкове','Метателни','Механични'],vl:'Клас оръжия',t:'За всеки клас оръжия се учи отделно.',b:[[0,'Специални атаки с тези оръжия до ниво СУ/2'],[0,'Щета с тях +СУ/3'],[9,'Устойчивост на оръжието +4'],[11,'Атака с 1 ТД по-малко, поне 3 ТД']]},
+ 'Специалист в оръжия':{s:'Спец',q:{},c:{_:5},v:['Брадви','Копия и тояги','Мечове','Трошащи','Фехтовални','Лъкове','Метателни','Механични'],vl:'Клас оръжия',t:'За всеки клас оръжия се учи отделно.',b:[[0,'Специални атаки с тези оръжия до ниво СУ/2'],[0,'Щета с тях +СУ/3'],[9,'Устойчивост на оръжието +4'],[11,'Атака с 1 ТД по-малко, поне 3 ТД']],w:(g,n,v)=>armClass(n)===v?{d:per(g,3),td:-at(g,11,1)}:{}},
  'Специалист в юмручен бой':{s:'Юмручен бой',q:{},c:{_:5},t:'Бие се без оръжие.',b:[[0,'Атака с ръка и крак +СУ/2'],[0,'Специални атаки с ръка и крак до ниво СУ/2'],[7,'Мана +20'],[9,'+1 зар щета с ръка или крак'],[11,'Атака с 1 ТД по-малко'],[12,'БЗ +2']],e:g=>({un_b:per(g,2),mana:at(g,7,20),bz:at(g,12,2)})},
  'Твърда кожа':{q:{},c:{'Гоблин':20,_:5},t:'Превръща кожата в броня срещу мана.',b:[[0,'За 2 ТМ и 1 ТД физическата щета намалява със СУ/2'],[12,'Може да поеме цялата щета срещу половината ѝ в ТМ']]},
  'Точен удар':{q:{pr:10},c:{_:5},t:'Поправя зара си за атака.',b:[[0,'Променя един зар за атака с 1, до СУ/3 пъти в битка'],[7,'Късмет +1 (отбелязва се на ръка)'],[12,'Променя зара с 1 или 2']]},
@@ -832,7 +840,7 @@ const CALC={
  uo:[['vital'],a=>a+plus('uo')+bon('uo')],
  swim:[['si'],a=>F(a/2)+plus('swim')+skill('Плувец')+bon('swim')], climb:[['si'],a=>F(a/2)+plus('climb')+skill('Катерач')+bon('climb')], jump:[['si'],a=>a],
  ride:[['l'],a=>F(a/2)+plus('ride')+skill('Ездач')+bon('ride')], sneak:[['l','pr'],(a,b)=>F((a+b)/2)+bon('sneak')], smell:[[],()=>race()?plus('smell')+bon('smell'):NaN],
- ...Object.fromEntries([1,2,3].flatMap(i=>[['at',()=>hit(i)],['td',cell(2)(i)],['d',cell(3)(i)],['r',reach(i)],['mr',cell(5)(i)]].map(([k,f])=>['w'+i+'_'+k,[[],f]]))),
+ ...Object.fromEntries([1,2,3].flatMap(i=>[['at',()=>hit(i)],['td',ofGun(n=>String(timeOf(n)))(i)],['d',ofGun(hurtOf)(i)],['r',reach(i)],['mr',cell(5)(i)]].map(([k,f])=>['w'+i+'_'+k,[[],f]]))),
  me_w:[[],first(false)], sh_w:[[],first(true)],
  height:[[],body(0)], weight:[[],body(1)],
  lvl:[[],()=>0], next:[['lvl'],n=>(n+1)*1000],
@@ -844,7 +852,8 @@ const CALC={
  mu:[['in','lvl'],(a,b)=>F((a+b)/2)+bon('mu')], ma:[['mu'],a=>a/3],
  mana:[['lvl'],n=>{const L=minds(n);return(n?L[0]+total(L)+total(nums('mnl').slice(0,n)):num('in'))+bon('mana')}],
  carry:[['si'],a=>F(a*a/5)+bon('carry')], charm:[['beauty','in'],(a,b)=>F((a+b)/2)+bon('charm')],
- ...Object.fromEntries(['un_b','wr_b','me_b','sh_b'].map(k=>[k,[['lvl'],n=>F(n/2)+bon(k)]])),
+ me_b:[['lvl'],()=>meleeB()+withArm(firstArm(),'at')],
+ ...Object.fromEntries(['un_b','wr_b','sh_b'].map(k=>[k,[['lvl'],n=>F(n/2)+bon(k)]])),
  un_l:[['pr','l','un_b'],(a,b,c)=>a+F(b/2)+c], un_h:[['pr','si','un_b'],(a,b,c)=>a+F(b/2)+c], wr_t:[['si','l','wr_b'],(a,b,c)=>a+F(b/2)+c],
  hp:[['vit'],v=>v-(num('tn')||0)], iz:[['end'],a=>a], tm:[['mana'],a=>a],
  race_s1:[[],skills(0)], race_s2:[[],skills(2)], race_s3:[[],skills(4)]
@@ -863,7 +872,7 @@ const LOCK={
   un_h:'ПР + СИ/2 + бонус',un_l:'ПР + Л/2 + бонус',wr_t:'СИ + Л/2 + бонус',me_w:'АТ на първото ръкопашно оръжие от таблицата',sh_w:'АТ на първото стрелково оръжие от таблицата',
   bz:'Л + Ниво/2',stab:'Л + Ниво/2',bd:'според Силата, над 10',grab:'3 × СИ',res:'3 × ПР',
   swim:'СИ/2, плюс расата и „Плувец“',climb:'СИ/2, плюс расата и „Катерач“',ride:'Л/2, плюс расата и „Ездач“',sneak:'(Л + ПР) / 2',jump:'равен на Силата',
-  un_b:'Ниво / 2',wr_b:'Ниво / 2',me_b:'Ниво / 2',sh_b:'Ниво / 2'
+  un_b:'Ниво / 2',wr_b:'Ниво / 2',me_b:'Ниво / 2, с бонусите за първото ръкопашно оръжие от таблицата',sh_b:'Ниво / 2'
 };
 const mctx=document.createElement('canvas').getContext('2d');
 const FONT='Neucha,"Comic Sans MS",cursive';
@@ -1076,7 +1085,7 @@ const skill=n=>own().find(x=>x.k==='n'&&x.n===n)?.g||0;
 const spec=n=>own().find(x=>x.k==='s'&&x.n===n)?.g||0;
 // Сбор на постоянните бонуси от специалните умения към даден показател
 const bon=k=>own().reduce((s,x)=>s+(x.k==='s'&&info(x)?.e?.(x.g)[k]||0),0);
-const bonFrom=k=>own().filter(x=>x.k==='s'&&info(x)?.e?.(x.g)[k]).map(x=>brief(x)+' +'+info(x).e(x.g)[k]);
+const bonFrom=k=>own().filter(x=>x.k==='s').flatMap(x=>{const i=info(x),a=i?.e?.(x.g)[k],n=firstArm(),b=k==='me_b'&&i?.w?.(x.g,n,x.v).at;return[a?brief(x)+' +'+a:'',b?brief(x)+' +'+b+' ('+n+')':''].filter(Boolean)});
 const lore=n=>own().reduce((s,x)=>s+(x.k==='s'&&info(x)?.kb?.(x.g)[n]||0),0);
 const maxOf=k=>(race()?.[k]?.[1]??Infinity)+bon('max_'+k);
 
@@ -1222,7 +1231,7 @@ function weaponCard(n,slot){
   if(atk)c.append(el('p','','Специални атаки по нива: '+atk.split('|').map((a,i)=>(i+1)+'. '+a).join('; ')+'.'));
   c.append(el('p','note',note),mine,row);
   refresh.push(()=>{
-    const si=num('si'),hits=hitOf(w),now=val('w'+slot+'_n')===n;
+    const si=num('si'),hits=hitOf(n),now=val('w'+slot+'_n')===n;
     mine.textContent=isNaN(hits)?'':'С вашия герой: АТ '+hits+(si<min?'. Силата ви ('+si+') не стига за това оръжие':'');
     mine.classList.toggle('bad',si<min);c.classList.toggle('on',now);
     row.replaceChildren(now?act('Махни',()=>setWeapon(slot,''),'no'):act('Избери',()=>{setWeapon(slot,n);closeBook()}));
@@ -1964,7 +1973,7 @@ sheet.addEventListener('click',e=>{const f=e.target.closest('.f.no:not(.lock)');
 const go=h=>{if(location.hash===h||!h&&!location.hash)route();else location.hash=h};
 const barBtn=(t,fn,c='')=>act(t,fn,c);
 function setBar(back,title,...right){
-  const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи и код'}):el('span','ttl',...title);
+  const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи, листовки и код'}):el('span','ttl',...title);
   bar.replaceChildren(Object.assign(act('',back[1],'back'),{ariaLabel:back[0],innerHTML:'‹<span> '+back[0]+'</span>'}),who,...right);
 }
 const count=()=>{const L=Object.values(game.data.players||{});return[L.filter(p=>p.ready).length,L.length]};
@@ -1981,7 +1990,7 @@ function playerBar(){
 }
 function roster(b){
   const r=b.getBoundingClientRect();
-  ctxShow(r.left,r.bottom+6,[...Object.entries(game.data.players||{}).map(([u,p])=>[p.name+(u===uid?' (вие)':'')+': '+(p.ready?'героят е готов':'попълва героя')+(p.online?'':', не е на линия'),ctxHide]),['Затвори',ctxHide]],'Код на играта: '+game.code);
+  ctxShow(r.left,r.bottom+6,[...Object.entries(game.data.players||{}).map(([u,p])=>[p.name+(u===uid?' (вие)':'')+': '+(p.ready?'героят е готов':'попълва героя')+(p.online?'':', не е на линия'),()=>{ctxHide();if(u!==uid)go('#'+game.code+'/'+u)}]),['Затвори',ctxHide]],'Натиснете играч, за да видите листовката му. Код на играта: '+game.code);
 }
 function askReady(b){
   document.activeElement?.blur?.();
@@ -1998,7 +2007,7 @@ function askReady(b){
 /* екрани */
 function clear(){
   for(const f of offs)f();offs=[];clearTimeout(syncTimer);
-  if(game&&mode==='game'&&me())fb.set(dbAt('games/'+game.code+'/players/'+uid+'/online'),false).catch(()=>{});
+  if(game&&(mode==='game'||game.see)&&me())fb.set(dbAt('games/'+game.code+'/players/'+uid+'/online'),false).catch(()=>{});
   if(keep){[heroes,cur]=keep;keep=null}
   war.hidden=true;wreset();game=null;sent=null;hideBook();ctxHide();hide();tip.hidden=true;for(const f in byId)els[f].value='';
 }
@@ -2017,6 +2026,7 @@ async function route(){
   if(mode==='game')sync();
   // от списъка към един играч и обратно се минава без ново зареждане
   if(m&&game?.dm&&game.code===m[1]){game.at=m[2]||null;return showDm()}
+  if(m&&game&&!game.dm&&game.code===m[1])return seePlayer(m[2]);
   clear();
   if(h==='#test')return testSheet();
   if(h==='#battle')return testWar();
@@ -2027,7 +2037,7 @@ async function route(){
     const d=(await fb.get(dbAt('games/'+m[1]))).val();if(run!==goRun)return;
     if(!d){forget(m[1]);history.replaceState(null,'',location.pathname);return home('Няма игра с код '+m[1]+'.')}
     if(d.dm===uid)return openDm(m[1],d,m[2]);
-    if(d.players?.[uid])return openGame(m[1],d);
+    if(d.players?.[uid])return openGame(m[1],d,m[2]);
     history.replaceState(null,'',location.pathname);home('',m[1],d.name);
   }catch{if(run===goRun)home(NOPE)}
 }
@@ -2074,7 +2084,17 @@ function home(msg='',code='',name=''){
 }
 
 /* играч */
-function openGame(code,d){
+// Листовката на друг участник, само за четене; своята остава заредена в heroes.g
+function seePlayer(u){
+  const g=game;if(!g)return;g.off?.();g.off=null;
+  const back=()=>{if(!g.see)return;g.see=null;delete heroes.o;cur='g';for(const f in byId)els[f].value='';setMode('game');playerBar()};
+  if(!u||u===uid||!g.data.players?.[u]){back();if(u)history.replaceState(null,'','#'+g.code);return}
+  g.see=u;hideBookNow();ctxHide();war.hidden=true;heroes.o={v:{},made:0,rev:0};cur='o';for(const f in byId)els[f].value='';setMode('view');seeBar();
+  g.off=fb.onValue(dbAt('sheets/'+g.code+'/'+u),s=>{if(game!==g||g.see!==u)return;const v={...s.val()};delete v.notes;heroes.o.v=v;paint()},()=>{if(game===g&&g.see===u){go('#'+g.code);setTimeout(()=>tipSay(bar,'Листовката още не може да се види. Dungeon Master трябва да публикува новите правила'),300)}});
+  offs.push(g.off);
+}
+function seeBar(){const p=game.data.players[game.see];setBar(['Моят герой',()=>go('#'+game.code)],[el('b','',p.name),el('small','',(p.ready?'Готов герой':'Попълва в момента')+', само за гледане')],B&&B.ph!=='prep'?act('Битка',openWar,'main'):'')}
+function openGame(code,d,see){
   game={code,data:d};noteGame(code,d.name,false);
   keep=[heroes,cur];heroes={g:{v:{},made:0,rev:0}};cur='g';sent=null;
   const mine=game;
@@ -2083,12 +2103,13 @@ function openGame(code,d){
     if(!x?.players?.[uid]){if(game!==mine)return;const n=game.data.name;clear();forget(code);history.replaceState(null,'',location.pathname);return home(x?'Dungeon Master ви премахна от „'+n+'“.':'Играта „'+n+'“ е изтрита.')}
     const was=me()?.ready,ph=game.data.phase;game.data=x;
     if(online&&!me().online)fb.set(dbAt('games/'+code+'/players/'+uid+'/online'),true).catch(()=>{}); // излязъл е от друго устройство, но тук още играе
+    if(game.see)return x.players[game.see]?seeBar():go('#'+code);
     if(mode!=='game')return;
     if(was!==me().ready){if(document.activeElement?.closest?.('#sheet'))document.activeElement.blur();hideBookNow();gate();paint();tipSay(bar,me().ready?'Героят е заключен. Чакаме останалите':'Dungeon Master отключи героя ви')}
     if(ph!==x.phase)tipSay(bar,'Играта започна!');
     playerBar();
   });
-  listen('sheets/'+code+'/'+uid,v=>{receive(v);if(mode!=='game'){setMode('game');playerBar();listen('battles/'+code,x=>{if(game===mine)warData(x)},()=>{})}else{paint();mirror()}},()=>{});
+  listen('sheets/'+code+'/'+uid,v=>{receive(v);if(game.see)return;if(mode!=='game'){setMode('game');playerBar();if(see)setTimeout(()=>{if(game===mine)seePlayer(see)},0);listen('battles/'+code,x=>{if(game===mine)warData(x)},()=>{})}else{paint();mirror()}},()=>{});
 }
 const hideBookNow=()=>{if(!book.hidden)closeBook()};
 
@@ -2242,7 +2263,7 @@ function heroStats(v,name){
     for(const i of[1,2,3]){
       const n=val('w'+i+'_n'),w=gun(i),at=num('w'+i+'_at');if(!n||isNaN(at))continue;
       const d=val('w'+i+'_d')||calc('w'+i+'_d'),far=!!w?.[6],two=/двуръч|дърварска|алебарда|пика|тояга/i.test(n);let p;
-      if(/аму/.test(d)){const c=/арбалет/i.test(n)?3:/лък/i.test(n)?2:1;p=/1 зар/.test(d)?c+1+'':/×2/.test(d)?c*2+'':/зар/.test(d)?c+'+'+c:c+''}
+      if(/аму/.test(d)){const c=/арбалет/i.test(n)?3:/лък/i.test(n)?2:1;p=/1 зар/.test(d)?c+1+'':/×2/.test(d)?c*2+'':/зар/.test(d)?c+'+'+c:c+'';const e=withArm(n,'d');if(e){const[q,z]=dice3(p);p=q+'+'+(z+e)}}
       else{const m=d.match(/(\d+)(?:\+(\d+))?\s*зара?\)?\s*([+-]\s*\d+)?/);p=m?(+m[1]+ +(m[2]||0))+(m[3]||'').replace(/\s/g,''):'1'}
       const r=String(val('w'+i+'_r')||calc('w'+i+'_r')).match(/\d+([.,]\d+)?/g),load=!far?0:/арбалет/i.test(n)?6:/дракон|гръмострел/i.test(n)?4:/диск/i.test(n)?0:1;
       a.push([n,at,p,(N('w'+i+'_td')||6)+load,r?+r.pop().replace(',','.'):2,far?1:0,/трошаща/.test(ARMS[n]?.[2]||'')?'т':'',far?0:two?3:2,0,N('w'+i+'_mr')||2]);
@@ -2283,7 +2304,7 @@ async function makeWar(n,b){
 function warData(x){
   const had=!!B,ph=B?.ph;if(x){x.units??={};for(const u in x.units)if(B?.units[u]?.s===x.units[u].s){x.units[u].c=x.units[u].s;x.units[u].o=B.units[u].o}}
   B=x;
-  if(!x){if(had&&!war.hidden)tipSay(bar.hidden?page:bar,'Битката приключи');closeWar();wreset();if(game?.local)return warSetup();if(mode==='game')playerBar();else if(mode==='dm')drawDm();return}
+  if(!x){if(had&&!war.hidden)tipSay(bar.hidden?page:bar,'Битката приключи');closeWar();wreset();if(game?.local)return warSetup();if(mode==='game')playerBar();else if(game?.see)seeBar();else if(mode==='dm')drawDm();return}
   if(!DATA)import('./battle-data.js').then(m=>{DATA=m;if(B&&!war.hidden)drawWar()}).catch(()=>{});
   if(!wseen){wseen=new Set(Object.keys(x.log||{}))}
   if(wsel&&!x.units[wsel])wsel=null;
@@ -2293,7 +2314,7 @@ function warData(x){
   if(!boss()&&x.ph!=='prep'&&(ph==='prep'||!had))openWar();
   if(boss()&&!had&&mode==='dm'&&!game.warOff)openWar();
   if(!had||ph!==x.ph)mirror();
-  if(mode==='game')playerBar();else if(mode==='dm')drawDm();
+  if(mode==='game')playerBar();else if(game.see)seeBar();else if(mode==='dm')drawDm();
   if(!war.hidden)drawWar();
   autoAct();
 }
@@ -2397,6 +2418,7 @@ function drawList(){
     if(open){
       const F1=[['Реакция',s.re],['ВЩ',x.vs||0],['Броня',s.za?'ЗА '+s.za+(s.ab>1?', Щ/'+(s.ab>99?'всичко':s.ab):''):'няма'],s.sh?['Щит','ЗА '+s.sh]:0,['МЗ',s.mz||0],s.ma?['МА',s.ma]:0,['Сила',s.si],['Ниво',s.lvl||0]].filter(Boolean);
       c.append(facts(F1),el('ul','',...s.a.map(a=>el('li','',a[0]+': АТ '+a[1]+', '+diceT(a[2])+(a[7]&&s.bd?' + БЩ '+DMG(s.si,a[7],dice3(a[2])[0]):'')+', '+a[3]+' ТД, обсег '+String(a[4]).replace('.',',')+' м'))),s.t?el('p','note',s.t):'');
+      if(!foe(u)&&u!==uid&&!game.local&&game.data.players?.[u])c.append(el('div','tls',act('Виж листовката',()=>{closeWar();go('#'+game.code+'/'+u)})));
       if(boss())c.append(tools(u));
     }
     return c}));
