@@ -112,7 +112,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 .box .main{min-height:48px}
 .test{grid-template-columns:1fr auto;align-items:center}
 .test>div{display:grid;gap:6px}
-@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}#bar .back{font-size:26px;line-height:1;padding:4px 10px}#bar .back span{display:none}#bar .ico,#bar .main{white-space:normal;font-size:13px;padding:3px 8px;text-align:left}#bar .ico{width:88px}#bar .main{width:76px}}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}#bar .back{font-size:26px;line-height:1;padding:4px 10px}#bar .back span{display:none}#bar .ico,#bar .main{white-space:normal;font-size:13px;padding:3px 8px;text-align:left}#bar .ico{width:88px}#bar .main{width:76px}#bar .heroes{width:70px;white-space:normal;font-size:13px;line-height:1.1;padding:3px 8px;text-align:left}#bar.pick .ico{width:auto;padding:3px 8px}#bar.pick .ico span{display:none}}
 @media(max-width:560px){.test{grid-template-columns:1fr}}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .line .grow{flex:1 1 200px;text-align:left;overflow-wrap:anywhere}
@@ -2052,6 +2052,7 @@ function ctxOpen(x,y){
   if(dl)rows.push(['Свали листа като PDF',()=>{ctxHide();savePdf(dl)}],['Експорт на героя',()=>{ctxHide();exportHero(dl)}]);
   if(!locked())rows.push(['Импорт на герой',()=>{ctxHide();importHero(x,y)}]);
   if(!locked())rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
+  if(mode==='game'&&!locked()&&myHeroes().length)rows.push(['Избери от моите герои',()=>pickHero(x,y)]);
   if(mode==='test')rows.push(['Герои…',()=>ctxHeroes(x,y)]);
   ctxShow(x,y,rows);
 }
@@ -2262,10 +2263,14 @@ function dropNow(){for(const id of store('ax16gone')||[])fb.remove(heroAt(id)).t
 // Без връзка нищо не се праща: след свързване първо се чете какво има на сървъра, за да не се презапише промяна от друго устройство
 function linkHeroes(){
   if(heroNet||!signed())return;heroState='wait';
-  heroNet=fb.onValue(dbAt('.info/connected'),c=>{
-    heroOff?.();heroOff=null;heroRead=false;const run=++heroRun;if(!c.val())return;
-    heroOff=fb.onValue(dbAt('heroes/'+uid),s=>{if(run===heroRun){heroRead=true;takeHeroes(s.val()||{})}},()=>{if(run!==heroRun)return;heroOff=null;heroState='no';heroSeen?.()});
-  });
+  const read=()=>{
+    const run=++heroRun;
+    heroOff=fb.onValue(dbAt('heroes/'+uid),s=>{if(run===heroRun){heroRead=true;takeHeroes(s.val()||{})}},()=>{
+      if(run!==heroRun)return;heroOff=null;heroRead=false;heroState='no';heroSeen?.();
+      setTimeout(()=>{if(run===heroRun)read()},10000); // например докато се публикуват нови правила
+    });
+  };
+  heroNet=fb.onValue(dbAt('.info/connected'),c=>{heroOff?.();heroOff=null;heroRead=false;heroRun++;if(c.val())read()});
 }
 function unlinkHeroes(){
   heroNet?.();heroNet=null;heroOff?.();heroOff=null;heroRun++;heroState='';const H=mineH();
@@ -2290,7 +2295,7 @@ function takeHeroes(D){
     H[id]={v,made:x.made,rev:(h?.rev||0)+1,dirty:false,srv:uid,at:x.at,...(h?.asked?{asked:true}:{})};
   }
   for(const id in H)if(H[id].srv===uid&&!D[id]&&!H[id].dirty)delete H[id]; // изтрит от друго устройство
-  pickHero1();heroState='ok';saveH();if(mode==='test')paint();heroSeen?.();
+  pickHero1();heroState='ok';saveH();if(mode==='test')paint();if(mode==='game'){playerBar();offerHero()}heroSeen?.();
   if(away.size)dropNow();pushHeroes();
 }
 function pushHeroes(){
@@ -2352,13 +2357,31 @@ function shareRoll(vals){
   if(mode==='game')fb.set(dbAt('sheets/'+game.code+'/'+uid+'/roll'),t).catch(()=>{});
 }
 function playerBar(){
-  const p=me(),[r,n]=count(),play=game.data.phase==='play';
+  const p=me(),[r,n]=count(),play=game.data.phase==='play',pick=!p.ready&&myHeroes().length>0;bar.classList.toggle('pick',pick);
   setBar(['Начало',()=>go('')],[el('b','',game.data.name),el('small','',!online?'Няма връзка…':!p.ready?(play?'Играта върви, вие попълвате':'Попълнете героя си'):play?'Играта върви':'Готови '+r+' от '+n)],
-    diceBtn(),B&&B.ph!=='prep'?act(B.ph==='fight'&&B.turn.id===uid?'Ваш ред!':'Битка',openWar,'main'):p.ready?el('span','badge',play?'В игра':'Готов ✓'):act('Готов за игра',askReady,'main'));
+    diceBtn(),pick?act('Избери герой',b=>{const r=b.getBoundingClientRect();pickHero(r.left,r.bottom+6)},'heroes'):'',B&&B.ph!=='prep'?act(B.ph==='fight'&&B.turn.id===uid?'Ваш ред!':'Битка',openWar,'main'):p.ready?el('span','badge',play?'В игра':'Готов ✓'):act('Готов за игра',askReady,'main'));
 }
 function roster(b){
   const r=b.getBoundingClientRect();
   ctxShow(r.left,r.bottom+6,[...Object.entries(game.data.players||{}).map(([u,p])=>[p.name+(u===uid?' (вие)':'')+': '+(p.ready?'героят е готов':'попълва героя')+(p.online?'':', не е на линия'),()=>{ctxHide();if(u!==uid)go('#'+game.code+'/'+u)}]),['Затвори',ctxHide]],'Натиснете играч, за да видите листовката му. Код на играта: '+game.code);
+}
+// Герой от профила (или от тестовата листовка на този браузър) влиза в играта като копие; самият той не се променя
+const myHeroes=()=>keep?Object.values(keep[0]).filter(h=>full(h)).sort((a,b)=>b.made-a.made):[];
+function pickHero(x,y,first){
+  if(mode!=='game'||locked())return;const g=game,L=myHeroes(),name=v=>v.name||'Герой без име';
+  const use=v=>{
+    ctxHide();if(game!==g||mode!=='game'||locked())return;const c=readHero(JSON.stringify({app:'axiom16sheet',hero:v}));if(!c)return;delete c.roll;
+    const h=heroes.g;h.v=c;h.rev++;typed=true;swap(cur);tipSay('name','Героят е избран за играта');
+  };
+  ctxShow(x,y,[...L.map(h=>[[name(h.v),h.v.race?.toLowerCase(),'ниво '+(h.v.lvl||0)].filter(Boolean).join(', '),()=>{
+    const v=copy(h.v);if(!full(heroes.g))return use(v);
+    ctxShow(x,y,[['Да, замени героя',()=>use(v),'no'],['Отказ',ctxHide]],'Героят ви в тази игра ще се замени с „'+name(v)+'“.');
+  }]),[first?'Ще направя нов герой':'Отказ',ctxHide]],first?'С кой герой ще играете в „'+g.data.name+'“?':'Изберете герой за тази игра. В нея влиза негово копие.');
+}
+// При влизане с празна листовка изборът се показва сам, веднъж
+function offerHero(){
+  if(mode!=='game'||!game||game.offered||locked()||full(heroes.g)||!myHeroes().length||!ctx.hidden)return;
+  game.offered=true;pickHero(innerWidth/2-135,Math.max(60,innerHeight/2-150),true);
 }
 function askReady(b){
   document.activeElement?.blur?.();
@@ -2480,7 +2503,7 @@ function openGame(code,d,see){
     if(ph!==x.phase)tipSay(bar,'Играта започна!');
     playerBar();
   });
-  listen('sheets/'+code+'/'+uid,v=>{receive(v);if(game.see)return;if(mode!=='game'){setMode('game');playerBar();if(see)setTimeout(()=>{if(game===mine)seePlayer(see)},0);listen('battles/'+code,x=>{if(game===mine)warData(x)},()=>{})}else{paint();mirror()}},()=>{});
+  listen('sheets/'+code+'/'+uid,v=>{receive(v);if(game.see)return;if(mode!=='game'){setMode('game');playerBar();if(!see)offerHero();if(see)setTimeout(()=>{if(game===mine)seePlayer(see)},0);listen('battles/'+code,x=>{if(game===mine)warData(x)},()=>{})}else{paint();mirror()}},()=>{});
 }
 const hideBookNow=()=>{if(!book.hidden)closeBook()};
 
