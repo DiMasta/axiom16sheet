@@ -90,6 +90,24 @@
             "$other": { ".validate": false }
           }
         },
+        "fx": {
+          "$k": {
+            ".write": "auth != null && root.child('games/' + $g + '/players/' + auth.uid).exists() && (data.exists() ? data.child('f').val() === auth.uid || data.child('t').val() === auth.uid : newData.child('f').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['f', 't', 'n']) && $k.length <= 20",
+            "f": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "t": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "n": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "c": { ".validate": "newData.isString() && newData.val().length <= 6" },
+            "e": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999" },
+            "k": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999" },
+            "u": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999" },
+            "g": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999" },
+            "r": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999" },
+            "h": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999" },
+            "$other": { ".validate": false }
+          }
+        },
         "turn": {
           ".write": "auth != null && root.child('games/' + $g + '/players/' + auth.uid).exists() && data.child('id').val() === auth.uid && newData.exists()",
           ".validate": "newData.hasChildren(['r', 'p', 'id', 'd', 'w'])",
@@ -106,6 +124,7 @@
           "id": { ".validate": "newData.isString() && newData.val().length <= 20" },
           "f": { ".validate": "newData.isString() && newData.val().length <= 128" },
           "t": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "q": { ".validate": "newData.isString() && newData.val().length <= 4000" },
           "n": { ".validate": "newData.isString() && newData.val().length <= 40" },
           "st": { ".validate": "newData.val() === 'def' || newData.val() === 'ctr'" },
           "k": { ".validate": "newData.isString() && newData.val().length <= 2" },
