@@ -289,6 +289,17 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .fxs{display:grid;gap:4px;padding:0 10px 8px}.wbox .fxs{padding:0}.fx{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14.5px;line-height:1.3;border-left:3px solid #a13bd6;padding-left:8px}.fx .act{min-height:36px;padding:2px 12px;font-size:14px;flex:none}
 .tk .num{position:absolute;right:0;top:0;min-width:calc(var(--c)*.36);padding:0 1px;background:var(--u);color:#fff;font:bold max(8px,calc(var(--c)*.32))/1.15 system-ui,sans-serif;text-align:center}.tk .num:empty{display:none}
 .fl{position:absolute;top:-30%;font:bold max(17px,calc(var(--c)*.7))/1 Neucha,cursive;color:#c00000;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:fl 1.6s forwards;pointer-events:none;z-index:9}.fl.up{color:#1c7a1c}@keyframes fl{to{transform:translateY(-120%);opacity:0}}
+.av{position:absolute;left:0;top:0;z-index:8;pointer-events:none}.av svg{width:100%;height:100%;display:block;overflow:visible}.bolt{position:absolute;left:0;top:0;width:100%;height:100%;z-index:8;pointer-events:none;fill:none;overflow:visible}.bolt polyline{stroke-linejoin:round}
+.fl.wd{font-size:max(14px,calc(var(--c)*.5));white-space:nowrap;color:#444}.fl.wd.def{color:#1f4fe0}
+.tk .ps{position:absolute;left:0;top:0;min-width:calc(var(--c)*.36);padding:0 1px;background:#111;color:#fff;font:bold max(8px,calc(var(--c)*.28))/1.2 system-ui,sans-serif;text-align:center}.tk .ps:empty{display:none}.tk.low1 .face{height:62%;align-self:end;margin-bottom:12%}.tk.low2 .face{height:38%;align-self:end;margin-bottom:12%}.tk.low1 .face,.tk.low2 .face{border-radius:40%}
+.au{position:absolute;inset:0;z-index:14;display:grid;place-items:center;overflow:hidden;background:#1a1000b8;color:#ffd84a;text-align:center;pointer-events:none;animation:auin .25s}.au>div{position:relative;display:grid;gap:10px;justify-items:center;padding:16px;animation:aupop .5s cubic-bezier(.2,1.6,.4,1)}
+.au strong{font:clamp(38px,11vw,84px)/1 Neucha,cursive;color:#fff3b0;text-shadow:0 0 6px #ff9d00,0 0 24px #ff7a00,0 3px 0 #6b3a00}.au small{font-size:17px;color:#fff}.au span{font-size:19px;color:#fff;max-width:26em}
+.au .cub{display:flex;gap:12px}.au .cub b{width:58px;height:58px;display:grid;place-items:center;border-radius:10px;background:#fff8dc;color:#7a3d00;font:42px/1 Neucha,cursive;box-shadow:0 0 18px #ffb300}
+.au .rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffc40055 0 6deg,transparent 6deg 18deg);mask:radial-gradient(#000,transparent 60%);animation:rays 9s linear infinite}
+.au.anu{background:#000c}.au.anu .rays{display:none}.au.anu strong{color:#ff6b5e;text-shadow:0 0 18px #a00000,0 3px 0 #300}.au.anu .cub b{background:#3a0d0d;color:#ff9a8f;box-shadow:0 0 14px #a00000}.au.anu>div{animation:audrop .7s}
+@keyframes auin{from{opacity:0}}@keyframes aupop{from{transform:scale(.2) rotate(-8deg)}}@keyframes audrop{0%{transform:translateY(-60vh)}60%{transform:none}70%{transform:rotate(-3deg)}85%{transform:rotate(2deg)}}@keyframes rays{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.au,.au>div,.au .rays,.au.anu>div{animation:none}}
+#dice.gold{background:#fff3c4ee}#dice.gold .cube{filter:drop-shadow(0 0 12px #ffae00)}#dice.gold #sum{color:#a05a00;font-size:clamp(30px,8vw,52px)}#dice.dark{background:#2b0d0dee}#dice.dark #sum,#dice.dark #sum small{color:#ffc4bd}
+.hand{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 10px 10px}.hand span{font-size:14px;color:#444;width:100%}.hand .act{min-height:38px;padding:4px 12px;font-size:15px}.hand .act[aria-pressed=true]{background:#111;color:#fff}
 .uc{background:#ececec}.uc.now{box-shadow:0 0 0 3px var(--u)}.uc.down .uh{opacity:.55}
 .uh{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.uh:hover{background:#fff6b8}
 .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:17px/1 Neucha,cursive}.dot.foe{border-radius:6px;background:#fff;color:var(--u);border:1px solid var(--u)}.dot .pic{width:28px;height:28px}
@@ -1902,7 +1913,7 @@ async function roll(k,R=ROLLS[k]){
   if(rolling)return;if(!R.on())return;
   hide();document.activeElement?.blur?.();
   const box=$('dice'),tray=box.firstElementChild,vals=Array.from({length:R.n()},d6),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const me=rolling={};$('sum').textContent='';box.hidden=false;
+  const me=rolling={};$('sum').textContent='';box.className='';box.hidden=false;
   const spins=[];
   tray.replaceChildren(...vals.map((v,i)=>{
     const t=document.createElement('div'),c=document.createElement('div');t.className='throw';c.className='cube';c.innerHTML=CUBE;t.append(c);
@@ -1920,6 +1931,7 @@ async function roll(k,R=ROLLS[k]){
   const sum=vals.reduce((a,b)=>a+b,0),[main,note]=R.done(sum,vals),small=document.createElement('small');
   small.textContent=(vals.length>1?vals.join(' + ')+' = '+sum:'')+(note?(vals.length>1?'. ':'')+note:'');
   jot('roll',{d:vals,x:[main,note].filter(Boolean).join('. ')});
+  if(R.au&&vals[0]===vals[1]&&vals[1]===vals[2])box.classList.add(vals[0]>1?'gold':'dark');
   $('sum').replaceChildren(main,small);paint();
   await new Promise(ok=>{me.skip=ok;if(!R.hold)setTimeout(ok,2600)});
   box.hidden=true;rolling=null;
@@ -2729,15 +2741,24 @@ function shock(o,u,n=0){
   const was=baseOf(u).ss||0,all=was+n,pay=B.ph==='fight'?Math.min(all,leftO(o,u)):0;
   if(!n&&!pay)return'';sEdit(o,u,S=>{S.ss=all-pay});
   if(pay){const x=B.units[u];o[wat('units/'+u+'/sn')]=x.sn=sOf(u).td-leftO(o,u)+pay;o[wat('units/'+u+'/sr')]=x.sr=B.turn.r}
-  return(n?' Шок '+n+'.':'')+(pay?' '+wname(u)+' губи '+pay+' ТД, докато се съвземе'+(all>pay?', остава шок '+(all-pay):'')+'.':'');
+  return(n?' Шокова щета '+n+'.':'')+(pay?' '+wname(u)+' губи '+pay+' ТД, докато се съвземе'+(all>pay?', остава шок '+(all-pay):'')+'.':'');
 }
-// Умора по желание срещу временна щета: 1 за 1, само на свой ход, на рунд до текущата Издръжливост
-const canTire=u=>{const s=baseOf(u),r=B.turn?.r;return Math.max(0,Math.min(B.units[u].vs||0,stat2(u,'iz')-(s.ur?.[0]===r?s.ur[1]:0)))};
-function tire(u,n){
+// Умора по желание, 1 за 1: ТД по всяко време, временна щета и мана само на свой ход. На рунд до Издръжливостта в началото му (книга първа, стр. 89)
+const tireLeft=u=>{if(foe(u)||B.ph!=='fight'||down(u))return 0;const s=baseOf(u),now=s.ur?.[0]===B.turn?.r;return stat2(u,'iz')>0?Math.max(0,now?(s.ur[2]??stat2(u,'iz'))-s.ur[1]:stat2(u,'iz')):0};
+const canTire=u=>Math.min(B.units[u].vs||0,tireLeft(u));
+function tire(u,n,what='vs'){
+  n=Math.min(n,tireLeft(u));if(!n)return;
   const o={},s=baseOf(u),r=B.turn.r,x=B.units[u];let iz=stat2(u,'iz'),tu=stat2(u,'tu'),iz0=iz,tu0=tu;
   tu+=n;while(iz>0&&tu>=iz){tu-=iz;iz--} // натрупаната умора стигна Издръжливостта
-  if(tu!==tu0)bump(o,u,'tu',tu-tu0);if(iz!==iz0)bump(o,u,'iz',iz-iz0);sEdit(o,u,S=>{S.ur=[r,(S.ur?.[0]===r?S.ur[1]:0)+n]});
-  x.vs-=n;Object.assign(o,warSetStat(u,'vs',x.vs));wlog(o,wname(u)+' стиска зъби: '+n+' умора маха '+n+' временна щета.'+(iz<iz0?' Издръжливостта пада на '+iz+'.':''));wsend(o);
+  if(tu!==tu0)bump(o,u,'tu',tu-tu0);if(iz!==iz0)bump(o,u,'iz',iz-iz0);sEdit(o,u,S=>{const on=S.ur?.[0]===r;S.ur=[r,(on?S.ur[1]:0)+n,on?S.ur[2]??iz0:iz0]});
+  if(what==='td')spend(o,u,-n);else if(what==='tm')Object.assign(o,warSetStat(u,'tm',x.tm=Math.min(sOf(u).mm,(x.tm||0)+n)));else{x.vs-=n;Object.assign(o,warSetStat(u,'vs',x.vs))}
+  wlog(o,wname(u)+(what==='td'?' се напряга: '+n+' умора за '+n+' ТД.':what==='tm'?' се съсредоточава: '+n+' умора за '+n+' ТМ.':' стиска зъби: '+n+' умора маха '+n+' временна щета.')+(iz<iz0?' Издръжливостта пада на '+iz+'.':''));wsend(o);
+}
+function tireMenu(b){
+  const u=B.turn.id,r=b.getBoundingClientRect(),n=tireLeft(u),x=B.units[u],vs=canTire(u),tm=Math.min(n,Math.max(0,(sOf(u).mm||0)-(x.tm||0)));
+  const L=[];for(let k=1;k<=n;k++)L.push(['+'+k+' ТД за '+k+' умора',()=>{ctxHide();tire(u,k,'td')}]);
+  if(vs)L.push(['Махни '+vs+' временна щета за '+vs+' умора',()=>{ctxHide();tire(u,vs)}]);if(tm)L.push(['+'+tm+' ТМ за '+tm+' умора',()=>{ctxHide();tire(u,tm,'tm')}]);
+  ctxShow(r.left,r.bottom+6,[...L,['Отказ',ctxHide]],'Напрягане: умора '+stat2(u,'tu')+', Издръжливост '+stat2(u,'iz')+'. Този рунд още до '+n+'. Щом умората стигне Издръжливостта, тя пада с 1.');
 }
 let wpart='';
 function body1(u){
@@ -2910,13 +2931,16 @@ function jbeats(J){
     }
     if(m=t.match(new RegExp('^'+W+' (контраатакува|атакува) '+W+' с (.+?): зарове'))){
       const hit=/, успех \d/.test(t),big=/автоматичен \d/.test(t),fail=/автоматичен неуспех/.test(t),far=(()=>{const a=idOf(m[1]),b=idOf(m[3]);return a&&b?metres({x:g(a,'x'),y:g(a,'y')},{x:g(b,'x'),y:g(b,'y')}):0})();
-      const arm=m[4].toLowerCase(),thr=/^хвърля /.test(arm);
+      const arm=m[4].toLowerCase().replace(' (двоен изстрел)',', две стрели наведнъж').replace(' (вади и удря)',', извадено в движение'),thr=/^хвърля /.test(arm);
       add(m[1]+(thr?(m[2]==='атакува'?' ':' отвръща и ')+arm+' по '+m[3]:(m[2]==='атакува'?' напада ':' отвръща на удара срещу ')+m[3]+(/^[сз]/.test(arm)?' със ':' с ')+arm)+(far>4?' от '+far+' м':'')+(hit?big?', съвършен удар.':'.':fail?' и се проваля напълно.':', но не улучва.'),big||fail?3:hit?2:1,{on:hit?m[3]:''});continue;
     }
     if(m=t.match(new RegExp('^'+W+' прави „(.+?)“(?: върху '+W+'| на ([A-Z]\\d+))?: '))){
       const S=SPELLS[m[2]]||SPELLS[m[2].split(':')[0]],ok=/, успех \d/.test(t),v=VISUAL[S?.[0]]||'вълшебно сияние';
       add(m[1]+' произнася заклинанието „'+m[2]+'“'+(m[3]?' върху '+m[3]:m[4]?' и го насочва към бойното поле':'')+(ok?': '+v+'.':', но магията угасва в ръцете му като слаб проблясък ('+v+').').replace('в ръцете му','преди да се оформи')+(ok&&S&&!HURT[m[2]]&&!CURE[m[2]]&&!/\d|МУ|МА|МЗ|ТД|ТМ|БЗ|АТ|ЖТ/.test(S[6])?' Ефект: '+S[6]+'.':''),ok?4:2,{on:ok?'*':''});continue;
     }
+    if(m=t.match(new RegExp('^'+W+' сменя оръжието си с (.+?) за '))){add(m[1]+' грабва друго оръжие: '+m[2].toLowerCase()+'.',1);continue}
+    if(m=t.match(new RegExp('^'+W+' (кляка|заляга|се изправя) за '))){add(m[1]+' '+m[2]+'.',1);continue}
+    if(new RegExp('^'+W+' се (напряга|съсредоточава): ').test(t))continue;
     let known=/съвземе\.|ЕЦ \(на ръка\)|стиска зъби/.test(t);
     for(m of t.matchAll(new RegExp('(?:\\(([^)]*)\\) )?'+W+' (понася|възстановява|избягва удара)(?: \\(([^)]*)\\))?(?: (\\d+))?[^.]*\\.(?: (Умира!|Пада в безсъзнание!))?(?: Бронята[^.]*\\.)?','g'))){
       known=true;const n=m[2],d=+m[5]||0,h=m[1]||m[4]||'';
@@ -2991,6 +3015,11 @@ function armsNow(){
   }
   return R;
 }
+// Умения, които битката ползва: ds „Двоен изстрел“, ms „Майстор стрелец“ (степени), vo „Войн“ от 7-ма
+function feats(){
+  const g=n=>own().find(x=>x.k==='s'&&x.n===n)?.g,su={},d=g('Двоен изстрел'),m=g('Майстор стрелец');
+  if(d!==undefined)su.ds=d;if(m!==undefined)su.ms=m;if(g('Войн')>=7)su.vo=1;return Object.keys(su).length?{su}:{};
+}
 // Показателите на героя, които битката ползва
 function heroStats(v,name){
   return peek(v,()=>{
@@ -3005,7 +3034,7 @@ function heroStats(v,name){
     }
     a.push(['Ръка',N('un_h'),'1',5,2,0,'т',9],['Крак',N('un_l'),'1+3',6,2,0,'т',9]);
     const ab=val('body_ab')||calc('body_ab'),div=ab==='100%'?999:+(ab.match(/\d/)||[1])[0];
-    return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),in:N('in'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),iz:N('iz'),tu:N('tu'),tn:N('tn'),end:N('end'),ar:armsNow(),a};
+    return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),in:N('in'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),iz:N('iz'),tu:N('tu'),tn:N('tn'),end:N('end'),ar:armsNow(),...feats(),a};
   })||null;
 }
 function heroUnit(v,p){
@@ -3021,7 +3050,7 @@ function mirror(){
     const v={...heroes.g.v},o={};
     for(const k in now.q||{}){const c=peek(v,()=>num(k))||0;v[k]=String(Math.max(0,c+now.q[k]));o['sheets/'+game.code+'/'+uid+'/'+k]=v[k]}
     const h=heroUnit(v,me()?.name||'');if(!h)return;
-    if(now.ss||now.ur)h.s=JSON.stringify({...JSON.parse(h.s),...(now.ss?{ss:now.ss}:{}),...(now.ur?{ur:now.ur}:{})});
+    {const S=JSON.parse(h.s);for(const k of['ss','ur','w','ps'])if(now[k])S[k]=now[k];h.s=JSON.stringify(S)}
     for(const k of['s','hp','vs','tm'])if(h[k]!==x[k])o[wat('units/'+uid+'/'+k)]=h[k];
     if(Object.keys(o).length)wput(o).catch(()=>{});
   },400);
@@ -3057,9 +3086,9 @@ function warData(x){
   if(!had||ph!==x.ph||x.units[uid]?.s?.includes('"q":{'))mirror();
   if(mode==='game')playerBar();else if(game.see)seeBar();else if(mode==='dm')drawDm();
   if(!war.hidden)drawWar();
-  relost();autoAct();
+  watchAct(x);relost();autoAct();
 }
-function wreset(){jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set()}
+function wreset(){jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set();wact=null;wuntil=0}
 function openWar(){if(!B)return;ctxHide();hideBookNow();document.activeElement?.blur?.();war.hidden=false;if(!wui)buildWar();drawWar()}
 function closeWar(){war.hidden=true;if(game)game.warOff=true}
 
@@ -3134,7 +3163,7 @@ function drawWar(){
   for(const u in U.tk)if(!B.units[u]){U.tk[u].remove();delete U.tk[u]}
   for(const u of units()){
     const x=B.units[u],s=sOf(u);let k=U.tk[u];
-    if(!k){k=U.tk[u]=el('div','tk');k.dataset.u=u;k.append(el('div','face'),el('div','hp',el('i')),el('div','mp',el('i')),el('b','num'));U.bd.append(k)}
+    if(!k){k=U.tk[u]=el('div','tk');k.dataset.u=u;k.append(el('div','face'),el('div','hp',el('i')),el('div','mp',el('i')),el('b','num'),el('b','ps'));U.bd.append(k)}
     if(!(wdrag?.u===u&&wdrag.moved))put2(k,x.x,x.y);
     const face=k.firstChild,key=(DATA?1:0)+(foe(u)?s.i:s.n);
     if(k.dataset.key!==key){k.dataset.key=key;face.replaceChildren(foe(u)?svgOf(s.i):s.n.slice(0,2))}
@@ -3142,9 +3171,9 @@ function drawWar(){
     set1(k.querySelector('.num'),foe(u)?(s.n.match(/\d+$/)||[''])[0]:'');
     k.querySelector('.hp i').style.width=Math.max(0,Math.min(100,x.hp/(s.max||1)*100))+'%';
     const mp=k.querySelector('.mp');mp.hidden=!s.mm;if(s.mm)mp.firstChild.style.width=Math.max(0,Math.min(100,(x.tm||0)/s.mm*100))+'%';
-    k.className='tk '+(s.mm?'mage ':'')+(fxAll().some(([,v])=>v.t===u)?'charm ':'')+(foe(u)?'foe':'hero')+(down(u)?' down':'')+(fight&&t.id===u?' now':'')+(u===uid?' me':'')+(wsel===u?' sel':'')+(shots[u]?' aim':'')+(movable(u)?' mv':'')+(wdrag?.u===u&&wdrag.moved?' drag':'');
+    k.className='tk '+(s.mm?'mage ':'')+(fxAll().some(([,v])=>v.t===u)?'charm ':'')+(foe(u)?'foe':'hero')+(down(u)?' down':'')+(fight&&t.id===u?' now':'')+(u===uid?' me':'')+(wsel===u?' sel':'')+(shots[u]?' aim':'')+(movable(u)?' mv':'')+(wdrag?.u===u&&wdrag.moved?' drag':'')+(s.ps&&!down(u)?' low'+s.ps:'');set1(k.querySelector('.ps'),s.ps&&!down(u)?s.ps===1?'к':'л':'');
     k.title=s.n+', '+cellName(x.x,x.y)+', ЖТ '+x.hp+'/'+s.max+(s.mm?', ТМ '+(x.tm||0)+'/'+s.mm:'');
-    if(whp[u]!==undefined&&whp[u]!==x.hp){const f=el('span',x.hp<whp[u]?'fl':'fl up',(x.hp>whp[u]?'+':'−')+Math.abs(x.hp-whp[u]));k.append(f);setTimeout(()=>f.remove(),1600)}
+    if(whp[u]!==undefined&&whp[u]!==x.hp){const f=el('span',x.hp<whp[u]?'fl':'fl up',(x.hp>whp[u]?'+':'−')+Math.abs(x.hp-whp[u]));setTimeout(()=>{k.append(f);setTimeout(()=>f.remove(),1600)},Math.max(0,wuntil-Date.now()))}
     whp[u]=x.hp;
     const m0=whp['m'+u],m1=x.tm||0;if(m0!==undefined&&m0!==m1){const f=el('span','fl tm',(m1>m0?'+':'−')+Math.abs(m1-m0)+' ТМ');k.append(f);setTimeout(()=>f.remove(),1600)}whp['m'+u]=m1;
   }
@@ -3160,13 +3189,13 @@ function drawList(){
     const x=B.units[u],s=sOf(u),best=s.a[0],open=wopen.has(u);
     const ic=el('span','dot',foe(u)?svgOf(s.i):s.n.slice(0,2));ic.style.setProperty('--u',hueOf(u));if(!foe(u))ic.style.background=hueOf(u);else ic.classList.add('foe');
     const st=(a,b,c='')=>el('span','st '+c,el('small','',a),el('b','',b));
-    const head=el('button','uh',ic,el('span','un',el('b','',s.n+(u===uid?' (вие)':'')),el('small','',[dead(u)?'мъртъв':down(u)?'в безсъзнание':'',foe(u)?'':s.p,'поле '+cellName(x.x,x.y),fight&&x.f?'РЕ '+s.re+','+x.f:''].filter(Boolean).join(', '))),
+    const head=el('button','uh',ic,el('span','un',el('b','',s.n+(u===uid?' (вие)':'')),el('small','',[dead(u)?'мъртъв':down(u)?'в безсъзнание':'',foe(u)?'':s.p,s.ps&&!down(u)?POSE[s.ps]:'','поле '+cellName(x.x,x.y),fight&&x.f?'РЕ '+s.re+','+x.f:''].filter(Boolean).join(', '))),
       el('span','sts',st('ЖТ',x.hp+'/'+s.max,x.hp<=s.max/3?'low':''),s.mm?st('ТМ',(x.tm||0)+'/'+s.mm):'',st('АТ',best?String(best[1]):'–'),st('БЗ',String(s.bz)),st('ТД',fight?left(u)+'/'+s.td:String(s.td))));
     head.type='button';head.setAttribute('aria-expanded',open);head.onclick=()=>{open?wopen.delete(u):wopen.add(u);wsel=fight&&mine(B.turn.id)?wsel:u;drawWar()};
     const c=el('article','uc'+(fight&&B.turn.id===u?' now':'')+(down(u)?' down':''),head,fxList(u));c.dataset.u=u;c.style.setProperty('--u',hueOf(u));
     if(open){
       const F1=[['Реакция',s.re],['МЗ',s.mz||0],s.ma?['МА',s.ma]:0,['Сила',s.si],['Ниво',s.lvl||0]].filter(Boolean);
-      c.append(body1(u),facts(F1),el('ul','',...s.a.map(a=>el('li','',a[0]+': АТ '+a[1]+', '+diceT(a[2])+(a[7]&&s.bd?' + БЩ '+DMG(s.si,a[7],dice3(a[2])[0]):'')+', '+a[3]+' ТД, обсег '+String(a[4]).replace('.',',')+' м'))),(M=>M.length?el('ul','sp',...M.map(m=>el('li','','„'+m.n+'“: '+(m.bad||'МА '+m.ma+', '+m.m+' ТМ'+keepText(m)+', '+m.td+' ТД'+(powerOf(m)?', '+powerOf(m):''))))):'')(foe(u)||boss()||u===uid?bookOfU(u):[]),s.t?el('p','note',s.t):'');
+      c.append(body1(u),handRow(u),facts(F1),el('ul','',...s.a.map(a=>el('li','',a[0]+': АТ '+a[1]+', '+diceT(a[2])+(a[7]&&s.bd?' + БЩ '+DMG(s.si,a[7],dice3(a[2])[0]):'')+', '+a[3]+' ТД, обсег '+String(a[4]).replace('.',',')+' м'))),(M=>M.length?el('ul','sp',...M.map(m=>el('li','','„'+m.n+'“: '+(m.bad||'МА '+m.ma+', '+m.m+' ТМ'+keepText(m)+', '+m.td+' ТД'+(powerOf(m)?', '+powerOf(m):''))))):'')(foe(u)||boss()||u===uid?bookOfU(u):[]),s.t?el('p','note',s.t):'');
       if(!foe(u)&&u!==uid&&!game.local&&game.data.players?.[u])c.append(el('div','tls',act('Виж листовката',()=>{closeWar();go('#'+game.code+'/'+u)})));
       if(boss())c.append(tools(u));
     }
@@ -3207,8 +3236,8 @@ function tapCell(x,y,e){
   if(fight&&!wedit){
     const c=B.turn.id,drive=canDrive(c);
     if(u&&drive&&!B.act&&(u!==c&&!down(u)||spellsFor(c,u).length))return hitMenu(c,u,e.clientX,e.clientY);
-    if(u){wopen.has(u)?wopen.delete(u):wopen.add(u);wsel=u;wgo=null;return drawWar()}
     const go=reachNow(),k=x+'_'+y;
+    if(u&&!(down(u)&&go?.[k]?.ok)){wopen.has(u)?wopen.delete(u):wopen.add(u);wsel=u;wgo=null;return drawWar()} // през повален се минава
     if(!go)return;
     if(!go[k]?.ok){wgo=null;drawWar();return tipSay(wui.box,land(x,y)?.[2]?'Там не може да се стъпи':'Твърде далеч е за оставащите ТД')}
     if(wgo===k)return walk();
@@ -3289,14 +3318,14 @@ function reachNow(){
   return reachOf(B.turn.id,left(B.turn.id));
 }
 function reachOf(id,max){
-  const E=efx(id),slow=(E.mv?2:1)*(E.tx?2:1),s=B.units[id],D={[s.x+'_'+s.y]:{c:0,p:null}},Q=[[0,s.x,s.y]],busy={};
+  const E=efx(id),pose=poseOf(id),slow=(E.mv?2:1)*(E.tx?2:1),s=B.units[id],D={[s.x+'_'+s.y]:{c:0,p:null}},Q=[[0,s.x,s.y]],busy={};
   for(const u of units())if(u!==id&&!down(u))busy[B.units[u].x+'_'+B.units[u].y]=1;
   while(Q.length){
     Q.sort((a,b)=>b[0]-a[0]);const[c,x,y]=Q.pop(),k=x+'_'+y;if(D[k].c<c)continue;
     for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
       const X=x+i,Y=y+j,K=X+'_'+Y;if(!i&&!j||X<0||Y<0||X>=B.n||Y>=B.n)continue;
       const L=land(X,Y);if(L?.[2]||i&&j&&land(X,y)?.[2]&&land(x,Y)?.[2])continue;
-      const n=c+((i&&j?3:2)*(1+(L?.[3]||0))+(busy[K]||0))*slow;
+      const n=c+((i&&j?3:2)*(1+(L?.[3]||0)+pose)+(busy[K]||0))*slow;
       if(n<=max&&(!D[K]||n<D[K].c)){D[K]={c:n,p:k,ok:!busy[K]};Q.push([n,X,Y])}
     }
   }
@@ -3307,7 +3336,40 @@ function walk(b){
   spend(o,u,g.c);wlog(o,wname(u)+' отива на '+cellName(x,y)+' за '+g.c+' ТД.');wgo=null;wsend(o,b);
 }
 
+/* оръжие в ръка: вадене 3 ТД („Войн“ от 7-ма 1 ТД), вадене с удар 1 ТД и −3 към успеха (книга първа, стр. 111) */
+const NAT=/^(Ръка|Крак|Лапа|Захапка|Клюн|Опашка|Ритник|Отровна плюнка|Горящи юмруци|Леден заряд|Светкавица|Удар)$/,isNat=a=>!!a[8]||NAT.test(a[0]);
+const itemOf=n=>/копие/i.test(n)?'копие':n; // късото копие се и хвърля
+const heldOf=u=>{const s=baseOf(u),L=s.a.filter(a=>!isNat(a));return(L.find(a=>a[0]===s.w)||L[0])?.[0]||''};
+const inHand=(u,a)=>isNat(a)||itemOf(a[0])===itemOf(heldOf(u)),swapCost=u=>baseOf(u).su?.vo?1:3;
+const armsList=u=>baseOf(u).a.filter((a,i,L)=>!isNat(a)&&L.findIndex(b=>!isNat(b)&&itemOf(b[0])===itemOf(a[0]))===i);
+function swapArm(u,n,b){
+  if(n===heldOf(u))return;const o={},k=B.ph==='fight'?swapCost(u):0;if(k>left(u))return tipSay(b||wui.box,'Нужни са '+k+' ТД');
+  sEdit(o,u,S=>{S.w=n});if(k){spend(o,u,k);wlog(o,wname(u)+' сменя оръжието си с '+n+' за '+k+' ТД.')}wsend(o,b);
+}
+function armMenu(b){
+  const u=B.turn.id,r=b.getBoundingClientRect(),k=swapCost(u),no=k>left(u);
+  ctxShow(r.left,r.bottom+6,[...armsList(u).map(a=>inHand(u,a)?['✓ '+a[0]+', в ръка',ctxHide,'off']:[a[0]+', '+k+' ТД',no?ctxHide:()=>{ctxHide();swapArm(u,a[0],b)},no?'off':'']),['Отказ',ctxHide]],'Смяна на оръжието: '+k+' ТД'+(no?', а имате '+left(u):'')+'. Може и направо да се извади с удар: 1 ТД, но с 3 по-трудно.');
+}
+// Оръжието в картичката: преди битката изборът е свободен, после само на свой ход
+function handRow(u){
+  const L=armsList(u),can=(boss()||u===uid)&&(B.ph!=='fight'||canDrive(u)&&B.turn.id===u&&!B.act);if(L.length<2)return'';
+  return el('div','hand',el('span','','Оръжие в ръка'+(B.ph==='fight'?can?', смяна '+swapCost(u)+' ТД':'':', преди битката смяната е без ТД')),...L.map(a=>{const b=act(a[0],e=>swapArm(u,a[0],e));b.setAttribute('aria-pressed',inHand(u,a));b.disabled=!can&&!inHand(u,a);return b}));
+}
+// Стойка: 0 прав, 1 клекнал, 2 легнал (книга първа, стр. 85 и 129)
+const poseOf=u=>baseOf(u).ps||0,POSE=['прав','клекнал','легнал'],POSETD=[[0,1,2],[1,0,1],[3,2,0]];
+function setPose(u,n){const o={},k=POSETD[poseOf(u)][n];if(k>left(u))return;sEdit(o,u,S=>{if(n)S.ps=n;else delete S.ps});spend(o,u,k);wlog(o,wname(u)+(n===1?' кляка':n?' заляга':' се изправя')+' за '+k+' ТД.');wsend(o)}
+
 /* атака, книга първа, стр. 75–83 */
+// Стена и затворена врата спират всеки изстрел и всяка магия, колкото и далеч да е целта
+function walled(a,b){
+  const W=(x,y)=>/^(wall|door)$/.test(B.cells?.[x+'_'+y]||''),n=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*4,sx=Math.sign(b.x-a.x)/2,sy=Math.sign(b.y-a.y)/2,end=(x,y)=>x===a.x&&y===a.y||x===b.x&&y===b.y;
+  for(let i=1;i<n;i++){
+    const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n,ox=Math.abs(Math.abs(x%1)-.5)<1e-9,oy=Math.abs(Math.abs(y%1)-.5)<1e-9;
+    if(ox&&oy){if(W(x+sx,y-sy)&&W(x-sx,y+sy))return true;continue} // между два ъгъла не се стреля
+    const X=Math.round(x),Y=Math.round(y);if(!end(X,Y)&&W(X,Y))return true;
+  }
+  return false;
+}
 function cover(a,b){
   const n=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))*4,S=new Set();let best=null;
   for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(Math.abs(x%1-.5)<1e-9&&Math.abs(y%1-.5)<1e-9)continue;S.add(Math.round(x)+'_'+Math.round(y))}
@@ -3316,30 +3378,42 @@ function cover(a,b){
   return best;
 }
 // Може ли този удар да се нанесе: колко ТД струва и какво трябва да се хвърли
-function shot(f,t,a){
-  const p=B.units[f],q=B.units[t],s=sOf(f),z=sOf(t),m=metres(p,q),c=cover(p,q);let td=a[3],pen=0,div=1;
+// how: '' с оръжието в ръка, 'draw' вади и удря, 'two' две стрели наведнъж
+function shot(f,t,a,how=''){
+  const p=B.units[f],q=B.units[t],s=sOf(f),z=sOf(t),m=metres(p,q),c=cover(p,q);let td=a[3],pen=0,div=1;const pf=poseOf(f),pt=poseOf(t),su=s.su||{};
+  if(walled(p,q))return{no:a[5]?'Спира го стена':'Пречи стена'};
   if(!a[5]){
     if(c&&c[2]&&c[4]>1)return{no:'Пречи '+c[0].toLowerCase()};
     if(m>a[4]){if(m>a[4]+1)return{no:'Извън обсега'};td++}
+    pen+=2*(pf-pt); // който е по-високо, удря с +2 за ниво
   }else{
     const k=Math.ceil(m/a[4]);if(k>4)return{no:'Извън обсега'};div=[1,1,2,5,10][k];
     const e=Math.max(1,Math.ceil(m/(s.res||30)));pen+=(e-1)**2;
     if(c){if(c[5]===1&&m<=2*c[4])return{no:'Скрит зад препятствие: '+c[0].toLowerCase()};pen+=Math.round(Math.max(0,10*c[4]-m)*c[5])}
+    if(!a[8]){pen+=2*pt;const n=a[0],mech=/арбалет|дракон|гръмострел/i.test(n);if(pf===1)pen-=(mech||/лък/i.test(n)?2:0)+(su.ms>=7?1:0);if(pf===2&&mech)pen-=4}
+    if(how==='two'){pen+=Math.max(0,6-F(su.ds/2));if(su.ds<12)td+=2}
   }
+  if(how==='draw'){td++;if(!su.vo)pen+=3}
   const E=efx(f);if(a[5]&&!a[8]&&E.ns)return{no:'Мракът не му дава да стреля'};
   if(E.tx)td*=2;if(a[5]&&!a[8])pen+=efx(t).bf||0;
   const need=(a[8]?16+2*a[8]+(z.mz||0):16+z.bz)+pen-a[1];
   return{td,need,pen,div,m,poor:td>left(f)};
+}
+// Всички начини този да удари онзи с това, което носи
+const canTwo=(u,a)=>a[5]&&!a[8]&&baseOf(u).su?.ds!==undefined&&/^(Лък|Прашка)/i.test(a[0]);
+function ways(f,t){
+  return sOf(f).a.flatMap((a,i)=>inHand(f,a)?[[a,i,''],...(canTwo(f,a)?[[a,i,'two']]:[])]:a[5]?[[a,i,'swap']]:[[a,i,'draw']]).map(([a,i,how])=>[a,i,how,how==='swap'?{no:'Не е в ръка'}:shot(f,t,a,how)]);
 }
 function odds(need){let k=0;for(let a=1;a<7;a++)for(let b=1;b<7;b++)for(let c=1;c<7;c++)if(a===b&&b===c?a>1:a+b+c>need)k++;return Math.round(k/2.16)}
 function targetsNow(){
   const R={};if(B.ph!=='fight'||B.act||wedit)return R;const f=B.turn.id;if(!B.units[f]||!canDrive(f))return R;
   if(waim){if(waim.x.k!=='cell')for(const u of units())if(!farFor(f,waim.x,B.units[u]))R[u]=1;return R}
   const K=bookOfU(f).filter(x=>!noCast(f,x));
-  for(const u of units())if(u!==f&&!down(u)&&foe(u)!==foe(f)&&(sOf(f).a.some(a=>{const h=shot(f,u,a);return!h.no&&!h.poor})||K.some(x=>HURT[x.n]&&!BLAST[x.n]&&!farFor(f,x,B.units[u]))))R[u]=1;
+  for(const u of units())if(u!==f&&!down(u)&&foe(u)!==foe(f)&&(ways(f,u).some(([,,,h])=>!h.no&&!h.poor)||K.some(x=>HURT[x.n]&&!BLAST[x.n]&&!farFor(f,x,B.units[u]))))R[u]=1;
   return R;
 }
-const hitRows=(f,t,counter)=>sOf(f).a.map((a,i)=>[a,i,shot(f,t,a)]).map(([a,i,h])=>[a[0]+(h.no?': '+h.no.toLowerCase():h.poor?': нужни са '+h.td+' ТД':': '+h.td+' ТД, успех '+odds(h.need)+'%'),!h.no&&!h.poor?()=>{ctxHide();strike(f,t,i,counter)}:null]);
+const wayName=(a,how)=>how==='two'?'Двоен изстрел, '+a[0]:how==='draw'?a[0]+' (вади и удря)':a[0];
+const hitRows=(f,t)=>ways(f,t).map(([a,i,how,h])=>how==='swap'?[a[0]+': извади го, '+swapCost(f)+' ТД',swapCost(f)>left(f)?null:()=>{ctxHide();swapArm(f,a[0])},1]:[wayName(a,how)+(h.no?': '+h.no.toLowerCase():h.poor?': нужни са '+h.td+' ТД':': '+h.td+' ТД, успех '+odds(h.need)+'%'),!h.no&&!h.poor?()=>{ctxHide();strike(f,t,i,false,how)}:null]);
 // Магиите, които имат смисъл върху тази фигура: вредни за враговете, полезни за своите
 const spellsFor=(f,t)=>{const own=foe(t)===foe(f);return bookOfU(f).filter(x=>t===f&&x.k==='self'||(x.k==='unit'||HURT[x.n]&&!BLAST[x.n])&&!!HELPS.test(x.n)===own&&(own||!down(t)))};
 function hitMenu(f,t,x,y){
@@ -3347,33 +3421,36 @@ function hitMenu(f,t,x,y){
   const L=(own?[...M,...W]:[...W,...M]).sort((a,b)=>!!a[2]-!!b[2]);
   ctxShow(x,y,[...L,['Броня, рани и показатели',()=>{ctxHide();showUnit(t)}],['Отказ',ctxHide]],(f===t?wname(f):wname(f)+(own?' и ':' срещу ')+wname(t)+', '+metres(B.units[f],B.units[t])+' м')+(M.length?'. '+(B.units[f].tm||0)+' ТМ':''));
 }
-async function strike(f,t,i,counter){
-  if(wbusy||rolling)return;const a=sOf(f).a[i],h=shot(f,t,a),s=sOf(f),mineB=B;if(h.no||h.poor)return;
+async function strike(f,t,i,counter,mode=''){
+  if(wbusy||rolling)return;const a=sOf(f).a[i],h=shot(f,t,a,mode),s=sOf(f),mineB=B;if(h.no||h.poor)return;
   wbusy=true;drawWar();let R=null;
-  await roll('',{n:()=>3,on:()=>true,done:(sum,v)=>{
+  await roll('',{n:()=>3,au:true,on:()=>true,done:(sum,v)=>{
     const tri=v[0]===v[1]&&v[1]===v[2]?v[0]:0,over=sum-h.need;
     const ok=tri===1?0:tri?Math.max(0,over)+tri:Math.max(0,over);R={sum,v,ok,tri};
-    return[ok?'Успех '+ok:'Пропуск',a[0]+' срещу '+wname(t)+', нужно е над '+h.need+(tri===1?'. Автоматичен неуспех':tri?'. Автоматичен успех '+tri:'')];
+    return[tri>1?'Автоматичен успех!':tri?'Автоматичен неуспех!':ok?'Успех '+ok:'Пропуск',wayName(a,mode)+' срещу '+wname(t)+', нужно е над '+h.need+(tri===1?'. Автоматичен неуспех':tri?'. Автоматичен успех '+tri:'')];
   }});
   wbusy=false;if(!R||!B||!game||!B.units[f]||!B.units[t])return B&&!war.hidden&&drawWar();
-  const[n,p]=dice3(a[2]),D=Array.from({length:n},d6),bd=DMG(s.si,a[7]||0,n),E=efx(f),fire=E.fi&&a[0]==='Ръка'?d6():0,curse=E.dm?E.dm+total(Array.from({length:E.dd||0},d6)):0,d=Math.max(0,F((total(D)+p+bd+fire)/h.div)-curse),
-    how=' ('+['зарове '+D.join('+')+(p?(p>0?' + ':' − ')+Math.abs(p):''),bd&&'БЩ '+(bd>0?'+':'−')+Math.abs(bd),fire&&'огън +'+fire,h.div>1&&'разделено на '+h.div,curse&&'проклятие −'+curse].filter(Boolean).join(', ')+')';
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),o={};spend(o,f,h.td);
-  o[wat('act')]={id,f,t,n:a[0],td:h.td,at:R.sum+a[1]-h.pen,s:R.ok,d,k:a[6]||'',far:a[5]?1:0,m:a[8]?1:0,mr:a[9]||2,c:counter?1:0,st:R.ok?'def':'ctr'};
-  wlog(o,wname(f)+(counter?' контраатакува ':' атакува ')+wname(t)+' с '+a[0]+': зарове '+R.v.join('+')+' + АТ '+a[1]+(h.pen?' − '+h.pen:'')+' = '+(R.sum+a[1]-h.pen)+(R.ok?', успех '+R.ok+(R.tri?' (автоматичен '+R.tri+', вижте стр. 91)':'')+', щета '+d+how+'.':', не улучва'+(R.tri===1?' (автоматичен неуспех, вижте стр. 91)':'')+'.'),id);
+  const[n1,p1]=dice3(a[2]),k2=mode==='two'?2:1,n=n1*k2,p=p1*k2,D=Array.from({length:n},d6),ace=a[5]&&!a[8]&&s.su?.ms>=11?6:0,au=R.tri>1?2*R.tri:0,bd=DMG(s.si,a[7]||0,n1),E=efx(f),fire=E.fi&&a[0]==='Ръка'?d6():0,curse=E.dm?E.dm+total(Array.from({length:E.dd||0},d6)):0,d=Math.max(0,F((total(D)+p+bd+fire+ace)/h.div)-curse)+au,
+    how=' ('+['зарове '+D.join('+')+(p?(p>0?' + ':' − ')+Math.abs(p):''),bd&&'БЩ '+(bd>0?'+':'−')+Math.abs(bd),fire&&'огън +'+fire,ace&&'„Майстор стрелец“ +6',h.div>1&&'разделено на '+h.div,curse&&'проклятие −'+curse,au&&'автоматичен успех +'+au].filter(Boolean).join(', ')+')';
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5)+(R.tri?'-'+R.tri:''),o={};if(mode==='draw')sEdit(o,f,S=>{S.w=a[0]});spend(o,f,h.td);
+  o[wat('act')]={id,f,t,n:(k2>1?'2 × ':'')+a[0],td:h.td,at:R.sum+a[1]-h.pen,s:R.ok,d,k:a[6]||'',far:a[5]?1:0,m:a[8]?1:0,mr:a[9]||2,c:counter?1:0,st:R.ok?'def':'ctr'};
+  wlog(o,wname(f)+(counter?' контраатакува ':' атакува ')+wname(t)+' с '+a[0]+(mode==='two'?' (двоен изстрел)':mode==='draw'?' (вади и удря)':'')+': зарове '+R.v.join('+')+' + АТ '+a[1]+(h.pen?(h.pen>0?' − ':' + ')+Math.abs(h.pen):'')+' = '+(R.sum+a[1]-h.pen)+(R.ok?', успех '+R.ok+(R.tri?' (автоматичен '+R.tri+': '+AUT[R.tri][0].toLowerCase()+AUT[R.tri].slice(1)+')':'')+', '+hurtKind(a[0],a[6])+' щета '+d+how+'.'+(R.tri>1&&!foe(f)?' Получава '+AUTR[R.tri]+' ТР за специалист с това оръжие (на ръка).':''):', не улучва'+(R.tri===1?' (автоматичен неуспех). Последица: '+FAIL[d6()-1]+' (на ръка)':'')+'.'),id);
   wsend(o);
 }
+// Видът на физическата щета, за дневника
+const hurtKind=(n,k)=>k==='т'?'трошаща':/плюнка/i.test(n)?'отровна':/лък|арбалет|копие|захапка|клюн|прашка|дракон|гръмострел/i.test(n)?'пробивна':(ARMS[n]?.[2].match(/сечаща|пробивна|трошаща/)||['сечаща'])[0];
 // Какво може да направи нападнатият; всичко е в рамките на ТД на атаката, стр. 80–82
 function defences(){
   const A=B.act,u=A.t,s=sOf(u),L=[],T=Math.min(A.td,left(u)),arm=n=>n<=0?'избягва удара':!A.m&&s.za&&n<=s.za?'остава успех '+n+', попада в бронята':'остава успех '+n;
   if(A.k==='+')return[['Приеми лекуването: '+A.d+' ЖТ',{td:0,s:1}]];
+  if(triOf(A)>1&&!A.m)return[['Автоматичен успех, не може да се спре: щета '+A.d,{td:0,s:A.s}]];
   const na=efx(u).na;
   if(!A.m){
     for(const sh of s.sh&&!na?[1,0]:[0]){
       const b=T-2*sh;if(b<0)continue;const rest=A.s-sh*s.sh,k=Math.min(Math.max(0,rest),F(b/2));if(!sh&&!k)continue;
       L.push([(sh?'Щит':'')+(sh&&k?' и отклон':k?'Отклон':'')+', '+(2*sh+2*k)+' ТД: '+arm(rest-k),{td:2*sh+2*k,s:rest-k,n:sh&&k?'щит и отклон':sh?'щит':'отклон',sh}]);
     }
-    if(!A.far&&!na){const W=s.a.map(a=>[a,1+F(a[3]/2)]).filter(([a,t])=>!a[5]&&!['Ръка','Крак','Лапа','Захапка','Клюн','Опашка','Ритник'].includes(a[0])&&t<=T).sort((x,y)=>y[0][1]-x[0][1])[0];
+    if(!A.far&&!na){const W=s.a.map(a=>[a,1+F(a[3]/2)]).filter(([a,t])=>!a[5]&&inHand(u,a)&&!['Ръка','Крак','Лапа','Захапка','Клюн','Опашка','Ритник'].includes(a[0])&&t<=T).sort((x,y)=>y[0][1]-x[0][1])[0];
       if(W){const need=A.at+Math.abs((W[0][9]||2)-(A.mr||2))-W[0][1];L.push(['Париране с '+W[0][0]+', '+W[1]+' ТД: успех '+odds(need)+'%',{td:W[1],par:need,w:W[0][0]}])}}
   }
   L.push(['Поеми удара: '+(A.s<=(A.m?-1:s.za||-1)?'попада в бронята':'щета '+A.d),{td:0,s:A.s}]);
@@ -3392,9 +3469,9 @@ async function defend(o1){
   if(o1.td)spend(o,u,o1.td);
   if(s<=0)txt=wname(u)+' избягва удара ('+how+').'+(o1.sh&&A.s<=z.sh?hurtArm(o,u,'sd',A.d):'');
   else{
-    let d=A.d,armour=false;
-    if(!A.m){d=F(Math.max(0,d-(z.fl||0))/(z.nd||1));if(z.za&&s<=z.za){d=F(d/(z.ab||1));armour=true;if(A.n==='Отровна плюнка')d=0}}
-    const w=suffer(o,u,d,A,A.k==='т');link=w.chain;txt=(how?'('+how+') ':'')+w+(armour?' Бронята поема част от удара: от '+A.d+' на '+d+'.'+hurtArm(o,u,'body',A.d):'');
+    let d=A.d,armour=false,skin=0;
+    if(!A.m){d=F(Math.max(0,d-(z.fl||0))/(z.nd||1));skin=A.d-d;if(z.za&&s<=z.za&&triOf(A)<2){d=F(d/(z.ab||1));armour=true;if(A.n==='Отровна плюнка')d=0}}
+    const w=suffer(o,u,d,A,A.k==='т');link=w.chain;txt=(how?'('+how+') ':'')+w+(skin?' Естествената защита спира '+skin+'.':'')+(armour?' Бронята поема част от удара: от '+(A.d-skin)+' на '+d+'.'+hurtArm(o,u,'body',A.d):'')+(!armour&&!A.m&&triOf(A)>1&&z.za?' Бронята не помага.':'')+(A.k==='т'&&d>(z.si||0)?' Ударът е трошащ: до Сила '+(z.si||0)+' щетата е временна, останалото е реална.':'');
   }
   const out=down(u),sn=o[wat('units/'+u+'/sn')];if(sn!==undefined){x.sn=sn;x.sr=B.turn.r}
   if(link)o[wat('act')]={id:A.id+'v',f:u,t:link[0],n:'Веригите на милосърдието',td:0,at:0,s:1,d:link[1],k:'',far:1,m:1,mr:2,c:1,st:'def'};
@@ -3403,7 +3480,7 @@ async function defend(o1){
   wlog(o,txt,A.id+'d');wsend(o);
 }
 // Контраатака: веднъж след атака, без придвижване, ако стигат ТД
-function counters(){const A=B.act;return!A||A.c||down(A.t)||down(A.f)?[]:sOf(A.t).a.map((a,i)=>[a,i,shot(A.t,A.f,a)]).filter(x=>!x[2].no&&!x[2].poor)}
+function counters(){const A=B.act;return!A||A.c||down(A.t)||down(A.f)?[]:sOf(A.t).a.map((a,i)=>[a,i,shot(A.t,A.f,a)]).filter(x=>inHand(A.t,x[0])).filter(x=>!x[2].no&&!x[2].poor)}
 // Когато няма какво да се избира, решава устройството на нападнатия
 function autoAct(){
   const A=B?.act;if(A?.q){if(boss()&&!wbusy)spread();return}
@@ -3411,6 +3488,118 @@ function autoAct(){
   if(wbusy||!mine(A.t)||!B.units[A.t]||!B.units[A.f])return;
   if(A.st==='def'){if(A.q)return;const L=defences();if(L.length===1)defend(L[0][1])}
   else if(!counters().length)wsend({[wat('act')]:null});
+}
+
+/* анимации: всяко устройство ги пуска само, щом види нов удар в battles/{код}/act */
+let wact=null,wuntil=0,wposts=new Set(),wfxs=new Set();
+const calmNow=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const triOf=A=>+(String(A?.id||'').match(/-(\d)$/)||[0,0])[1]; // автоматичният успех (2–6) или неуспех (1) стои в края на номера на удара
+const AUT={2:'Бронята не помага, +4 щета',3:'Бронята не помага, +6 щета',4:'Удар в крака, +8 щета',5:'Удар в ръката, +10 щета',6:'Удар в главата, +12 щета'},AUTR={2:1,3:1,4:2,5:2,6:3};
+const FAIL=['изкълчва ръката си и изпуска каквото държи','замайва се с толкова шок, колкото щеше да е щетата, и изпуска оръжието','наранява се с половината щета','оръжието или стрелата отлита към някого наблизо','пада и изпуска оръжието си','Разказвачът измисля провала'];
+const MFAIL=['магията се обръща срещу своя създател','магията се обръща срещу своя създател','изпуска магията и получава шок','изпуска магията и получава шок','магията отлита към друга цел','Разказвачът измисля провала'];
+const ART={
+ arrow:'<path d="M4 32H50" stroke="#6b3f16" stroke-width="4"/><path d="M62 32L46 24V40Z" fill="#59636d"/><path d="M4 32L0 24H10L16 32 10 40H0Z" fill="#c33"/>',
+ spear:'<path d="M0 32H48" stroke="#7a4a1c" stroke-width="5"/><path d="M64 32L44 23 48 32 44 41Z" fill="#7d8894" stroke="#333"/>',
+ sword:'<path d="M16 29H56L64 32 56 35H16Z" fill="#dfe6ec" stroke="#333" stroke-width="1.5"/><path d="M14 22V42" stroke="#a47416" stroke-width="5"/><path d="M0 32H14" stroke="#4d2d10" stroke-width="6"/>',
+ mace:'<path d="M0 32H42" stroke="#6b3f16" stroke-width="6"/><path d="M50 16L54 22 62 22 60 30 64 36 56 40 54 48 46 44 38 46 38 38 34 30 40 26 42 18Z" fill="#68727c" stroke="#222" stroke-width="2"/>',
+ axe:'<path d="M0 32H58" stroke="#6b3f16" stroke-width="5"/><path d="M40 30C36 18 38 8 40 4 52 6 60 14 60 30Z" fill="#cfd8df" stroke="#333" stroke-width="2"/>',
+ rock:'<circle cx="32" cy="32" r="11" fill="#6f6a63" stroke="#222" stroke-width="2"/>',
+ disc:'<circle cx="32" cy="32" r="18" fill="none" stroke="#59636d" stroke-width="7"/>',
+ spit:'<path d="M58 32C58 42 48 46 40 42 26 40 14 36 4 32 14 28 26 24 40 22 48 18 58 22 58 32Z" fill="#5da82a"/>',
+ claw:'<path d="M14 6C24 24 26 42 22 60M30 4C40 22 42 42 38 62M46 6C56 24 58 42 54 60" stroke="#b00000" stroke-width="5" fill="none" stroke-linecap="round"/>',
+ bite:'<path d="M6 8H58L52 26 46 12 38 28 32 12 26 28 18 12 12 26Z M6 56H58L52 38 46 52 38 36 32 52 26 36 18 52 12 38Z" fill="#fff" stroke="#7a0000" stroke-width="3" stroke-linejoin="round"/>',
+ fist:'<path d="M12 20H48Q56 20 56 28V42Q56 50 48 50H20Q10 50 10 40V24ZM24 20V34M34 20V34M44 20V34" fill="#e8bd92" stroke="#4d2d10" stroke-width="3"/>',
+ slash:'<path d="M8 54C10 26 30 8 58 8 40 18 22 32 8 54Z" fill="#fff" stroke="#8fb4ff" stroke-width="2"/>',
+ ring:'<circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="5"/>',
+ star:'<path d="M32 0L38 24 62 14 44 32 64 44 40 42 36 64 28 42 4 52 20 34 0 22 24 24Z" fill="currentColor"/>',
+ orb:'<circle cx="32" cy="32" r="26" fill="currentColor" opacity=".35"/><circle cx="32" cy="32" r="15" fill="currentColor"/><circle cx="28" cy="28" r="6" fill="#fff"/>',
+ ice:'<path d="M62 32L30 20 4 32 30 44Z" fill="#c9efff" stroke="#2b8fc4" stroke-width="3"/><path d="M4 32H62" stroke="#2b8fc4" stroke-width="2"/>'
+};
+const MAGE={'Ог':'#ff5a00','Во':'#2b9fdc','Въ':'#4d6bff','Зе':'#8a6a2a','Св':'#e8b400','Мр':'#5b2a86','Ре':'#0a9a8a','Ха':'#c2187a','':'#a13bd6','+':'#1c9a3a'};
+// Как изглежда едно оръжие: [рисунка, начин]
+function armLook(n,far){
+  if(far)return/лък|арбалет/i.test(n)?['arrow','fly']:/плюнка/i.test(n)?['spit','fly']:/копие/i.test(n)?['spear','fly']:/диск/i.test(n)?['disc','spin']:/нож|кинжал/i.test(n)?['sword','spin']:/брадва/i.test(n)?['axe','spin']:/дракон|гръмострел/i.test(n)?['rock','shot']:['rock','fly'];
+  return/захапка|клюн/i.test(n)?['bite','bite']:/лапа/i.test(n)?['claw','claw']:/копие|пика|рапира|кинжал/i.test(n)?[/копие|пика/i.test(n)?'spear':'sword','stab']:/брадва|секач|алебарда/i.test(n)?['axe','cut']:/меч|ятаган|камшик/i.test(n)?['sword','cut']:/боздуган|чук|тояга|жезъл|пръчка/i.test(n)?['mace','smash']:['fist','punch'];
+}
+const spotOf=(x,y)=>({x:wui.g+(x+.5)*wui.c,y:(y+.5)*wui.c});
+// Една картинка върху полето; F са кадрите [изместване x, y, завъртане, размер, прозрачност]
+function sprite(k,F1,ms,o={}){
+  const c=wui.c*(o.size||1),e=el('div','av');e.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+ART[k]+'</svg>';e.style.cssText=`width:${c}px;height:${c}px;margin:${-c/2}px 0 0 ${-c/2}px;color:${o.color||'#ffb300'};transform-origin:${o.origin||'50% 50%'}`;
+  wui.bd.append(e);
+  const a=e.animate(F1.map(f=>({transform:`translate(${f[0]}px,${f[1]}px) rotate(${f[2]||0}deg) scale(${f[3]??1})`,opacity:f[4]??1,...(f[5]!==undefined?{offset:f[5]}:{})})),{duration:ms,delay:o.delay||0,fill:'both',easing:o.ease||'linear'});
+  const end=()=>e.remove();a.onfinish=end;a.oncancel=end;setTimeout(end,ms+(o.delay||0)+300);
+}
+const burst=(p,color,delay,size=1.6)=>{sprite('star',[[p.x,p.y,0,.2,1],[p.x,p.y,40,1,1],[p.x,p.y,60,1.15,0]],380,{color,delay,size});sprite('ring',[[p.x,p.y,0,.2,1],[p.x,p.y,0,1.3,0]],480,{color,delay,size})};
+function shake(u,delay,k=1){const t=wui.tk[u];t?.firstChild.animate([{translate:'0'},{translate:14*k+'% 0'},{translate:-12*k+'% 4%'},{translate:8*k+'% -3%'},{translate:'0'}],{duration:360,delay})}
+function lunge(u,a,b,delay,deep=.45){const L=Math.hypot(b.x-a.x,b.y-a.y)||1,k=wui.c*deep/L;wui.tk[u]?.firstChild.animate([{translate:'0 0'},{translate:`${-(b.x-a.x)*k*.3}px ${-(b.y-a.y)*k*.3}px`,offset:.3},{translate:`${(b.x-a.x)*k}px ${(b.y-a.y)*k}px`,offset:.55},{translate:'0 0'}],{duration:620,delay,easing:'ease-in-out'})}
+function bolt(a,b,delay,color){
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),n=9,line=()=>Array.from({length:n+1},(_,i)=>{const j=i&&i<n?(Math.random()-.5)*wui.c*.8:0;return(a.x+(b.x-a.x)*i/n+j)+','+(a.y+(b.y-a.y)*i/n+j*(b.y===a.y?1:-.6))}).join(' ');
+  s.setAttribute('class','bolt');s.innerHTML=`<polyline points="${line()}" stroke="${color}" stroke-width="7" opacity=".5"/><polyline points="${line()}" stroke="#fff" stroke-width="5"/><polyline points="${line()}" stroke="${color}" stroke-width="2.5"/>`;wui.bd.append(s);
+  s.animate([{opacity:0},{opacity:1},{opacity:.2},{opacity:1},{opacity:.3},{opacity:1},{opacity:0}],{duration:520,delay,fill:'both'}).onfinish=()=>s.remove();setTimeout(()=>s.remove(),delay+1200);
+}
+function wordOn(u,t,c,delay=0){const k=wui?.tk[u];if(k)setTimeout(()=>{const f=el('span','fl wd '+c,t);k.append(f);setTimeout(()=>f.remove(),1700)},delay)}
+// Голям надпис при три еднакви зара; вижда се и без движение
+function herald(tri,A){
+  const good=tri>1,m=!!A.m;war.querySelector('.au')?.remove();
+  const e=el('div','au'+(good?'':' anu'),el('i','rays'),el('div','',el('small','',wname(A.f)+(A.t&&A.t!==A.f&&B.units[A.t]?' срещу '+wname(A.t):'')),el('div','cub',...[1,2,3].map(()=>el('b','',String(tri)))),el('strong','',good?'Автоматичен успех!':'Автоматичен неуспех!'),el('span','',good?(m?'Магията е по-силна: МУ +'+2*tri:AUT[tri])+'. Не може да се спре.':m?'Магията излиза от контрол.':'Ударът се проваля напълно.')));
+  e.setAttribute('role','status');war.append(e);navigator.vibrate?.(good?[60,40,120]:[250]);
+  const off=()=>{e.remove();removeEventListener('pointerdown',off,true)};addEventListener('pointerdown',off,true);setTimeout(off,2600); // натискането го скрива и минава към полето
+}
+function playAct(A){
+  const f=B.units[A.f],t=B.units[A.t];if(!f)return;const tri=triOf(A);if(tri)herald(tri,A);
+  if(calmNow()||document.hidden||!t){if(!A.s&&t)wordOn(A.t,'Пропуск','miss');return}
+  const w0=tri?1500:0,a=spotOf(f.x,f.y),b=spotOf(t.x,t.y),dx=b.x-a.x,dy=b.y-a.y,ang=Math.atan2(dy,dx)*180/Math.PI,hit=A.s>0,L=Math.hypot(dx,dy)||1,two=/^2 × /.test(A.n);let at=w0;
+  if(A.m){
+    const heal=A.k==='+',col=MAGE[heal?'+':A.k]||MAGE[''],T=A.q?(()=>{try{return Object.keys(JSON.parse(A.q))}catch{return[A.t]}})():[A.t];
+    if(!hit)return;sprite('ring',[[a.x,a.y,0,1.2,0],[a.x,a.y,90,.3,1]],380,{color:col,delay:w0,size:1.8});at+=360;
+    if(heal){for(const u of T)if(B.units[u]){const p=spotOf(B.units[u].x,B.units[u].y);for(let i=0;i<5;i++)sprite('star',[[p.x+(i-2)*wui.c*.2,p.y+wui.c*.3,0,.1,0],[p.x+(i-2)*wui.c*.2,p.y,60,.35,1],[p.x+(i-2)*wui.c*.24,p.y-wui.c*.8,120,.1,0]],900,{color:col,delay:at+i*90})}at+=600}
+    else if(/светкавица|Чукът/i.test(A.n)||A.n==='Светкавица'){let from=a;for(const u of T)if(B.units[u]){const p=spotOf(B.units[u].x,B.units[u].y);bolt(from,p,at,'#4d6bff');burst(p,'#7f95ff',at+160);shake(u,at+160);from=p;at+=130}at+=120}
+    else if(A.n!=='Веригите на милосърдието'){
+      const ms=Math.min(700,260+L*.7),big=!!BLAST[A.n],c=big&&T.length>1?T.map(u=>B.units[u]).filter(Boolean).reduce((s,u,i,l)=>({x:s.x+spotOf(u.x,u.y).x/l.length,y:s.y+spotOf(u.x,u.y).y/l.length}),{x:0,y:0}):b;
+      sprite(/Леден|Замразяване/.test(A.n)?'ice':A.n==='Светлинно копие'?'spear':'orb',[[a.x,a.y,ang,.5],[c.x,c.y,ang,1]],ms,{color:col,delay:at,ease:'ease-in'});for(let i=1;i<5;i++)sprite('orb',[[a.x,a.y,0,.4,.7],[c.x,c.y,0,.15,.1]],ms,{color:col,delay:at+i*45,ease:'ease-in'});
+      at+=ms;burst(c,col,at,big?4.5:2);for(const u of T)shake(u,at,1.3);
+    }else{bolt(a,b,at,'#c2187a');at+=200}
+  }else{
+    const[k,how]=armLook(A.n,A.far),miss=hit?0:1,ex=b.x+(miss?dx/L*wui.c*1.4-dy/L*wui.c*.5:0),ey=b.y+(miss?dy/L*wui.c*1.4+dx/L*wui.c*.5:0);
+    if(how==='fly'||how==='spin'||how==='shot'){
+      const ms=how==='shot'?160:Math.max(220,Math.min(750,150+L*.8)),n=two?2:1;lunge(A.f,b,a,w0,.12);if(how==='shot')burst(a,'#ff9d00',w0,1);at+=how==='shot'?60:200;
+      for(let i=0;i<n;i++){const s=n>1?(i?1:-1)*wui.c*.16:0,ox=-dy/L*s,oy=dx/L*s,arc=how==='shot'?0:Math.min(wui.c*.8,L*.12);
+        sprite(k,[[a.x+ox,a.y+oy,ang,.9,1],[(a.x+ex)/2+ox,(a.y+ey)/2+oy-arc,how==='spin'?ang+540:ang,1.05,1],[ex+ox,ey+oy,how==='spin'?ang+1080:ang,.9,miss?0:1]],ms,{delay:at+i*70})}
+      at+=ms;if(hit){burst(b,'#ff7a00',at,1.2);shake(A.t,at)}
+    }else{
+      lunge(A.f,a,b,w0);at+=280;
+      const ux=dx/L*wui.c,uy=dy/L*wui.c,m={x:b.x-ux*.5,y:b.y-uy*.5};
+      if(how==='cut'||how==='smash'){const s=how==='smash'?-120:-100;sprite(k,[[m.x,m.y,ang+s,1,0],[m.x,m.y,ang+s-15,1.1,1,.3],[m.x,m.y,ang+(how==='smash'?5:70),1.1,1,.75],[m.x,m.y,ang+(how==='smash'?5:80),1,0]],520,{delay:w0+60,origin:'0% 50%',size:1.25,ease:'ease-in'});at=w0+410;if(how==='cut'&&hit)sprite('slash',[[b.x,b.y,ang+20,.5,0],[b.x,b.y,ang+45,1.3,1],[b.x,b.y,ang+60,1.4,0]],320,{delay:at-60,size:1.3});if(how==='smash'&&hit)sprite('ring',[[b.x,b.y,0,.2,1],[b.x,b.y,0,1.8,0]],420,{delay:at,size:1.5,color:'#555'})}
+      else if(how==='stab')sprite(k,[[m.x-ux*.6,m.y-uy*.6,ang,1,0],[m.x-ux*.7,m.y-uy*.7,ang,1,1,.4],[m.x+ux*.35,m.y+uy*.35,ang,1.1,1,.7],[m.x-ux*.2,m.y-uy*.2,ang,1,0]],520,{delay:w0+40,size:1.2});
+      else if(how==='punch')sprite(k,[[m.x-ux*.4,m.y-uy*.4,ang,.6,0],[m.x-ux*.4,m.y-uy*.4,ang,.7,1,.3],[b.x-ux*.1,b.y-uy*.1,ang,.9,1,.7],[m.x,m.y,ang,.6,0]],460,{delay:w0+60});
+      else sprite(k,[[b.x,b.y,0,1.7,0],[b.x,b.y,0,1.5,1,.35],[b.x,b.y,0,how==='bite'?.7:1.1,1,.7],[b.x,b.y,0,1,0]],480,{delay:w0+200});
+      if(hit){burst(b,how==='smash'||how==='punch'?'#ffb300':'#e02020',at,how==='smash'?1.7:1.2);shake(A.t,at,how==='smash'?1.6:1)}
+    }
+    if(!hit)wordOn(A.t,'Пропуск','miss',at);
+  }
+  if(tri>1){burst(b,'#ffc400',at,3.2);wui.bd.animate([{translate:'0'},{translate:'6px -4px'},{translate:'-6px 4px'},{translate:'4px 2px'},{translate:'0'}],{duration:380,delay:at})}
+  wuntil=Date.now()+at;
+}
+// Гледа какво ново е дошло: удар, магия с ефект и как се е защитил нападнатият
+function watchAct(x){
+  const first=wact===null,A=x.act,id=A?.id||'';
+  if(first){wact=id;wposts=new Set(Object.keys(x.log||{}));wfxs=new Set(Object.keys(x.fx||{}));return}
+  if(war.hidden||!wui)return void(wact=id||wact,wposts=new Set(Object.keys(x.log||{})),wfxs=new Set(Object.keys(x.fx||{})));
+  if(id&&id!==wact){wact=id;playAct(A)}
+  for(const k in x.log||{})if(!wposts.has(k)){
+    wposts.add(k);const m=x.log[k].m;
+    // неуспешна магия не оставя удар; три еднакви зара се виждат от реда в дневника
+    const au=k.match(/-(\d)$/);if(au&&k!==wact&&/ прави „/.test(m)){const f=units().find(u=>m.startsWith(wname(u)+' прави „'));if(f)herald(+au[1],{f,t:'',m:1})}
+    if(/ прави „.*, не се получава/.test(m)){const f=units().find(u=>m.startsWith(wname(u)+' прави „'));if(f){wordOn(f,'Магията угасва','miss',300);if(!calmNow()){const q=spotOf(x.units[f].x,x.units[f].y);sprite('ring',[[q.x,q.y,0,1.2,0],[q.x,q.y,90,.4,1,.6],[q.x,q.y,120,.1,0]],700,{color:'#777',size:1.8})}}}
+    const d=/d$/.test(k)&&units().find(u=>m.includes(wname(u)+' избягва удара'));
+    if(d)wordOn(d,/париране/.test(m)?'Париране!':/щит/.test(m)?'Щит!':'Отклон!','def',Math.max(0,wuntil-Date.now()));
+  }
+  for(const k in x.fx||{})if(!wfxs.has(k)){
+    wfxs.add(k);const v=x.fx[k],f=x.units[v.f],p=v.t?x.units[v.t]:v.c?{x:+v.c.split('_')[0],y:+v.c.split('_')[1]}:f;if(!f||!p||calmNow())continue;
+    const S=SPELLS[v.n.split(':')[0]]||SPELLS[v.n],col=MAGE[codeOf(S?.[0])]||MAGE[''],a=spotOf(f.x,f.y),b=spotOf(p.x,p.y),far=p!==f&&(p.x!==f.x||p.y!==f.y);
+    sprite('ring',[[a.x,a.y,0,1.2,0],[a.x,a.y,90,.3,1]],380,{color:col,size:1.8});if(far)sprite('orb',[[a.x,a.y,0,.4],[b.x,b.y,0,.8]],420,{color:col,delay:340,ease:'ease-in'});
+    for(let i=0;i<3;i++)sprite('ring',[[b.x,b.y+wui.c*.3,0,.3,0],[b.x,b.y,0,1,1],[b.x,b.y-wui.c*.4,0,1.2,0]],700,{color:col,delay:(far?740:340)+i*160,size:1.3});
+  }
 }
 
 /* магии в битката, приложение „Магии“, стр. 5–11 */
@@ -3469,7 +3658,7 @@ function bookOfU(u){
 const needOf=(x,t)=>16+(x.s==='Друидска'?x.l:2*x.l+(t&&x.k!=='self'?sOf(t).mz||0:0))-x.ma;
 // Защо магията не може да се направи: общо и срещу избраната цел
 const noCast=(u,x)=>x.bad?x.bad.toLowerCase().replace(/му/g,'МУ'):x.td>left(u)?'нужни са '+x.td+' ТД':x.m>(B.units[u].tm||0)?'нужни са '+x.m+' ТМ':'';
-const farFor=(u,x,p)=>x.k!=='self'&&metres(B.units[u],p)>x.r?'извън обсега ('+x.r+' м)':'';
+const farFor=(u,x,p)=>x.k==='self'?'':metres(B.units[u],p)>x.r?'извън обсега ('+x.r+' м)':walled(B.units[u],p)?'зад стена, не се вижда':'';
 const powerOf=(x,far)=>{const h=HURT[x.n]?.(x.mu),c=CURE[x.n]?.(x.mu,far),t=([p,n])=>[p||'',n?n+(n===1?' зар':' зара'):''].filter(Boolean).join(' + ');return h?'щета '+t(h):c?'лекува '+t(c):''};
 const keepText=x=>{const m=String(x.mt).match(/\+?(\S+) на рунд/);return x.w===1&&m?', после '+m[1]+' ТМ на рунд':''};
 const spellRow=(u,x,t)=>{
@@ -3509,13 +3698,14 @@ function wcast(o){
   });
 }
 async function castAt(t,cell){
-  const A=waim;if(!A||wbusy)return;const{u,x}=A,p=t?B.units[t]:cell?{x:cell[0],y:cell[1]}:null,no=noCast(u,x)||(p?farFor(u,x,p):'');
+  const A=waim;if(!A||wbusy)return;const u=A.u;let x=A.x;const p=t?B.units[t]:cell?{x:cell[0],y:cell[1]}:null,no=noCast(u,x)||(p?farFor(u,x,p):'');
   if(no)return tipSay(wui.box,no[0].toUpperCase()+no.slice(1));
   waim=null;wbusy=true;drawWar();const need=needOf(x,t);let R=null;
-  await roll('',{n:()=>3,on:()=>true,done:(sum,v)=>{const tri=v[0]===v[1]&&v[1]===v[2]?v[0]:0;R={v,sum,ok:tri===1?0:tri?Math.max(0,sum-need)+tri:Math.max(0,sum-need)};return[R.ok?'Успех '+R.ok:'Не се получава',x.n+', нужно е над '+need]}});
+  await roll('',{n:()=>3,au:true,on:()=>true,done:(sum,v)=>{const tri=v[0]===v[1]&&v[1]===v[2]?v[0]:0;R={tri,v,sum,ok:tri===1?0:tri?Math.max(0,sum-need)+tri:Math.max(0,sum-need)};return[tri>1?'Автоматичен успех!':tri?'Автоматичен неуспех!':R.ok?'Успех '+R.ok:'Не се получава',x.n+', нужно е над '+need]}});
   wbusy=false;if(!R||!B?.units[u]||t&&!B.units[t])return B&&!war.hidden&&drawWar();
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),tm=Math.max(0,(B.units[u].tm||0)-x.m),o=warSetStat(u,'tm',tm),name=x.as||x.n,r=B.turn.r;spend(o,u,x.td);
-  let txt=wname(u)+' прави „'+name+'“'+(t&&t!==u?' върху '+wname(t):cell?' на '+cellName(...cell):'')+': '+R.v.join('+')+' + '+(x.s==='Друидска'?'СУ ':'МА ')+x.ma+(R.ok?', успех '+R.ok:', не се получава')+'. −'+x.m+' ТМ, остават '+tm+'.';
+  if(R.tri>1)x={...x,mu:x.mu+2*R.tri};
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5)+(R.tri?'-'+R.tri:''),tm=Math.max(0,(B.units[u].tm||0)-x.m),o=warSetStat(u,'tm',tm),name=x.as||x.n,r=B.turn.r;spend(o,u,x.td);
+  let txt=wname(u)+' прави „'+name+'“'+(t&&t!==u?' върху '+wname(t):cell?' на '+cellName(...cell):'')+': '+R.v.join('+')+' + '+(x.s==='Друидска'?'СУ ':'МА ')+x.ma+(R.ok?', успех '+R.ok+(R.tri?' (автоматичен '+R.tri+': МУ +'+2*R.tri+')':''):', не се получава'+(R.tri?' (автоматичен неуспех: '+MFAIL[d6()-1]+', на ръка)':''))+'. −'+x.m+' ТМ, остават '+tm+'.';
   if(R.ok){
     let dd=[];const D=n=>dd=Array.from({length:Math.max(0,n)},d6),sum=a=>' ('+[a,dd.join('+')].filter(Boolean).join(' + ')+')',E=efx(u),hurt=HURT[x.n]?.(x.mu),cure=CURE[x.n];
     const act1={id,f:u,n:x.n,td:x.td,at:0,s:R.ok,k:codeOf(x.s),far:1,m:1,mr:2,st:'def',c:0};
@@ -3556,7 +3746,7 @@ async function castAt(t,cell){
 // Щета или лекуване върху един участник; връща какво се е случило
 function suffer(o,u,d,A,soft0){
   const x=B.units[u],z=sOf(u),E=efx(u);
-  if(A.k==='+'){const hp=Math.max(x.hp,Math.min(topHp(u),x.hp+d)),up=hp-x.hp;if(up)Object.assign(o,warSetStat(u,'hp',hp));x.hp=hp;return wname(u)+(up?' възстановява '+up+' ЖТ.':' няма рани за лекуване.')}
+  if(A.k==='+'){const hp=Math.max(x.hp,Math.min(topHp(u),x.hp+d)),up=hp-x.hp;if(up)Object.assign(o,warSetStat(u,'hp',hp));x.hp=hp;return wname(u)+(up?' възстановява '+up+' ЖТ ['+(hp-up)+' → '+hp+'].':' няма рани за лекуване.')}
   let link=null,by=[];
   if(A.m){
     if(z.i==='fire'&&A.k==='Во'||z.i==='water'&&A.k==='Ог')d*=2;
@@ -3569,11 +3759,11 @@ function suffer(o,u,d,A,soft0){
   const use=n=>{const k=Math.min(n,tm);tm-=k;hard-=k;return k};let burnt=0;
   if(E.abs)burnt+=use(F(hard/2));if(E.ms)burnt+=use(hard);
   if(burnt){Object.assign(o,warSetStat(u,'tm',tm));x.tm=tm}
-  const hp=x.hp-hard,vs=(x.vs||0)+soft;
+  const hp0=x.hp,vs0=x.vs||0,hp=hp0-hard,vs=vs0+soft;
   if(hard)Object.assign(o,warSetStat(u,'hp',hp));if(soft)Object.assign(o,warSetStat(u,'vs',vs));
   x.hp=hp;x.vs=vs;
   let ss=A.n==='Светкавица'&&A.m?F(d/(armour(u).body?.us>=12?5:10)):A.n==='Отровна плюнка'?d:A.n==='Семето на разложението'?3:0;if(E.hs)ss=F(ss/2);const daze=ss&&hp>vs?shock(o,u,ss):'';
-  return Object.assign(new String(wname(u)+' понася '+([hard?hard+' щета':'',soft?soft+' временна':'',burnt?burnt+' от маната':''].filter(Boolean).join(' и ')||'0 щета')+(by.length?' (помага '+by.join(', ')+')':'')+'.'+(hp<=-16?' Умира!':hp<=vs?' Пада в безсъзнание!':'')+daze),{chain:link});
+  return Object.assign(new String(wname(u)+' понася '+([hard?hard+' реална':'',soft?soft+' временна':''].filter(Boolean).join(' и ')||'0')+' щета'+(burnt?' и губи '+burnt+' ТМ вместо ЖТ':'')+(hard||soft?' ['+[hard?'ЖТ '+hp0+' → '+hp:'',soft?'ВЩ '+vs0+' → '+vs:''].filter(Boolean).join(', ')+']':'')+(by.length?' (помага '+by.join(', ')+')':'')+'.'+(hp<=-16?' Умира!':hp<=vs?' Пада в безсъзнание!':'')+daze),{chain:link});
 }
 // Взрив, верига и общо лекуване: нанася ги устройството на Разказвача
 function spread(){
@@ -3621,7 +3811,7 @@ function fxList(u){
 }
 function moreMenu(b){
   const u=B.turn.id,r=b.getBoundingClientRect(),n=left(u);
-  ctxShow(r.left,r.bottom+6,[['Клякане',1],['Залягане',2],['Изправяне от земята',3],['Взимане на предмет',3],['Друго за 1 ТД',1],['Друго за 2 ТД',2],['Друго за 5 ТД',5]].map(([t,k])=>[t.replace(/ за \d ТД/,'')+', '+k+' ТД',k>n?ctxHide:()=>{ctxHide();const o={};spend(o,u,k);wlog(o,wname(u)+': '+(/Друго/.test(t)?'друго действие':t.toLowerCase())+', '+k+' ТД.');wsend(o)},k>n?'off':'']).concat([['Отказ',ctxHide]]),'Друго действие');
+  ctxShow(r.left,r.bottom+6,[...[0,1,2].filter(p=>p!==poseOf(u)).map(p=>[['Изправяне','Клякане','Залягане'][p],POSETD[poseOf(u)][p],p]),['Взимане на предмет',3],['Друго за 1 ТД',1],['Друго за 2 ТД',2],['Друго за 5 ТД',5]].map(([t,k,p])=>[t.replace(/ за \d ТД/,'')+', '+k+' ТД',k>n?ctxHide:()=>{ctxHide();if(p!==undefined)return setPose(u,p);const o={};spend(o,u,k);wlog(o,wname(u)+': '+(/Друго/.test(t)?'друго действие':t.toLowerCase())+', '+k+' ТД.');wsend(o)},k>n?'off':'']).concat([['Отказ',ctxHide]]),wname(u)+' е '+POSE[poseOf(u)]+'. Клекнал: +2 към стрелбата с лък, по-труден за улучване отдалеч, по-лесен отблизо и ходи по-бавно');
 }
 
 /* тестова битка */
@@ -3682,7 +3872,7 @@ function drawBox(){
     else if(A&&B.units[A.t]&&B.units[A.f]){
       const me1=mine(A.t)||boss()&&wdrive===A.id;
       if(me1&&!wbusy){
-        if(A.st==='def')K.push(el('p','lead',wname(A.f)+(A.t===uid?' ви удря':' удря '+wname(A.t))+(A.k==='+'?' с лекуване':' с '+A.n+': успех '+A.s+', щета '+A.d)+'. '+(A.t===uid?'Как се защитавате?':'Как се защитава?')),el('div','col1',...defences().map(([x,o])=>act(x,()=>defend(o)))));
+        if(A.st==='def')K.push(el('p','lead',wname(A.f)+(A.t===uid?' ви удря':' удря '+wname(A.t))+(A.k==='+'?' с лекуване':' с '+A.n+': успех '+A.s+', щета '+A.d)+'. '+(A.t===uid?'Как се защитавате?':'Как се защитава?')),el('div','col1',...defences().map(([x,o])=>act(x,()=>defend(o))),...(k=>k>0&&!A.m&&triOf(A)<2&&A.k!=='+'?[act('Напрегни се: +'+k+' ТД за '+k+' умора',()=>tire(A.t,k,'td'))]:[])(Math.min(tireLeft(A.t),A.td-left(A.t)))));
         else K.push(el('p','lead',(A.t===uid?'Можете':wname(A.t)+' може')+' да контраатакува'+(A.t===uid?'те ':' ')+wname(A.f)+'.'),el('div','col1',...counters().map(([a,i,h])=>act(a[0]+': '+h.td+' ТД, успех '+odds(h.need)+'%',()=>strike(A.t,A.f,i,true))),act('Без контраатака',x=>wsend({[wat('act')]:null},x))));
       }else K.push(el('p','lead','Чакаме '+wname(A.t)+(A.st==='def'?' да се защити.':' да реши за контраатака.')),boss()&&!wbusy?acts(act('Реши вместо '+wname(A.t),()=>{wdrive=A.id;drawWar()})):'');
     }else if(canDrive(u)){
@@ -3690,7 +3880,7 @@ function drawBox(){
       else{
         const g=wgo&&reachNow()?.[wgo];
         K.push(el('p','lead',(u===uid?'Ваш ред е':'На ход е '+n)+': '+left(u)+' ТД'+(sOf(u).mm?', '+(B.units[u].tm||0)+' ТМ':'')+'.'),fxList(u),el('p','',g?'До '+cellName(...wgo.split('_').map(Number))+' са '+g.c+' ТД. Натиснете полето още веднъж или бутона.':'Натиснете оцветено поле, за да се преместите, или противник, за да го ударите'+(bookOfU(u).length?' с оръжие или магия':'')+'.'),
-          acts(g?act('Премести се, '+g.c+' ТД',walk,'main'):'',bookOfU(u).length?act('Магия',castMenu):'',act('Друго',moreMenu),t.p===1&&left(u)>0?act('Изчакай',x=>endTurn('wait',x)):'',act('Край на хода',x=>endTurn('end',x),g?'':'main')));
+          acts(g?act('Премести се, '+g.c+' ТД',walk,'main'):'',bookOfU(u).length?act('Магия',castMenu):'',armsList(u).length>1?act('Оръжие: '+heldOf(u),armMenu):'',tireLeft(u)?act('Напрегни се',tireMenu):'',act('Друго',moreMenu),t.p===1&&left(u)>0?act('Изчакай',x=>endTurn('wait',x)):'',act('Край на хода',x=>endTurn('end',x),g?'':'main')));
       }
     }else K.push(el('p','lead','На ход е '+n+'.'),boss()?acts(act('Играй вместо '+n,()=>{wdrive=t.r+u;drawWar()}),act('Прескочи',x=>endTurn('end',x))):'');
     if(foes.length&&foes.every(down))K.unshift(el('p','win','Всички противници са повалени!'));else if(hs.length&&hs.every(down))K.unshift(el('p','win bad','Всички герои са повалени.'));
