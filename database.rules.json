@@ -13,6 +13,19 @@
         }
       }
     },
+    "heroes": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        "$h": {
+          ".write": "auth != null && auth.uid === $u",
+          ".validate": "$h.matches(/^[A-Za-z0-9_-]+$/) && $h.length <= 60 && newData.hasChildren(['v', 'made', 'at'])",
+          "v": { ".validate": "newData.isString() && newData.val().length <= 80000" },
+          "made": { ".validate": "newData.isNumber()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "games": {
       "$g": {
         ".read": "auth != null",

@@ -1006,7 +1006,8 @@ function put(id,v){
 let timer;const later=()=>{if(mode==='game')return syncSoon();clearTimeout(timer);timer=setTimeout(flush,700)};
 let busy=false,dl=null;const gone=new Set();
 async function flush(){
-  if(!col||!ready||busy||keep)return;busy=true;
+  if(!col)return pushHeroes();
+  if(!ready||busy||keep)return;busy=true;
   let bad=false;
   for(const [id,h] of Object.entries(heroes))if(h.dirty){
     const rev=h.rev;
@@ -1047,10 +1048,10 @@ async function connect(){
 function swap(id){
   if(mode==='game'){for(const f in byId)els[f].value=val(f);paint();return later()}
   if(id)cur=id;else{blank();heroes[cur].asked=true}
-  for(const k in heroes)if(k!==cur&&!Object.keys(heroes[k].v).length){gone.add(k);delete heroes[k];col?.doc(k).delete().catch(()=>{})} // празните листове не се трупат
+  for(const k in heroes)if(k!==cur&&!Object.keys(heroes[k].v).length){gone.add(k);dropHero(k);delete heroes[k];col?.doc(k).delete().catch(()=>{})} // празните листове не се трупат
   local();for(const f in byId)els[f].value=val(f);paint()}
 async function remove(){
-  const id=cur;gone.add(id);delete heroes[id];
+  const id=cur;gone.add(id);dropHero(id);delete heroes[id];
   swap(Object.keys(heroes).sort((a,b)=>heroes[b].made-heroes[a].made)[0]);
   if(col)try{await col.doc(id).delete()}catch{gone.delete(id);say('Изтриването не успя')}
 }
@@ -2189,7 +2190,7 @@ let booting=null;
 const boot=()=>booting??=(async()=>{
   const conf=(await import('./firebase-config.js')).default;if(!conf)return false;
   fb=await import('./firebase.js?v=2');[auth,db]=connectTo(conf);
-  await auth.authStateReady();uid=auth.currentUser?.uid||null;return true;
+  await auth.authStateReady();uid=auth.currentUser?.uid||null;linkHeroes();return true;
 })().catch(e=>{booting=db=auth=null;throw e});
 function connectTo(conf,name){
   const app=fb.initializeApp(conf,name),a=fb.initializeAuth(app,{persistence:name?fb.inMemoryPersistence:[fb.indexedDBLocalPersistence,fb.browserLocalPersistence],popupRedirectResolver:fb.browserPopupRedirectResolver}),d=fb.getDatabase(app);
@@ -2211,7 +2212,7 @@ async function login(b){
       const c=e.code==='auth/credential-already-in-use'&&fb.GoogleAuthProvider.credentialFromError(e);if(!c)throw e;
       await moveTo(c,u.uid);clear();await fb.signInWithCredential(auth,c);
     }
-    uid=auth.currentUser.uid;clear();await shareGames().catch(()=>{});route();
+    uid=auth.currentUser.uid;clear();linkHeroes();await shareGames().catch(()=>{});route();
   }catch(e){
     b.disabled=false;const c=e.code||'';
     if(/popup-closed|cancelled-popup/.test(c))return;
@@ -2245,8 +2246,63 @@ async function shareGames(){
   store('ax16games',Object.entries(L).sort((a,b)=>b[1].at-a[1].at).slice(0,50).map(([c,g])=>({c,n:g.n,dm:g.dm})));
 }
 async function logout(){
+  await Promise.race([pushHeroes(),new Promise(r=>setTimeout(r,3000))]);unlinkHeroes();
   await fb.signOut(auth);uid=null;for(const g of myGames())store('ax16dm'+g.c,null);
   store('ax16games',null);store('ax16sync',null);home();
+}
+
+/* Героите от тестовата листовка: heroes/{uid}/{герой}. Без вход остават само в браузъра.
+   h.srv – профилът, в който е записан; h.at – последният ни запис, h.pre – този преди него */
+let heroNet=null,heroRead=false,heroOff=null,heroRun=0,heroState='',heroSeen=null,pushing=null;
+const mineH=()=>keep?keep[0]:heroes,saveH=()=>{try{localStorage.setItem('ax16',JSON.stringify({heroes:mineH(),cur:keep?keep[1]:cur}))}catch{}};
+const full=h=>Object.keys(h.v).some(k=>k!=='roll');
+const heroAt=id=>dbAt('heroes/'+uid+'/'+id);
+function dropHero(id){const h=mineH()[id];if(!h?.srv&&!h?.at)return;/* и тръгнал, но още непотвърден запис */store('ax16gone',[...new Set([...(store('ax16gone')||[]),id])]);if(heroOff)dropNow()}
+function dropNow(){for(const id of store('ax16gone')||[])fb.remove(heroAt(id)).then(()=>store('ax16gone',(store('ax16gone')||[]).filter(x=>x!==id))).catch(()=>{})}
+// Без връзка нищо не се праща: след свързване първо се чете какво има на сървъра, за да не се презапише промяна от друго устройство
+function linkHeroes(){
+  if(heroNet||!signed())return;heroState='wait';
+  heroNet=fb.onValue(dbAt('.info/connected'),c=>{
+    heroOff?.();heroOff=null;heroRead=false;const run=++heroRun;if(!c.val())return;
+    heroOff=fb.onValue(dbAt('heroes/'+uid),s=>{if(run===heroRun){heroRead=true;takeHeroes(s.val()||{})}},()=>{if(run!==heroRun)return;heroOff=null;heroState='no';heroSeen?.()});
+  });
+}
+function unlinkHeroes(){
+  heroNet?.();heroNet=null;heroOff?.();heroOff=null;heroRun++;heroState='';const H=mineH();
+  // записаните остават в профила и се връщат при следващ вход; незаписаните не се пипат
+  for(const id in H)if(H[id].srv&&!H[id].dirty)delete H[id];
+  pickHero1();store('ax16gone',null);saveH();
+}
+// Ако отвореният герой вече го няма (или е празен лист), показва последния
+function pickHero1(){
+  const H=mineH(),c=keep?keep[1]:cur;if(H[c]&&(full(H[c])||H[c].asked))return;
+  const n=Object.keys(H).filter(i=>full(H[i])).sort((a,b)=>H[b].made-H[a].made)[0];if(!n&&H[c])return;
+  if(H[c])delete H[c];if(keep){keep[1]=n;return}
+  if(n)cur=n;else blank();
+}
+function takeHeroes(D){
+  const H=mineH(),away=new Set(store('ax16gone')||[]);
+  for(const id in D){
+    const x=D[id],h=H[id];if(away.has(id)||h&&(x.at===h.at||h.dirty&&x.at===h.pre))continue;
+    let v;try{v=JSON.parse(x.v)}catch{}if(!v||typeof v!=='object')continue;
+    // същият герой е променян тук без връзка: и двете версии се пазят
+    if(h?.dirty&&full(h)&&JSON.stringify(h.v)!==JSON.stringify(v))H[id+'k'+Date.now().toString(36)]={v:{...copy(h.v),name:((h.v.name||'Герой')+' (копие)').slice(0,60)},made:Date.now(),rev:1,dirty:true};
+    H[id]={v,made:x.made,rev:(h?.rev||0)+1,dirty:false,srv:uid,at:x.at,...(h?.asked?{asked:true}:{})};
+  }
+  for(const id in H)if(H[id].srv===uid&&!D[id]&&!H[id].dirty)delete H[id]; // изтрит от друго устройство
+  pickHero1();heroState='ok';saveH();if(mode==='test')paint();heroSeen?.();
+  if(away.size)dropNow();pushHeroes();
+}
+function pushHeroes(){
+  if(!heroOff||!heroRead||heroState!=='ok')return Promise.resolve();
+  return pushing??=(async()=>{
+    await null;let bad=false; // записът връща промяната веднага; дотогава pushing вече трябва да е зададено
+    for(const[id,h]of Object.entries(mineH()))if(heroOff&&heroRead&&mineH()[id]===h&&(h.srv===uid?h.dirty:full(h))){
+      const rev=h.rev,to=uid;if(h.at)h.pre=h.at;h.at=Math.max(Date.now(),(h.at||0)+1);h.dirty=true;saveH();
+      try{await fb.set(heroAt(id),{v:JSON.stringify(h.v),made:h.made||0,at:h.at});h.srv=to;if(h.rev===rev)h.dirty=false}catch{bad=true}
+    }
+    saveH();return bad;
+  })().then(bad=>{pushing=null;if(!bad&&heroRead&&heroOff&&Object.values(mineH()).some(h=>h.dirty&&h.srv))later()});
 }
 const loginBtn=()=>act('Влез с Google',login,'main');
 const dbAt=p=>fb.ref(db,p);
@@ -2328,7 +2384,7 @@ function setMode(m){
   if(page.hidden){turn(1);zoom=1;gate();fitView();paint();view.scrollTo(0,0)}else page.scrollTop=0;
 }
 function testSheet(){
-  setMode('test');
+  setMode('test');if(store('ax16sync'))boot().catch(()=>{});
   setBar(['Начало',()=>go('')],[el('b','','Тестова листовка'),el('small','','Не участва в игра')],diceBtn());
 }
 const wait=t=>{setMode('home');page.replaceChildren(el('div','in',el('p','lead',t)))};
@@ -2384,10 +2440,13 @@ function home(msg='',code='',name=''){
   });
   const mine=el('section','box wide'),drawMine=()=>{const L=myGames();mine.hidden=!L.length;mine.replaceChildren(el('h2','','Вашите игри'),...L.map(g=>el('div','line',act(g.n,()=>go('#'+g.c),'grow'),el('small','',(g.dm?'Dungeon Master':'Играч')+', код '+g.c),act('Скрий',b=>{
     const r=b.getBoundingClientRect();ctxShow(r.left,r.bottom+6,[['Да, скрий я',()=>{ctxHide();hideGame(g.c);drawMine()}],['Отказ',ctxHide]],'Играта остава на сървъра. Връщате се в нея с код '+g.c+(signed()?'.':' от същия браузър.'))}))))};drawMine();
-  const who=el('section','box wide test'),drawWho=()=>{const u=signed(),mail=u&&(u.email||u.providerData[0]?.email||'');who.replaceChildren(el('div','',el('h2','','Вашият профил'),el('p','',u?'Влезли сте'+(mail?' като '+mail:'')+'. Игрите ви се отварят от всяко устройство с този профил.':'Влезте с Google и ще отваряте игрите си от всяко устройство, като Dungeon Master или като играч. Игрите от този браузър се запазват.')),u?act('Излез',logout):loginBtn());return who};drawWho().querySelector('button').disabled=true;
-  boot().then(async on=>{if(!who.isConnected)return;if(!on){who.hidden=true;return}drawWho();if(signed()){await shareGames();if(who.isConnected)drawMine()}}).catch(()=>{});
-  const test=el('section','box wide test',el('div','',el('h2','','Тестова листовка'),el('p','','Пробвайте листа на героя свободно. Не участва в игра и се пази само в този браузър.')),act('Отвори листовката',()=>go('#test'))),
-    fightBox=el('section','box wide test',el('div','',el('h2','','Тестова битка'),el('p','','Пробвайте битките без други играчи. Вие управлявате и героите, и противниците.')),act('Отвори битката',()=>go('#battle')));
+  const who=el('section','box wide test'),drawWho=()=>{const u=signed(),mail=u&&(u.email||u.providerData[0]?.email||'');who.replaceChildren(el('div','',el('h2','','Вашият профил'),el('p','',u?'Влезли сте'+(mail?' като '+mail:'')+'. Игрите и героите ви се отварят от всяко устройство с този профил.':'Влезте с Google и ще отваряте игрите и героите си от всяко устройство, като Dungeon Master или като играч. Игрите от този браузър се запазват.')),u?act('Излез',logout):loginBtn());return who};drawWho().querySelector('button').disabled=true;
+  boot().then(async on=>{if(!who.isConnected)return;if(!on){who.hidden=true;return}drawWho();drawTest();if(signed()){await shareGames();if(who.isConnected)drawMine()}}).catch(()=>{});
+  const test=el('section','box wide test'),drawTest=()=>{
+    const L=Object.values(heroes).filter(h=>full(h)).map(h=>h.v.name||'Герой без име');
+    test.replaceChildren(el('div','',el('h2','','Тестова листовка'),el('p','',(L.length?(L.length>1?'Вашите герои: ':'Вашият герой: ')+L.join(', ')+'. ':'Пробвайте листа на героя свободно. ')+'Не участва в игра. '+(!signed()?'Пази се само в този браузър; с вход с Google се вижда и на другите ви устройства.':heroState==='ok'?'Пази се в профила ви и се вижда на всяко устройство.':heroState==='no'?'Засега се пази само в този браузър, защото сървърът още не приема герои.':'Зарежда се от профила ви…'))),act('Отвори листовката',()=>go('#test')))};
+  drawTest();heroSeen=()=>{if(test.isConnected)drawTest()};
+  const fightBox=el('section','box wide test',el('div','',el('h2','','Тестова битка'),el('p','','Пробвайте битките без други играчи. Вие управлявате и героите, и противниците.')),act('Отвори битката',()=>go('#battle')));
   const alert=msg?el('p','bad lead',msg):'';if(msg)alert.setAttribute('role','alert');
   page.replaceChildren(el('div','in',el('h1','','Приключение с меч и магия'),el('p','lead','Играйте заедно, всеки от своя телефон или компютър.'),alert,el('div','cols',mine,join,make,who,test,fightBox,jbattles())));
   // докато няма връзка със сървър, това личи веднага
