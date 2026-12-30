@@ -300,6 +300,13 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 @keyframes auin{from{opacity:0}}@keyframes aupop{from{transform:scale(.2) rotate(-8deg)}}@keyframes audrop{0%{transform:translateY(-60vh)}60%{transform:none}70%{transform:rotate(-3deg)}85%{transform:rotate(2deg)}}@keyframes rays{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.au,.au>div,.au .rays,.au.anu>div{animation:none}}
 #dice.gold{background:#fff3c4ee}#dice.gold .cube{filter:drop-shadow(0 0 12px #ffae00)}#dice.gold #sum{color:#a05a00;font-size:clamp(30px,8vw,52px)}#dice.dark{background:#2b0d0dee}#dice.dark #sum,#dice.dark #sum small{color:#ffc4bd}
 .hand{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 10px 10px}.hand span{font-size:14px;color:#444;width:100%}.hand .act{min-height:38px;padding:4px 12px;font-size:15px}.hand .act[aria-pressed=true]{background:#111;color:#fff}
+.fin{display:none;flex:1;min-height:0;overflow-y:auto;background:#fff}#war.over .fin{display:block}#war.over .wmain,#war.over .sq{display:none}
+.fi{max-width:760px;margin:0 auto;padding:0 16px 48px;display:grid;gap:28px}.fi h2{margin:0 0 6px;font:28px/1.1 Neucha,cursive}.fi h3{margin:0;font:22px/1.1 Neucha,cursive}.fi p{margin:0;font-size:16px;line-height:1.45}.fi section{display:grid;gap:12px}.fi .note{color:#444;font-size:14.5px}
+.fh{margin:0 -16px;padding:34px 16px 28px;text-align:center;background:#e4e4e4;display:grid;gap:8px}.fh h1{margin:0;font:clamp(52px,16vw,104px)/.95 Neucha,cursive}.fh.w{background:#ffd84a}.fh.l{background:#4a1010;color:#fff}
+.fin.new .fh h1{animation:aupop .6s cubic-bezier(.2,1.6,.4,1)}@media(prefers-reduced-motion:reduce){.fin.new .fh h1{animation:none}}
+.frs{list-style:none;margin:0;padding:0;border-top:1px solid #111}.frs li{border-bottom:1px solid #c4c4c4;padding:10px 0}.fr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center}.fr>div{display:grid;gap:3px;min-width:0}.fr b{font:20px/1.1 Neucha,cursive;overflow-wrap:anywhere}.fr small{font-size:14px;line-height:1.35;color:#333}.fr small:empty{display:none}.fr strong{font-size:15px;text-align:right}.fr .bad{color:#b00000}.fr .good{color:#1c6a1c}.fr .mid{color:#7a4b00}
+.gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 24px}.gift{border-top:3px solid #111;padding-top:10px;display:grid;gap:8px;align-content:start}.gift ul{margin:0;padding-left:20px;line-height:1.5}.gift .big{font:26px/1.15 Neucha,cursive;color:var(--pen)}.gh{display:flex;justify-content:space-between;gap:8px;align-items:center}.gh .badge{font-size:13px;flex:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo label{display:grid;gap:4px;font-size:14px}.duo input,.fl2 select{min-height:44px;width:100%;font:inherit;font-size:16px;border:1px solid #111;background:#fff;color:#111;padding:6px 10px;border-radius:0}.fl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,190px);gap:12px;align-items:center}
 .uc{background:#ececec}.uc.now{box-shadow:0 0 0 3px var(--u)}.uc.down .uh{opacity:.55}
 .uh{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.uh:hover{background:#fff6b8}
 .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:17px/1 Neucha,cursive}.dot.foe{border-radius:6px;background:#fff;color:var(--u);border:1px solid var(--u)}.dot .pic{width:28px;height:28px}
@@ -2940,6 +2947,7 @@ function jbeats(J){
     }
     if(m=t.match(new RegExp('^'+W+' сменя оръжието си с (.+?) за '))){add(m[1]+' грабва друго оръжие: '+m[2].toLowerCase()+'.',1);continue}
     if(m=t.match(new RegExp('^'+W+' (кляка|заляга|се изправя) за '))){add(m[1]+' '+m[2]+'.',1);continue}
+    if(/ получава \d+ ТО|^Битката (приключи|продължава)/.test(t))continue;
     if(new RegExp('^'+W+' се (напряга|съсредоточава): ').test(t))continue;
     let known=/съвземе\.|ЕЦ \(на ръка\)|стиска зъби/.test(t);
     for(m of t.matchAll(new RegExp('(?:\\(([^)]*)\\) )?'+W+' (понася|възстановява|избягва удара)(?: \\(([^)]*)\\))?(?: (\\d+))?[^.]*\\.(?: (Умира!|Пада в безсъзнание!))?(?: Бронята[^.]*\\.)?','g'))){
@@ -3050,7 +3058,7 @@ function mirror(){
     const v={...heroes.g.v},o={};
     for(const k in now.q||{}){const c=peek(v,()=>num(k))||0;v[k]=String(Math.max(0,c+now.q[k]));o['sheets/'+game.code+'/'+uid+'/'+k]=v[k]}
     const h=heroUnit(v,me()?.name||'');if(!h)return;
-    {const S=JSON.parse(h.s);for(const k of['ss','ur','w','ps'])if(now[k])S[k]=now[k];h.s=JSON.stringify(S)}
+    {const S=JSON.parse(h.s);for(const k of['ss','ur','w','ps','won'])if(now[k])S[k]=now[k];h.s=JSON.stringify(S)}
     for(const k of['s','hp','vs','tm'])if(h[k]!==x[k])o[wat('units/'+uid+'/'+k)]=h[k];
     if(Object.keys(o).length)wput(o).catch(()=>{});
   },400);
@@ -3075,7 +3083,7 @@ function warData(x){
   const had=!!B,ph=B?.ph;if(x){x.units??={};for(const u in x.units)if(B?.units[u]?.s===x.units[u].s){x.units[u].c=x.units[u].s;x.units[u].o=B.units[u].o}}
   B=x;
   if(!x){if(had&&!war.hidden)tipSay(bar.hidden?page:bar,'Битката приключи. Дневникът ѝ е в началната страница');closeWar();wreset();if(game?.local)return warSetup();if(mode==='game')playerBar();else if(game?.see)seeBar();else if(mode==='dm')drawDm();return}
-  if(!DATA)import('./battle-data.js').then(m=>{DATA=m;if(B&&!war.hidden)drawWar()}).catch(()=>{});
+  if(!DATA)import('./battle-data.js?v=2').then(m=>{DATA=m;if(B&&!war.hidden)drawWar()}).catch(()=>{});
   if(!wseen){wseen=new Set(Object.keys(x.log||{}))}
   if(wsel&&!x.units[wsel])wsel=null;
   if(waim&&(x.turn?.id!==waim.u))waim=null;
@@ -3086,9 +3094,10 @@ function warData(x){
   if(!had||ph!==x.ph||x.units[uid]?.s?.includes('"q":{'))mirror();
   if(mode==='game')playerBar();else if(game.see)seeBar();else if(mode==='dm')drawDm();
   if(!war.hidden)drawWar();
+  if(ended()){if(t!==wfin&&!boss()&&war.hidden)openWar();wfin=t;watchAct(x);relost();claim();return}wfin='';
   watchAct(x);relost();autoAct();
 }
-function wreset(){jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set();wact=null;wuntil=0}
+function wreset(){jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set();wact=null;wuntil=0;wclaim=finKey=wfin=''}
 function openWar(){if(!B)return;ctxHide();hideBookNow();document.activeElement?.blur?.();war.hidden=false;if(!wui)buildWar();drawWar()}
 function closeWar(){war.hidden=true;if(game)game.warOff=true}
 
@@ -3143,7 +3152,7 @@ addEventListener('resize',()=>{if(B&&!war.hidden)sizeWar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!war.hidden&&ctx.hidden&&!rolling&&B){wgo=waim=null;wbrush='';drawWar()}});
 
 function drawWar(){
-  if(!B||!wui)return;const U=wui,fight=B.ph==='fight',t=B.turn;
+  if(!B||!wui)return;war.classList.toggle('over',ended());if(ended())return drawFin();if(finKey){finKey='';wui.fin?.remove();wui.fin=null}const U=wui,fight=B.ph==='fight',t=B.turn;
   sizeWar();
   set1(U.title,B.ph==='prep'?'Подготовка на полето':B.ph==='place'?'Разположете се':'Рунд '+t.r+(t.p===2?', финална фаза':''));
   set1(U.sub,!online?'Няма връзка…':fight?'На ход: '+(B.units[t.id]?wname(t.id):'–'):B.ph==='prep'?game.local?'Тестова битка, само на това устройство':'Играчите още не го виждат':'Полето е '+B.n+' × '+B.n+', по 2 метра');
@@ -3529,7 +3538,7 @@ function sprite(k,F1,ms,o={}){
   const a=e.animate(F1.map(f=>({transform:`translate(${f[0]}px,${f[1]}px) rotate(${f[2]||0}deg) scale(${f[3]??1})`,opacity:f[4]??1,...(f[5]!==undefined?{offset:f[5]}:{})})),{duration:ms,delay:o.delay||0,fill:'both',easing:o.ease||'linear'});
   const end=()=>e.remove();a.onfinish=end;a.oncancel=end;setTimeout(end,ms+(o.delay||0)+300);
 }
-const burst=(p,color,delay,size=1.6)=>{sprite('star',[[p.x,p.y,0,.2,1],[p.x,p.y,40,1,1],[p.x,p.y,60,1.15,0]],380,{color,delay,size});sprite('ring',[[p.x,p.y,0,.2,1],[p.x,p.y,0,1.3,0]],480,{color,delay,size})};
+const burst=(p,color,delay,size=1.6)=>{sprite('star',[[p.x,p.y,0,.2,0],[p.x,p.y,4,.3,1,.08],[p.x,p.y,40,1,1],[p.x,p.y,60,1.15,0]],380,{color,delay,size});sprite('ring',[[p.x,p.y,0,.2,0],[p.x,p.y,0,.3,1,.08],[p.x,p.y,0,1.3,0]],480,{color,delay,size})};
 function shake(u,delay,k=1){const t=wui.tk[u];t?.firstChild.animate([{translate:'0'},{translate:14*k+'% 0'},{translate:-12*k+'% 4%'},{translate:8*k+'% -3%'},{translate:'0'}],{duration:360,delay})}
 function lunge(u,a,b,delay,deep=.45){const L=Math.hypot(b.x-a.x,b.y-a.y)||1,k=wui.c*deep/L;wui.tk[u]?.firstChild.animate([{translate:'0 0'},{translate:`${-(b.x-a.x)*k*.3}px ${-(b.y-a.y)*k*.3}px`,offset:.3},{translate:`${(b.x-a.x)*k}px ${(b.y-a.y)*k}px`,offset:.55},{translate:'0 0'}],{duration:620,delay,easing:'ease-in-out'})}
 function bolt(a,b,delay,color){
@@ -3569,7 +3578,7 @@ function playAct(A){
     }else{
       lunge(A.f,a,b,w0);at+=280;
       const ux=dx/L*wui.c,uy=dy/L*wui.c,m={x:b.x-ux*.5,y:b.y-uy*.5};
-      if(how==='cut'||how==='smash'){const s=how==='smash'?-120:-100;sprite(k,[[m.x,m.y,ang+s,1,0],[m.x,m.y,ang+s-15,1.1,1,.3],[m.x,m.y,ang+(how==='smash'?5:70),1.1,1,.75],[m.x,m.y,ang+(how==='smash'?5:80),1,0]],520,{delay:w0+60,origin:'0% 50%',size:1.25,ease:'ease-in'});at=w0+410;if(how==='cut'&&hit)sprite('slash',[[b.x,b.y,ang+20,.5,0],[b.x,b.y,ang+45,1.3,1],[b.x,b.y,ang+60,1.4,0]],320,{delay:at-60,size:1.3});if(how==='smash'&&hit)sprite('ring',[[b.x,b.y,0,.2,1],[b.x,b.y,0,1.8,0]],420,{delay:at,size:1.5,color:'#555'})}
+      if(how==='cut'||how==='smash'){const s=how==='smash'?-120:-100;sprite(k,[[m.x,m.y,ang+s,1,0],[m.x,m.y,ang+s-15,1.1,1,.3],[m.x,m.y,ang+(how==='smash'?5:70),1.1,1,.75],[m.x,m.y,ang+(how==='smash'?5:80),1,0]],520,{delay:w0+60,origin:'0% 50%',size:1.25,ease:'ease-in'});at=w0+410;if(how==='cut'&&hit)sprite('slash',[[b.x,b.y,ang+20,.5,0],[b.x,b.y,ang+45,1.3,1],[b.x,b.y,ang+60,1.4,0]],320,{delay:at-60,size:1.3});if(how==='smash'&&hit)sprite('ring',[[b.x,b.y,0,.2,0],[b.x,b.y,0,.3,1,.08],[b.x,b.y,0,1.8,0]],420,{delay:at,size:1.5,color:'#555'})}
       else if(how==='stab')sprite(k,[[m.x-ux*.6,m.y-uy*.6,ang,1,0],[m.x-ux*.7,m.y-uy*.7,ang,1,1,.4],[m.x+ux*.35,m.y+uy*.35,ang,1.1,1,.7],[m.x-ux*.2,m.y-uy*.2,ang,1,0]],520,{delay:w0+40,size:1.2});
       else if(how==='punch')sprite(k,[[m.x-ux*.4,m.y-uy*.4,ang,.6,0],[m.x-ux*.4,m.y-uy*.4,ang,.7,1,.3],[b.x-ux*.1,b.y-uy*.1,ang,.9,1,.7],[m.x,m.y,ang,.6,0]],460,{delay:w0+60});
       else sprite(k,[[b.x,b.y,0,1.7,0],[b.x,b.y,0,1.5,1,.35],[b.x,b.y,0,how==='bite'?.7:1.1,1,.7],[b.x,b.y,0,1,0]],480,{delay:w0+200});
@@ -3776,7 +3785,7 @@ const dropFx=(k,why,b)=>{const v=B.fx?.[k];if(!v)return;const o={[wat('fx/'+k)]:
 // Поддръжката се плаща в началото на рунда от този, който е направил магията; ефектите на всеки ход идват в началото на хода на целта
 let fxDone=new Set();
 function tickFx(){
-  if(B?.ph!=='fight'||B.act)return;const r=B.turn.r,o={},T=[];let tmp={};
+  if(B?.ph!=='fight'||B.act||ended())return;const r=B.turn.r,o={},T=[];let tmp={};
   for(const u of units())if(mine(u)&&baseOf(u).ss&&left(u)>0&&!down(u)&&!fxDone.has(B.at+u+r+'ss'+baseOf(u).ss)){fxDone.add(B.at+u+r+'ss'+baseOf(u).ss);T.push(shock(o,u).trim())}
   for(const[k,v]of fxAll()){
     const key=B.at+k+r;if(!B.units[v.f]||v.t&&!B.units[v.t]){if((mine(v.f)||boss())&&!fxDone.has(key)){fxDone.add(key);o[wat('fx/'+k)]=null}continue}
@@ -3837,7 +3846,7 @@ function warSetup(){
   const pickHero=(t,v)=>{const i=Object.assign(el('input'),{type:'radio',name:'who',checked:use===v,onchange:()=>{use=v}});return el('label','opt',i,el('span','',t))};
   const ready=async b=>{
     if(b.disabled)return;b.disabled=true;
-    try{DATA??=await import('./battle-data.js')}catch{b.disabled=false;return tipSay(b,NOPE)}
+    try{DATA??=await import('./battle-data.js?v=2')}catch{b.disabled=false;return tipSay(b,NOPE)}
     testHeroes(use);await makeWar(12,b);if(!B)return;
     const o={},F0=(n,i,x,y,no)=>{const s=foeOf(n,DATA.FOES[n].v[i]);o[wat('units/f'+x+'_'+y)]={k:'foe',s:JSON.stringify({...s,n:n+(no?' '+no:'')}),hp:s.max,vs:0,tm:s.mm,x,y}};
     F0('Гоблин мародер',0,3,3,1);F0('Гоблин мародер',0,8,3,2);F0('Вълк',0,6,2);
@@ -3849,6 +3858,109 @@ function warSetup(){
       own.length?el('section','box wide',el('h2','','Кои герои участват?'),pickHero('Моите от тестовата листовка: '+own.join(', '),true),pickHero('Готови: боец, стрелец и магьосник',false)):'',
       el('section','box',el('h2','','Готова битка'),el('p','',(own.length?'Героите':'Боец, стрелец и магьосник')+' срещу двама гоблини и вълк, на поле 12 × 12 с препятствия.'),act('Пусни готовата битка',ready,'main')),
       el('section','box',el('h2','','Празно поле'),el('p','','Изберете размер и сами подредете противници и препятствия.'),act('Избери размер',b=>{testHeroes(use);askWar(b)})),jbattles())));
+}
+
+/* край на битката: победител, състояние и награди. Всичко стои в battles/{код}/turn: id 'end', в w са наградите, в d ходът, от който може да се продължи */
+// w: {by:'w' победа, 'l' загуба, 'x' прекратена, g:1 раздадени, xp:{герой:ТО}, cu:{герой:медници}, it:[[вещ, брой, герой]]}
+const ended=()=>B?.turn?.id==='end'&&B.ph==='fight',spoils=()=>{try{return{xp:{},cu:{},it:[],...JSON.parse(B.turn.w)}}catch{return{by:'x',xp:{},cu:{},it:[]}}};
+const TOPER=50; // Точки Опит за единица сложност; книгата оставя числото на Разказвача
+let wclaim='',finKey='',wfin='';
+const kindName=u=>baseOf(u).n.replace(/ \d+$/,''),heroesOn=()=>units().filter(u=>!foe(u)),aliveOn=()=>heroesOn().filter(u=>B.units[u].hp>-16);
+// Вещ за инвентара по името ѝ: от магазина, от находките или празна
+function thing(n){
+  const g=Object.values(GOODS).flat().find(g=>g[0]===n);if(g)return{...good(g),p:'Р',$:g[1]};
+  const f=DATA?.FINDS?.[n]||[0,0,''];return{n,w:f[0],m:f[1],d:f[2],p:'Р',$:/еликсир|Свитък/.test(n)?300:/брадва|меч/i.test(n)?100:10};
+}
+function worth(u){ // сложността на вида, +1 за всяко ниво над най-слабия му вариант
+  const L=DATA.LOOT[kindName(u)],lvl=baseOf(u).lvl||0,c=L?L[0]+Math.max(0,lvl-Math.min(...Object.keys(L[1]).map(Number))):lvl+3,x=B.units[u],max=baseOf(u).max||1;
+  return down(u)?c*TOPER:F(c*TOPER*Math.max(0,Math.min(1,(max-x.hp)/max))); // непобеден противник носи опит според нанесената му щета
+}
+function lootOf(u){
+  const k=kindName(u),[,by]=DATA.LOOT[k]||[0,{}],s=baseOf(u),v=by[s.lvl]||by[Object.keys(by).map(Number).filter(l=>l<=s.lvl).pop()]||[0,1,[]],it=[];
+  for(const a of s.a){const n=a[0],w=DATA.SPOIL[n]??n;if(isNat(a)||!w||/^Хвърля /.test(n)||w===DATA.SPEARS[k]?.[0])continue;it.push([w,1])}
+  if(DATA.SPEARS[k])it.push([...DATA.SPEARS[k]]);
+  for(const t of v[2]||[]){const O=t.split('|'),[n,q]=O[F(Math.random()*O.length)].split('*');it.push([n,+q||1])}
+  return{cu:total(Array.from({length:v[0]},d6))*v[1],it};
+}
+async function finish(b){
+  try{DATA??=await import('./battle-data.js?v=2')}catch{return tipSay(b,NOPE)}
+  if(!B||ended())return;
+  const H=heroesOn(),E=units().filter(foe),A=aliveOn(),up=L=>L.some(u=>!down(u)),by=E.length&&!up(E)&&up(H)?'w':H.length&&!up(H)&&up(E)?'l':'x';
+  const d={by,xp:{},cu:{},it:[]},all=E.reduce((n,u)=>n+worth(u),0);let cu=0,it=[];
+  for(const u of A){d.xp[u]=F(all/A.length);d.cu[u]=0}
+  if(by!=='l')for(const u of E)if(down(u)){const l=lootOf(u);cu+=l.cu;it.push(...l.it)}
+  A.forEach((u,i)=>{d.cu[u]=F(cu/A.length)+(i<cu%A.length?1:0)});
+  // най-ценното първо, всяко при героя с най-малко дотук
+  const got={};it.map(x=>[...x,thing(x[0]).$*x[1]]).sort((a,b)=>b[2]-a[2]).slice(0,45).forEach(([n,q,v])=>{const u=[...A].sort((a,b)=>(got[a]||0)-(got[b]||0))[0]||'';got[u]=(got[u]||0)+v;d.it.push([n,q,u])});
+  const t=B.turn,o={[wat('act')]:null,[wat('turn')]:{r:t.r,p:1,id:'end',d:JSON.stringify([t.r,t.p,t.id,t.d,t.w]).slice(0,4000),w:JSON.stringify(d)}};
+  wlog(o,'Битката приключи: '+(by==='w'?'победа за героите':by==='l'?'победа за противниците':'без победител')+', рунд '+t.r+'.');wsend(o,b);
+}
+const saveFin=(d,b)=>wsend({[wat('turn/w')]:JSON.stringify(d)},b);
+function resume(b){let t;try{t=JSON.parse(B.turn.d)}catch{return}const[r,p,id,d,w]=t,o={[wat('turn')]:{r,p,id:B.units[id]?id:units().find(u=>!down(u))||units()[0],d,w}};wlog(o,'Битката продължава.');wsend(o,b)}
+// Наградите на един герой влизат в листовката му; s.won пази да не влязат два пъти
+function award(o,u,v,d){
+  const at='sheets/'+game.code+'/'+u+'/',old=k=>Math.max(0,F(peek(v,()=>num(k)))||0),put1=(k,n)=>{if(n)o[at+k]=String(old(k)+n)},c=d.cu[u]||0,mineIt=d.it.filter(x=>x[2]===u),lost1=[];
+  put1('xp',d.xp[u]||0);put1('cu',c%100);put1('ag',F(c%1000/100));put1('au',F(c/1000));
+  if(mineIt.length){
+    const L=copy(peek(v,()=>inv())||[]);
+    for(const[n,q]of mineIt){const{$,...x}=thing(n),same=L.find(y=>y.n===x.n&&y.w===x.w&&y.m===x.m&&y.p==='Р'&&!y.h);if(same)same.q=Math.min(999,same.q+q);else if(L.length<60)L.push({...x,q});else lost1.push(n)}
+    o[at+'inv']=JSON.stringify(L);
+  }
+  sEdit(o,u,S=>{S.won=1});
+  wlog(o,wname(u)+' получава '+(d.xp[u]||0)+' ТО'+(c?', '+coins(c):'')+(mineIt.length?', '+mineIt.map(([n,q])=>n+(q>1?' × '+q:'')).join(', '):'')+(lost1.length?'. Инвентарът е пълен, остават: '+lost1.join(', '):'')+'.');
+}
+// Всеки играч прибира своето от своето устройство; в тестовата битка всичко е на едно
+async function claim(){
+  if(!ended())return;const d=spoils();if(!d.g)return;
+  const L=(game.local?heroesOn():mode==='game'&&sent&&B.units[uid]?[uid]:[]).filter(u=>!baseOf(u).won),key=B.at+L.join();if(!L.length||wclaim===key)return;wclaim=key;
+  try{DATA??=await import('./battle-data.js?v=2');if(!ended())return;const o={};for(const u of L)award(o,u,game.local?game.sheets[u]||{}:{...heroes.g.v},d);await wput(o)}catch{setTimeout(()=>{if(wclaim===key){wclaim='';claim()}},8000)}
+}
+function stateOf(u){const x=B.units[u],p=x.hp/topHp(u);return x.hp<=-16?['Мъртъв','bad']:down(u)?['В безсъзнание','bad']:p<.4?['Тежко ранен','bad']:p<1||x.vs?['Ранен','mid']:['Невредим','good']}
+function finRow(u,d){
+  const x=B.units[u],s=baseOf(u),max=topHp(u),[t,c]=stateOf(u),bar=el('div','hbar',el('i','g'));bar.firstChild.style.width=Math.max(0,Math.min(100,x.hp/max*100))+'%';
+  const dot=el('span','dot'+(foe(u)?' foe':''),foe(u)?svgOf(s.i):s.n.slice(0,2));dot.style.setProperty('--u',hueOf(u));if(!foe(u))dot.style.background=hueOf(u);
+  const hurt=foe(u)?[]:Object.values(armour(u)).filter(a=>a.us&&a.na).map(a=>a.n+(a.za<=0?' е счупена':', ЗА '+a.za+' от '+a.za0));
+  const more=foe(u)?[]:['ЖТ '+x.hp+' от '+max,x.vs?'временна щета '+x.vs:'',stat2(u,'tn')?'трайна щета '+stat2(u,'tn'):'',s.mm?'ТМ '+(x.tm||0)+' от '+s.mm:'',stat2(u,'tu')?'умора '+stat2(u,'tu'):'',...hurt].filter(Boolean);
+  const r=el('li','fr',dot,el('div','',el('b','',wname(u)),el('small','',more.join(', ')),foe(u)?'':bar),el('strong',c,t));
+  return r;
+}
+function finGifts(u,d,edit){
+  const box=el('div','gift'),h=el('h3','',wname(u)),got=!!baseOf(u).won,own=d.it.map((x,i)=>[x,i]).filter(([x])=>x[2]===u);
+  const v=boss()?game.sheets?.[u]:u===uid?heroes.g?.v:null,xp=v?Math.max(0,F(peek(v,()=>num('xp')))||0):null,nx=v?peek(v,()=>num('next')):0;
+  box.append(el('div','gh',h,d.g?el('span','badge'+(got?'':' wait'),got?'в листовката':'чака играча'):''));
+  if(edit){
+    const f=(t,k)=>{const i=Object.assign(el('input'),{inputMode:'numeric',maxLength:6,value:String(d[k][u]||0)});i.onchange=()=>{d[k][u]=Math.min(999999,Math.max(0,F(+i.value)||0));saveFin(d,i)};return el('label','',el('span','',t),i)};
+    box.append(el('div','duo',f('Точки Опит','xp'),f('Медници','cu')));
+  }else box.append(el('p','big','+'+(d.xp[u]||0)+' ТО'+(d.cu[u]?' и '+coins(d.cu[u]):'')));
+  if(xp!==null&&nx>0)box.append(el('p','note',(got?'Опит: '+xp:'Сега има '+xp)+' от '+nx+' ТО.'+(got&&xp>=nx?' Стига за ново ниво!':'')));
+  if(!edit)box.append(own.length?el('ul','',...own.map(([x])=>el('li','',x[0]+(x[1]>1?' × '+x[1]:'')))):'');
+  return box;
+}
+function drawFin(){
+  const d=spoils(),b=boss(),H=heroesOn(),E=units().filter(foe),A=aliveOn(),edit=b&&!d.g,key=JSON.stringify([B.turn.w,B.units,b,!!DATA,online,b?H.map(u=>game.sheets?.[u]?.xp):raw('xp')]);
+  set1(wui.title,'Край на битката');set1(wui.sub,!online?'Няма връзка…':'Рунд '+B.turn.r);
+  if(!wui.fin){wui.fin=el('div','fin');war.append(wui.fin);finKey=''}
+  if(key===finKey)return;const first=!finKey,top=wui.fin.scrollTop;finKey=key;
+  const alive=H.filter(u=>!down(u)).length,wait=H.filter(u=>d.g&&!baseOf(u).won);
+  const say=d.by==='w'?alive===H.length?'Всички герои са на крака.':'На крака '+(alive===1?'остава 1 герой':'остават '+alive+' от '+H.length+' герои')+'.':d.by==='l'?'Всички герои са повалени.':'Битката спря без победител.';
+  const kids=[el('div','fh '+d.by,el('h1','',d.by==='w'?'Победа!':d.by==='l'?'Поражение':'Край на битката'),el('p','',(d.by==='w'?'Героите побеждават. ':d.by==='l'?'Противниците побеждават. ':'')+say)),
+    el('section','',el('h2','','Герои'),el('ul','frs',...H.map(u=>finRow(u,d)))),
+    el('section','',el('h2','','Противници'),el('ul','frs',...E.map(u=>finRow(u,d))))];
+  const R=el('section','',el('h2','','Награди'));
+  if(!b&&!d.g)R.append(el('p','','Dungeon Master преглежда наградите. Ще ги видите тук, щом ги раздаде.'));
+  else if(!A.length)R.append(el('p','','Няма оцелели герои, които да ги получат.'));
+  else{
+    if(edit)R.append(el('p','','Променете каквото искате и ги раздайте. Опитът е '+TOPER+' ТО за всяка единица сложност на победен противник, разделен поравно.'));
+    R.append(el('div','gifts',...A.map(u=>finGifts(u,d,edit))));
+    if(edit&&d.it.length)R.append(el('h3','','Плячка: кой какво взима'),el('ul','frs',...d.it.map((x,i)=>{
+      const s=el('select');s.setAttribute('aria-label',x[0]+': кой го взима');s.append(...A.map(u=>new Option(wname(u),u)),new Option('Никой',''));s.value=x[2];s.onchange=()=>{d.it[i][2]=s.value;saveFin(d,s)};
+      return el('li','fl2',el('span','',x[0]+(x[1]>1?' × '+x[1]:'')),s)})));
+    if(edit&&!d.it.length)R.append(el('p','','Няма плячка: '+(d.by==='l'?'противниците не са победени.':'победените не носят нищо.')));
+  }
+  kids.push(R);
+  const close=x=>ask(x,wait.length&&!game.local?'Още не са прибрали наградите си: '+wait.map(wname).join(', ')+'. Ако затворите битката сега, ще ги загубят.':game.local?'Тестовата битка ще се изтрие. Героите ви не са променени.':'Полето ще се затвори за всички. Раните и наградите остават в листовките.','Да, затвори битката',()=>wput({[wat()]:null}));
+  kids.push(el('div','row',...(b?edit?[A.length?act('Раздай наградите',x=>saveFin({...d,g:1},x),'main'):'',act('Продължи битката',resume),act('Затвори битката',close,'no')]:[act('Затвори битката',close,wait.length?'no':'main')]:[act('Към листовката',closeWar,'main')]).filter(Boolean)));
+  wui.fin.replaceChildren(el('div','fi',...kids));wui.fin.classList.toggle('new',first);if(!first)wui.fin.scrollTop=top;
 }
 
 /* какво може да се направи сега */
@@ -3883,9 +3995,9 @@ function drawBox(){
           acts(g?act('Премести се, '+g.c+' ТД',walk,'main'):'',bookOfU(u).length?act('Магия',castMenu):'',armsList(u).length>1?act('Оръжие: '+heldOf(u),armMenu):'',tireLeft(u)?act('Напрегни се',tireMenu):'',act('Друго',moreMenu),t.p===1&&left(u)>0?act('Изчакай',x=>endTurn('wait',x)):'',act('Край на хода',x=>endTurn('end',x),g?'':'main')));
       }
     }else K.push(el('p','lead','На ход е '+n+'.'),boss()?acts(act('Играй вместо '+n,()=>{wdrive=t.r+u;drawWar()}),act('Прескочи',x=>endTurn('end',x))):'');
-    if(foes.length&&foes.every(down))K.unshift(el('p','win','Всички противници са повалени!'));else if(hs.length&&hs.every(down))K.unshift(el('p','win bad','Всички герои са повалени.'));
+    if(foes.length&&foes.every(down)){K.unshift(el('p','win','Всички противници са повалени!'),boss()&&!A?acts(act('Край и награди',finish,'main')):'')}else if(hs.length&&hs.every(down))K.unshift(el('p','win bad','Всички герои са повалени.'));
   }
-  if(boss())K.push(acts(B.ph==='fight'?act(wedit?'Готово с редакцията':'Редактирай полето',()=>{wedit=!wedit;wbrush='';wgo=null;drawWar()},wedit?'main':''):'',act('Край на битката',x=>ask(x,game.local?'Тестовата битка ще се изтрие. Героите ви не са променени.':'Полето ще се затвори за всички. Раните на героите остават в листовките им.','Да, приключи битката',()=>wput({[wat()]:null})),'no')));
+  if(boss())K.push(acts(B.ph==='fight'?act(wedit?'Готово с редакцията':'Редактирай полето',()=>{wedit=!wedit;wbrush='';wgo=null;drawWar()},wedit?'main':''):'',B.ph==='fight'?act('Край на битката',finish,'no'):act('Откажи битката',x=>ask(x,'Полето ще се изтрие.','Да, откажи битката',()=>wput({[wat()]:null})),'no')));
   b.replaceChildren(...K.filter(Boolean));
   const seen=[...b.querySelectorAll('.lead')].map(p=>p.textContent).join(' '),can=[...b.querySelectorAll('.col1 .act')].map(x=>x.textContent);if(can.length&&seen+can!==jbox)jot('menu',{x:seen,o:can});jbox=seen+can;
 }
