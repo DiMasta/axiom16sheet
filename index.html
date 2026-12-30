@@ -321,6 +321,33 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 #ctx .pick .tile{display:grid;justify-items:center;align-content:start;gap:4px;min-height:74px;padding:8px 3px;border:0;font-size:12.5px;line-height:1.15;text-align:center;overflow-wrap:anywhere}#ctx .pick .tile .pic{width:34px;height:34px}#ctx .pick .full{grid-column:1/-1;min-height:44px;font-size:15px;align-content:center}#ctx .pick .full .pic{display:none}
 #ctx .off{color:#777}#ctx .pick.form{display:block;width:min(300px,calc(100vw - 16px))}.foef{display:grid;gap:8px;padding:0 12px 12px}.foef p{padding-left:0!important;border:0!important}.foef label{display:grid;grid-template-columns:1fr 110px;align-items:center;font-size:15px}.foef input{height:40px;padding:0 8px;border:1px solid #111;font:16px system-ui,sans-serif;min-width:0}#ctx .foef .act{background:#111;color:#fff;text-align:center}
 @media(max-width:820px){.wmain{grid-template-columns:minmax(0,1fr);grid-template-rows:min(100vw,56dvh) minmax(0,1fr)}.wside{border-left:0;border-top:1px solid #111;padding:10px 10px 40px}#war .ico span{display:none}}
+/* правила и музика */
+.hs{display:flex;flex:none;gap:4px}.hs .act{width:38px;min-height:36px;padding:0!important;display:grid;place-items:center;position:relative}.hs svg{width:22px;height:22px}
+#page .hs .act{width:44px;min-height:44px}
+#bar .hs .act,#war header .hs .act{padding:0}
+.hs .on::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#1d7a34}.hs .wake{background:#ffd84a}.hs .wake::after{background:#c01818}
+#page .hs{margin-left:auto}#page .ptop{display:flex;margin-bottom:8px}
+#help,#tune{position:fixed;inset:0;z-index:17;background:#fff;display:flex;flex-direction:column;color:#111}
+#help[hidden],#tune[hidden],#help [hidden]{display:none}
+#help header,#tune header{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:2px solid #111}
+#help h1,#tune h1{flex:1;margin:0;font:26px/1.1 Neucha,cursive}
+#help .find{padding:10px 16px;display:grid;gap:10px;border-bottom:1px solid #c4c4c4}
+#help .find input{height:44px;padding:0 12px;border:1px solid #111;border-radius:0;font:16px system-ui,sans-serif;min-width:0;width:100%;max-width:760px;margin:0 auto}
+#help .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:760px;width:100%;margin:0 auto}#help .tabs .act{flex:none}#help .tabs [aria-pressed=true]{background:#111;color:#fff}
+#help .rl,#tune .rl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 48px}
+.rl>*{max-width:760px;margin-left:auto;margin-right:auto}
+.rl h2{margin-top:22px;margin-bottom:6px;font:27px/1.1 Neucha,cursive}
+.rl details{border-bottom:1px solid #c4c4c4}.rl summary{display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 2px;cursor:pointer;list-style:none;font-size:17px;line-height:1.3}
+.rl summary::-webkit-details-marker{display:none}.rl summary b{flex:1;font-weight:500;overflow-wrap:anywhere}.rl summary small{flex:none;color:#444;font-size:13.5px}
+.rl summary:hover{background:#fff6b8}.rl details[open] summary b{font-weight:700}
+.rl .tx{padding:0 2px 16px;display:grid;gap:8px;font-size:16px;line-height:1.5}.rl .tx p{margin:0;max-width:66ch}.rl .fo{padding:8px 12px;background:#ececec;font-weight:600}.rl .si{color:#174a10}
+.rl .no{padding:20px 0}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.songs .act{min-height:46px;text-align:left}.songs [aria-pressed=true]{background:#111;color:#fff}
+.vol{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 4px}.vol p{flex:1 1 100%;margin:0;font-size:17px;line-height:1.4}.vol label{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:16px}.vol input{flex:1;min-width:0;height:36px;accent-color:#111}
+.cred{margin-top:26px;font-size:13.5px;line-height:1.45;color:#444}
+@media(max-width:640px){#bar .ico span{display:none}#bar .ico{width:auto!important;padding:3px 8px!important}#bar{gap:4px;padding:0 4px}#bar.pick .hs{gap:0}#bar.pick .hs .act{width:32px;border-color:transparent}#bar.pick .heroes{width:58px;padding:3px 5px}#bar.pick .main{width:62px;padding:3px 6px}#bar.pick .back{padding:4px 5px}#bar.pick .ico{padding:3px 5px!important}#bar.pick .who{padding:0 2px}#bar.pick{gap:3px;padding:0 3px}#war header{gap:4px;padding:0 4px}#war header .sq{width:34px}#war header .hs .act{width:36px}#book header{gap:8px;padding:8px 10px}#book header .act{padding:6px 10px}#book header h1{font-size:23px;min-width:0}#book header p{gap:5px;font-size:13px}#book header p b{font-size:21px}}
+@media(max-width:360px){#bar.pick .ico{display:none!important}}
+@media(min-width:641px){#help .tabs{flex-wrap:wrap}}
 </style></head><body>
 <div id="bar" hidden></div>
 <div id="page"></div>
@@ -329,7 +356,8 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 <button id="more" type="button" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
 <div id="war" role="region" aria-label="Битка" hidden></div>
 <div id="ctx" hidden><div role="group" aria-label="Действия с листа"></div></div>
-<div id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden><header><button id="bookBack" class="act" type="button">Назад</button><h1 id="bookTitle"></h1><p><span id="bookWhat">ТР</span> <b id="bookTr"></b><button id="bookRoll" type="button" aria-label="Хвърли Точки за Развитие"></button></p></header><div class="bar"><input id="bookFind" type="search" placeholder="Търсене" aria-label="Търсене" autocomplete="off"><div id="bookJump"></div></div><div id="bookList"></div></div>
+<div id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden><header><button id="bookBack" class="act" type="button">Назад</button><h1 id="bookTitle"></h1><p><span id="bookWhat">ТР</span> <b id="bookTr"></b><button id="bookRoll" type="button" aria-label="Хвърли Точки за Развитие"></button></p><span id="bookAid"></span></header><div class="bar"><input id="bookFind" type="search" placeholder="Търсене" aria-label="Търсене" autocomplete="off"><div id="bookJump"></div></div><div id="bookList"></div></div>
+<div id="help" role="dialog" aria-modal="true" aria-label="Правила" hidden></div><div id="tune" role="dialog" aria-modal="true" aria-label="Музика" hidden></div>
 <div id="tip" role="status" hidden></div>
 <div id="dice" hidden><div class="t"></div><p id="sum" role="status"></p></div>
 <div id="menu" role="listbox" hidden></div>
@@ -1468,7 +1496,7 @@ function openBook(kind,name,slot){
 }
 function hideBook(){book.hidden=true;bookList.replaceChildren();refresh=[]}
 const closeBook=()=>{if(!book.hidden){hideBook();if(history.state?.book)history.back()}};
-addEventListener('popstate',()=>{if(!book.hidden){ctxHide();hideBook()}});
+addEventListener('popstate',()=>{if(helpBack){helpBack=false;return}if(!helpBox.hidden){helpBox.hidden=true;return}if(!book.hidden){ctxHide();hideBook()}});
 $('bookBack').onclick=closeBook;$('bookRoll').onclick=()=>roll('tr');
 let only=false; // само заклинанията, които героят може да научи
 function sift(){
@@ -1478,6 +1506,49 @@ function sift(){
 }
 $('bookFind').oninput=sift;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!book.hidden&&ctx.hidden&&!rolling)closeBook()});
+
+/* --- правила: справочник отвсякъде --- */
+const helpBox=$('help'),tuneBox=$('tune');
+const AID={book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>',note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>'};
+function aids(){
+  const h=Object.assign(act('',()=>openHelp()),{ariaLabel:'Правила',title:'Правила',innerHTML:AID.book}),s=el('span','hs',h);
+  if(game)s.append(Object.assign(act('',()=>openTune(),'tn'),{ariaLabel:'Музика',title:'Музика',innerHTML:AID.note}));
+  queueMicrotask(tuneMark);return s;
+}
+$('bookAid').append(Object.assign(act('',()=>openHelp()),{ariaLabel:'Правила',title:'Правила',innerHTML:AID.book}));$('bookAid').className='hs';
+let RUL=null,helpTab='',helpFrom=null,helpBack=false;
+// Към правилата се добавя всичко, което сайтът вече обяснява: думите от листа, атаките, уменията и магиите
+function ruleRows(R){
+  const seen=new Set(),bon=b=>b.map(([l,t])=>(l?'От '+l+'-а степен: ':'')+t+'.');
+  return[...R,
+    ['Думи от листа',[...ABOUT1,...ABOUT2].filter(x=>!seen.has(x[0])&&seen.add(x[0])).map(([t,s,id])=>[t,'',[s,...(LOCK[id]?['Как се получава: '+LOCK[id]+'.']:[])]])],
+    ['Специални атаки',Object.entries(ATTACKS).map(([n,[c,w,t]])=>[n,'117–128',['Цена: '+c+'. '+w+'.',t]])],
+    ['Специални умения',Object.entries(SPEC).map(([n,x])=>[n,'',[x.t,...bon(x.b||[])]])],
+    ['Познания',Object.entries(KNOW).map(([n,x])=>[n,'',[x.t]])],
+    ['Магии',Object.entries(SPELLS).map(([n,x])=>[n,x[0]+', ниво '+x[1],['Цел: '+x[2]+'. Разстояние: '+x[3]+'. Мана: '+x[4]+'.',x[6]]])]
+  ].map(([g,L])=>[g,L.map(r=>[...r,[r[0],...r[2],r[3]||''].join(' ').toLowerCase()].filter((x,i,a)=>i<3||i===a.length-1))]);
+}
+function drawHelp(){
+  const q=helpBox.querySelector('input').value.trim().toLowerCase(),W=q.split(/\s+/).filter(Boolean),box=helpBox.querySelector('.rl');
+  for(const b of helpBox.querySelectorAll('.tabs .act'))b.setAttribute('aria-pressed',String(!q&&b.textContent===helpTab));
+  const hit=RUL.map(([g,L])=>[g,q?L.filter(r=>W.every(w=>r[3].includes(w))).sort((a,b)=>b[0].toLowerCase().includes(q)-a[0].toLowerCase().includes(q)):g===helpTab?L:[]]).filter(x=>x[1].length),n=hit.reduce((a,x)=>a+x[1].length,0);
+  box.replaceChildren(...hit.flatMap(([g,L])=>[el('h2','',g),...L.map(([t,p,T])=>{
+    const d=el('details','',el('summary','',el('b','',t),el('small','',/^\d/.test(p)?'стр. '+p:p)),el('div','tx',...T.filter(Boolean).map(x=>x[0]==='='?el('p','fo',x.slice(1)):x[0]==='!'?el('p','si','На сайта: '+x.slice(2)):el('p','',x))));
+    if(n<4)d.open=true;return d;
+  })]),n?'':el('p','no','Няма правило с „'+q+'“. Опитайте с друга дума, например „щит“ или „умора“.'),el('p','cred','Кратки обобщения. Пълният текст е на посочената страница в „Приключение с меч и магия“, Книга първа.'));
+  box.scrollTop=0;
+}
+async function openHelp(tab){
+  if(!helpBox.hidden)return;helpFrom=document.activeElement;ctxHide();tip.hidden=true;
+  helpTab=tab||(!book.hidden?$('bookTitle').textContent==='Магии'?'Магия':'Герой и развитие':!war.hidden?'Битка':helpTab||'Основи');
+  const i=Object.assign(el('input'),{type:'search',placeholder:'Търсете: щит, умора, огнена топка',ariaLabel:'Търсене в правилата',autocomplete:'off',oninput:()=>RUL&&drawHelp()});
+  const back=act('Назад',closeHelp),T=el('div','tabs'),L=el('div','rl',el('p','no','Зарежда се…'));
+  helpBox.replaceChildren(el('header','',back,el('h1','','Правила')),el('div','find',i,T),L);helpBox.hidden=false;history.pushState({help:1},'');back.focus({preventScroll:true});
+  try{RUL=RUL||ruleRows((await import('./rules-data.js')).RULES)}catch{L.replaceChildren(el('p','no','Правилата не се заредиха. Проверете връзката с интернет и отворете пак.'));return}
+  T.replaceChildren(...RUL.map(([g])=>act(g,()=>{helpTab=g;i.value='';drawHelp()})));drawHelp();T.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+}
+function closeHelp(){if(helpBox.hidden)return;helpBox.hidden=true;if(history.state?.help){helpBack=true;history.back()}helpFrom?.focus?.({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key!=='Escape'||rolling)return;const o=!helpBox.hidden?closeHelp:!tuneBox.hidden?closeTune:null;if(o){e.stopImmediatePropagation();e.preventDefault();o()}},true);
 
 /* --- страница 2: инвентар, пари, магическа книга, бележки --- */
 const two=$('two'),K2=W/945; // измерено в пиксели от оригинала, широк 945
@@ -2194,6 +2265,90 @@ const TWO=/^(cu|ag|au|inv|sp|notes)$/;
 const page=$('page'),bar=$('bar');
 let fb=null,db=null,auth=null,uid=null,game=null,sent=null,keep=null,offs=[],goRun=0,online=true;
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+
+/* --- музика: избира я Dungeon Master, чува се при всички --- */
+const SONGS=[ // [място, [файл, име, секунди]]
+  ['Кръчма',['tavern1','Пътуващи музиканти',215],['tavern2','Весела компания',200]],
+  ['Гора',['forest1','Горско убежище',217],['forest2','Елфическа гора',205],['forest3','Птици и вятър',150]],
+  ['Дъжд',['rain','Дъжд и далечен гръм',150]],
+  ['Замък',['castle1','Кралски двор',179],['castle2','Тържествена зала',230]],
+  ['Бал',['ball1','Валс',164],['ball2','Менует',158]],
+  ['Битка',['battle1','Опасна среща',240],['battle2','Отмъщение',240],['battle3','Обсада',240],['battle4','Решителен удар',74]],
+  ['Море',['sea1','Вълни и скърцащ кораб',150],['sea2','Моряшка песен',98]],
+  ['Подземие',['cave1','Под земята',112],['cave2','Дълбокият път',217]]
+];
+const SONG={};for(const[g,...L]of SONGS)for(const[id,n,s]of L)SONG[id]={g,n,s};
+const FADE=5,HUSH='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+let AC=null,decks=[],deck=null,heardNow='',vol=store('ax16vol')??.6,quiet=store('ax16mute')===true,skew=0,tuneErr='',tuneWait=false;
+const master=()=>quiet?0:vol*vol,tnow=()=>Date.now()+skew,canPick=()=>!!game&&(game.local||game.dm);
+function setGain(d,v,t){ // плавно и може да се прекъсне по всяко време
+  d.v=v;d.g.gain.cancelScheduledValues(AC.currentTime);d.g.gain.setTargetAtTime(v,AC.currentTime,t/4);
+}
+function band(){
+  if(AC)return true;const K=window.AudioContext||window.webkitAudioContext;if(!K)return false;
+  AC=new K();const out=AC.createGain();out.gain.value=master();out.connect(AC.destination);band.out=out;
+  // три, за да не се отреже нищо, ако песента се смени два пъти бързо
+  decks=[0,1,2].map(()=>{const a=new Audio(),g=AC.createGain();a.preload='auto';g.gain.value=0;AC.createMediaElementSource(a).connect(g);g.connect(out);const d={a,g,v:0,id:'',off:0};
+    a.addEventListener('timeupdate',()=>{if(d===deck&&d.id&&a.duration>20&&a.currentTime>a.duration-FADE)spin(d.id,0)}); // краят се прелива в началото
+    a.addEventListener('ended',()=>{if(d===deck&&d.id)spin(d.id,0)});return d});
+  AC.onstatechange=()=>{if(AC.state!=='running'&&heardNow)tuneWait=true;tuneMark()};return true;
+}
+function fadeOut(d){if(!d.id)return;d.id='';setGain(d,0,FADE);clearTimeout(d.off);d.off=setTimeout(()=>{if(!d.id)d.a.pause()},FADE*1500)}
+async function spin(id,at){
+  const old=decks.filter(d=>d.id),d=decks.filter(d=>d!==deck).sort((a,b)=>(!!a.id*2+!a.a.paused)-(!!b.id*2+!b.a.paused))[0];
+  deck=d;clearTimeout(d.off);d.id=id;d.g.gain.cancelScheduledValues(AC.currentTime);d.g.gain.setValueAtTime(0,AC.currentTime);
+  d.a.src='music/'+id+'.mp3';if(at>1)d.a.addEventListener('loadedmetadata',()=>{if(d.id===id)try{d.a.currentTime=at}catch{}},{once:true});
+  try{await d.a.play()}catch(e){if(deck!==d||d.id!==id)return;if(e.name==='NotAllowedError'){tuneWait=true}else if(e.name!=='AbortError')tuneErr='Музиката не се зареди. Проверете връзката с интернет.';for(const x of old)if(x!==d)fadeOut(x);d.id='';deck=null;return tuneMark()}
+  if(deck!==d||d.id!==id)return;
+  tuneErr='';tuneWait=false;setGain(d,1,FADE);for(const x of decks)if(x!==d)fadeOut(x);tuneMark();
+}
+// „файл@кога е пусната“: всички я чуват на едно и също място
+function hear(v=''){
+  v=v||'';if(v===heardNow)return;heardNow=v;tuneErr='';playNow();tuneMark();if(!tuneBox.hidden)drawTune();
+}
+function playNow(){
+  const[id,at]=heardNow.split('@'),s=SONG[id];
+  if(!s){deck=null;if(AC)for(const d of decks)fadeOut(d);tuneWait=false;return}
+  if(!navigator.userActivation?.hasBeenActive&&!AC||!band()||AC.state!=='running'){tuneWait=true;if(AC)AC.resume().then(()=>{if(tuneWait&&AC.state==='running'){tuneWait=false;playNow()}}).catch(()=>{});return}
+  const past=Math.max(0,(tnow()-at)/1000)||0;spin(id,past<3?0:past%(s.s-FADE));
+}
+// Телефоните пускат звук чак след докосване; първото отключва и трите плейъра
+function wakeSound(){
+  if(!game)return;const fresh=!AC;if(!fresh&&!tuneWait)return;if(!band())return;
+  if(fresh)for(const d of decks)if(!d.id){d.a.src=HUSH;d.a.play().catch(()=>{})}
+  AC.resume().then(()=>{if(tuneWait||fresh&&heardNow&&!deck){tuneWait=false;playNow()}tuneMark()}).catch(()=>{});
+}
+for(const e of['pointerup','click','keydown'])addEventListener(e,wakeSound,true);
+function tuneMark(){
+  const on=!!SONG[heardNow.split('@')[0]];
+  for(const b of document.querySelectorAll('.tn')){b.classList.toggle('on',on);b.classList.toggle('wake',on&&tuneWait);b.ariaLabel=b.title=on?'Музика: '+SONG[heardNow.split('@')[0]].n+(tuneWait?', натиснете, за да я чуете':''):'Музика'}
+  const w=tuneBox.hidden?null:tuneBox.querySelector('.say');if(w)w.textContent=tuneSay();
+}
+function tuneSay(){
+  const s=SONG[heardNow.split('@')[0]],who=canPick()?'':' Музиката я избира Dungeon Master.';
+  if(tuneErr)return tuneErr;if(!s)return'Сега е тихо.'+who;
+  return(quiet?'Звукът при вас е спрян. Пусната е „':tuneWait?'Докоснете екрана, за да чуете „':'Звучи „')+s.n+'“ ('+s.g.toLowerCase()+').'+who;
+}
+async function pickSong(id,b){
+  const g=game,v=id?id+'@'+Math.round(tnow()):'';hear(v);
+  if(!g||g.local)return;
+  try{await fb.set(dbAt('games/'+g.code+'/music'),v||null)}
+  catch(e){if(game!==g)return;tuneErr=/permission/i.test(e.code||e.message)?'Чувате я само вие. За да стигне до играчите, публикувайте новите правила във Firebase.':NOPE;tuneMark()}
+}
+function drawTune(){
+  const now=heardNow.split('@')[0],r=Object.assign(el('input'),{type:'range',min:0,max:100,value:Math.round(vol*100),oninput:()=>{vol=r.value/100;quiet=false;m.textContent='Спри звука';store('ax16vol',vol);store('ax16mute',null);level()}});
+  const m=act(quiet?'Пусни звука':'Спри звука',()=>{quiet=!quiet;store('ax16mute',quiet||null);m.textContent=quiet?'Пусни звука':'Спри звука';level()}),say=el('p','say',tuneSay());say.setAttribute('role','status');
+  tuneBox.querySelector('.rl').replaceChildren(el('div','vol',say,el('label','','Сила при вас',r),m,canPick()&&now?act(game.local?'Спри музиката':'Спри музиката за всички',()=>pickSong(''),'no'):''),
+    ...(canPick()?SONGS.flatMap(([g,...L])=>[el('h2','',g),el('div','songs',...L.map(([id,n])=>{const b=act(n,()=>pickSong(id,b));b.setAttribute('aria-pressed',String(id===now));return b}))]):[]),
+    el('p','cred','Музика: Mattias Westlund, Doug Kaufman, Joseph G. Toscano, Jeremy Nicoll, Gianmarco Leone, Aleksi Aubry-Carlson (The Battle for Wesnoth, GPL 2+) и Scott Buckley (CC BY-SA 4.0). ',Object.assign(el('a','','Всички автори и лицензи'),{href:'music/README.txt',target:'_blank',rel:'noopener'}),'.'));
+}
+function level(){if(AC)band.out.gain.setTargetAtTime(master(),AC.currentTime,.08);tuneMark()}
+function openTune(){
+  if(!game)return;ctxHide();tip.hidden=true;const back=act('Назад',closeTune);
+  tuneBox.replaceChildren(el('header','',back,el('h1','','Музика')),el('div','rl'));tuneBox.hidden=false;drawTune();back.focus({preventScroll:true});
+}
+function closeTune(){tuneBox.hidden=true}
+
 const myGames=()=>store('ax16games')||[];
 const mineAt=(u,c)=>dbAt('users/'+u+(c?'/'+c:'')),signed=()=>auth?.currentUser&&!auth.currentUser.isAnonymous?auth.currentUser:null;
 const noteGame=(c,n,dm)=>{store('ax16games',[{c,n,dm},...myGames().filter(g=>g.c!==c)].slice(0,20));if(signed())fb.set(mineAt(uid,c),{n,dm,at:Date.now()}).catch(()=>{})};
@@ -2366,7 +2521,7 @@ const go=h=>{if(location.hash===h||!h&&!location.hash)route();else location.hash
 const barBtn=(t,fn,c='')=>act(t,fn,c);
 function setBar(back,title,...right){
   const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи, листовки и код'}):el('span','ttl',...title);
-  bar.replaceChildren(Object.assign(act('',back[1],'back'),{ariaLabel:back[0],innerHTML:'‹<span> '+back[0]+'</span>'}),who,...right);
+  bar.replaceChildren(Object.assign(act('',back[1],'back'),{ariaLabel:back[0],innerHTML:'‹<span> '+back[0]+'</span>'}),who,...right,aids());
 }
 const count=()=>{const L=Object.values(game.data.players||{});return[L.filter(p=>p.ready).length,L.length]};
 const diceBtn=()=>{const b=act('',askDice,'ico');b.innerHTML=ICON+'<span>Хвърли зарове</span>';return b};
@@ -2419,7 +2574,7 @@ function clear(){
   for(const f of offs)f();offs=[];clearTimeout(syncTimer);
   if(game&&(mode==='game'||game.see)&&me())fb.set(dbAt('games/'+game.code+'/players/'+uid+'/online'),false).catch(()=>{});
   if(keep){[heroes,cur]=keep;keep=null}
-  war.hidden=true;wreset();game=null;sent=null;hideBook();ctxHide();hide();tip.hidden=true;for(const f in byId)els[f].value='';
+  war.hidden=true;wreset();hear('');tuneBox.hidden=true;game=null;sent=null;hideBook();ctxHide();hide();tip.hidden=true;for(const f in byId)els[f].value='';
 }
 function setMode(m){
   mode=m;document.body.dataset.mode=m;page.hidden=m!=='home'&&m!=='dm';bar.hidden=!page.hidden;
@@ -2490,7 +2645,7 @@ function home(msg='',code='',name=''){
   drawTest();heroSeen=()=>{if(test.isConnected)drawTest()};
   const fightBox=el('section','box wide test',el('div','',el('h2','','Тестова битка'),el('p','','Пробвайте битките без други играчи. Вие управлявате и героите, и противниците.')),act('Отвори битката',()=>go('#battle')));
   const alert=msg?el('p','bad lead',msg):'';if(msg)alert.setAttribute('role','alert');
-  page.replaceChildren(el('div','in',el('h1','','Приключение с меч и магия'),el('p','lead','Играйте заедно, всеки от своя телефон или компютър.'),alert,el('div','cols',mine,join,make,who,test,fightBox,jbattles())));
+  page.replaceChildren(el('div','in',el('div','ptop',aids()),el('h1','','Приключение с меч и магия'),el('p','lead','Играйте заедно, всеки от своя телефон или компютър.'),alert,el('div','cols',mine,join,make,who,test,fightBox,jbattles())));
   // докато няма връзка със сървър, това личи веднага
   import('./firebase-config.js').then(m=>{if(m.default)return;for(const f of[join,make]){f.querySelector('button').disabled=true;f.querySelector('.bad').textContent=OFF}}).catch(()=>{});
   if(code)(ni.value?join.querySelector('button'):ni).focus();
@@ -2511,10 +2666,11 @@ function openGame(code,d,see){
   game={code,data:d};noteGame(code,d.name,false);
   keep=[heroes,cur];heroes={g:{v:{},made:0,rev:0}};cur='g';sent=null;
   const mine=game;
+  listen('.info/serverTimeOffset',n=>{skew=n||0});
   listen('.info/connected',c=>{online=!!c;if(c){const o=dbAt('games/'+code+'/players/'+uid+'/online');fb.onDisconnect(o).set(false);fb.set(o,true).catch(()=>{})}if(mode==='game')playerBar()});
   listen('games/'+code,x=>{
     if(!x?.players?.[uid]){if(game!==mine)return;const n=game.data.name;clear();forget(code);history.replaceState(null,'',location.pathname);return home(x?'Dungeon Master ви премахна от „'+n+'“.':'Играта „'+n+'“ е изтрита.')}
-    const was=me()?.ready,ph=game.data.phase;game.data=x;
+    const was=me()?.ready,ph=game.data.phase;game.data=x;hear(x.music);
     if(online&&!me().online)fb.set(dbAt('games/'+code+'/players/'+uid+'/online'),true).catch(()=>{}); // излязъл е от друго устройство, но тук още играе
     if(game.see)return x.players[game.see]?seeBar():go('#'+code);
     if(mode!=='game')return;
@@ -2550,11 +2706,12 @@ function openDm(code,d,who){
   game={code,data:d,dm:true,at:who||null,seen:old.seen||{},log:old.log||[],sheets:null,cards:{}};noteGame(code,d.name,true);
   keep=[heroes,cur];heroes={g:{v:{},made:0,rev:0}};cur='g';
   const mine=game;
+  listen('.info/serverTimeOffset',n=>{skew=n||0});
   listen('.info/connected',c=>{online=!!c;if(game===mine&&mode!=='home')drawDm()});
   listen('games/'+code,x=>{
     if(game!==mine)return;
     if(!x){const n=game.data.name;clear();forget(code);history.replaceState(null,'',location.pathname);return home('Играта „'+n+'“ е изтрита.')}
-    game.data=x;track();
+    game.data=x;hear(x.music);track();
   });
   let first=true;
   listen('sheets/'+code,x=>{if(game!==mine)return;game.sheets=x||{};track();if(first){first=false;listen('battles/'+code,b=>{if(game===mine)warData(b)},()=>{})}},()=>{});
@@ -2602,7 +2759,7 @@ function buildDm(){
   D.fight=act('Започни битка',askWar);
   D.list=el('div','cards');D.none=el('p','','Още няма играчи. Дайте им кода или връзката.');D.log=el('ul','log');
   page.replaceChildren(el('div','in',
-    el('div','top',act('‹ Начало',()=>go('')),diceBtn(),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',async()=>{await fb.remove(dbAt('battles/'+g.code)).catch(()=>{});return fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})}),'no')),
+    el('div','top',act('‹ Начало',()=>go('')),diceBtn(),aids(),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',async()=>{await fb.remove(dbAt('battles/'+g.code)).catch(()=>{});return fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})}),'no')),
     el('h1','',g.data.name),
     el('div','box code',el('div','',el('span','','Код за играчите'),el('b','',g.code.slice(0,3)+' '+g.code.slice(3))),act('Копирай връзката',async b=>{try{await navigator.clipboard.writeText(url);tipSay(b,'Връзката е копирана')}catch{tipSay(b,url)}})),
     signed()?'':el('div','line keep',el('p','grow','Тази игра се отваря като Dungeon Master само от този браузър. За достъп от друго устройство влезте с Google.'),loginBtn()),
@@ -3106,7 +3263,7 @@ function buildWar(){
   const U=wui={tk:{}};
   U.title=el('b');U.sub=el('small');U.bd=el('div','bd');U.wrap=el('div','bdw',U.bd);U.last=el('p','last');U.last.setAttribute('role','status');
   U.box=el('div','wbox');U.list=el('div','wlist');U.log=el('ul','log');
-  U.head=el('header','',Object.assign(act('‹',()=>game.local?go(''):closeWar(),'back'),{ariaLabel:game.local?'Начало':boss()?'Към играчите':'Към листовката'}),el('span','ttl',U.title,U.sub),Object.assign(act('−',()=>zoomWar(wz/1.4),'sq'),{ariaLabel:'Намали полето'}),Object.assign(act('+',()=>zoomWar(wz*1.4),'sq'),{ariaLabel:'Увеличи полето'}),diceBtn());
+  U.head=el('header','',Object.assign(act('‹',()=>game.local?go(''):closeWar(),'back'),{ariaLabel:game.local?'Начало':boss()?'Към играчите':'Към листовката'}),el('span','ttl',U.title,U.sub),Object.assign(act('−',()=>zoomWar(wz/1.4),'sq'),{ariaLabel:'Намали полето'}),Object.assign(act('+',()=>zoomWar(wz*1.4),'sq'),{ariaLabel:'Увеличи полето'}),diceBtn(),aids());
   war.replaceChildren(U.head,el('div','wmain',U.wrap,el('div','wside',U.last,U.box,U.list,jpanel(),el('h2','','Ход на битката'),U.log)));
   U.bd.onclick=e=>{if(wdrag?.moved)return;const[x,y]=wspot(e);if(x>=0)tapCell(x,y,e)};
   U.bd.oncontextmenu=e=>{e.preventDefault();const[x,y]=wspot(e);if(x<0||wdrag?.moved)return;wdrag=null;if(boss())cellMenu(x,y,e.clientX,e.clientY)};
@@ -3853,7 +4010,7 @@ function warSetup(){
     for(const[k,v]of[['4_6','wall'],['5_6','wall'],['6_6','wall'],['1_5','tree'],['10_5','tree'],['9_7','rock'],['2_8','bush'],['3_8','bush'],['8_5','chest']])o[wat('cells/'+k)]=v;
     wsend(o);
   };
-  page.replaceChildren(el('div','in',el('div','top',act('‹ Начало',()=>go(''))),el('h1','','Тестова битка'),el('p','lead','Пробвайте битките сами. Вие местите и героите, и противниците. Битката се пази само в този браузър и не променя героите ви.'),
+  page.replaceChildren(el('div','in',el('div','top',act('‹ Начало',()=>go('')),aids()),el('h1','','Тестова битка'),el('p','lead','Пробвайте битките сами. Вие местите и героите, и противниците. Битката се пази само в този браузър и не променя героите ви.'),
     el('div','cols',
       own.length?el('section','box wide',el('h2','','Кои герои участват?'),pickHero('Моите от тестовата листовка: '+own.join(', '),true),pickHero('Готови: боец, стрелец и магьосник',false)):'',
       el('section','box',el('h2','','Готова битка'),el('p','',(own.length?'Героите':'Боец, стрелец и магьосник')+' срещу двама гоблини и вълк, на поле 12 × 12 с препятствия.'),act('Пусни готовата битка',ready,'main')),

@@ -37,6 +37,10 @@
         },
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
         "at": { ".validate": "newData.isNumber()" },
+        "music": {
+          ".write": "auth != null && data.parent().child('dm').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{1,20}@[0-9]{10,16}$/)"
+        },
         "phase": {
           ".write": "data.parent().child('dm').val() === auth.uid",
           ".validate": "newData.val() === 'lobby' || newData.val() === 'play'"
