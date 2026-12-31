@@ -3406,9 +3406,10 @@ function feats(){
 const TOPS={warrior:'Воин',axe:'Воин с брадва',archer:'Стрелец',wizard:'Магьосник',druid:'Друид',assassin:'Убиец',thief:'Крадец',giant:'Гигант',goblin:'Гоблин',f_lizard:'Гущероид'};
 // Противниците с картинка (t_f_*.webp) по силует; без картинка остава силуетът
 const FTOPS=['bandit','goblin','shaman','hunter','warrior','lizard','assassin','skeleton','zombie','wolf','bear','panther','lion','raven','bat','horse','dragon','lich','fire','water','air','golem','metal'];
+// Расите, които не приличат на хора, са преди уменията: гущероид магьосник пак е гущероид
 function autoTop(){
   const L=own().filter(x=>x.k==='s').sort((a,b)=>b.g-a.g).map(x=>x.n),T={'Магьосник':'wizard','Специалист в магическа школа':'wizard','Друид':'druid','Убиец':'assassin','Крадец':'thief'},k=L.find(n=>T[n]),w=val('w1_n')||'';
-  return k?T[k]:{'Гигант':'giant','Гоблин':'goblin','Джудже':'axe','Гущероид':'f_lizard'}[race()]||(L.some(n=>/изстрел|стрелец|Точно око/.test(n))||/^(Лък|Арбалет|Прашка)/.test(w)?'archer':/^Брадва/.test(w)?'axe':/^(Жезъл|Тояга)/.test(w)?'wizard':'warrior');
+  return{'Гигант':'giant','Гоблин':'goblin','Джудже':'axe','Гущероид':'f_lizard'}[val('race')]||(k?T[k]:L.some(n=>/изстрел|стрелец|Точно око/.test(n))||/^(Лък|Арбалет|Прашка)/.test(w)?'archer':/^Брадва/.test(w)?'axe':/^(Жезъл|Тояга)/.test(w)?'wizard':'warrior');
 }
 const topOf=u=>{const s=baseOf(u);return foe(u)?FTOPS.includes(s.i)?'f_'+s.i:'':Object.hasOwn(TOPS,s.fg||'')?s.fg:''};
 // Женските портрети са p_{ключ}_w.webp; без избор решава полето „Пол“, изборът е face='w' или 'm', в битката fw=1 или 0. Фигурата на полето е една и съща
