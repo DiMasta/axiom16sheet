@@ -166,6 +166,32 @@
         },
         "$other": { ".validate": false }
       }
+    },
+    "ink": {
+      "$g": {
+        ".read": "auth != null && (root.child('games/' + $g + '/dm').val() === auth.uid || root.child('games/' + $g + '/players/' + auth.uid).exists())",
+        ".write": "auth != null && root.child('games/' + $g + '/dm').val() === auth.uid && !newData.exists()",
+        "$u": {
+          ".write": "auth != null && ((auth.uid === $u && (root.child('games/' + $g + '/dm').val() === auth.uid || root.child('games/' + $g + '/players/' + auth.uid).exists())) || (root.child('games/' + $g + '/dm').val() === auth.uid && !newData.exists()))",
+          "$s": {
+            ".write": "auth != null && root.child('games/' + $g + '/dm').val() === auth.uid && !newData.exists()",
+            ".validate": "$s.matches(/^[a-z0-9]{1,20}$/) && newData.isString() && newData.val().length <= 4000"
+          }
+        }
+      }
+    },
+    "shots": {
+      "$g": {
+        ".read": "auth != null && root.child('games/' + $g + '/dm').val() === auth.uid",
+        ".write": "auth != null && root.child('games/' + $g + '/dm').val() === auth.uid && !newData.exists()",
+        "$u": {
+          ".write": "auth != null && ((auth.uid === $u && root.child('games/' + $g + '/players/' + auth.uid).exists()) || (root.child('games/' + $g + '/dm').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['at', 'img'])",
+          "at": { ".validate": "newData.isNumber()" },
+          "img": { ".validate": "newData.isString() && newData.val().length <= 600000 && newData.val().beginsWith('data:image/jpeg;base64,')" },
+          "$other": { ".validate": false }
+        }
+      }
     }
   }
 }

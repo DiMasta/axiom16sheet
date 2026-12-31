@@ -243,7 +243,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 #war header .act{min-height:36px;padding:4px 10px;font-size:15px;flex:none}
 #war header .back{border-color:transparent;font-size:26px;line-height:1}#war header .sq{width:38px;padding:0;font-size:21px}
 #war .ico{display:flex;align-items:center;gap:7px}
-.wmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px)}
+.wmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);grid-template-rows:auto minmax(0,1fr)}.bdw{grid-column:1;grid-row:1/3}.wside{grid-column:2;grid-row:2}
 .bdw{overflow:auto;display:grid;place-content:safe center;padding:0;background:#ececec;overscroll-behavior:contain;touch-action:pan-x pan-y;min-height:0}
 .wside{overflow-y:auto;padding:12px 14px 40px;display:grid;gap:14px;align-content:start;border-left:1px solid #111}
 .wside h2{margin:0;font:24px/1.1 Neucha,cursive}.wside p{margin:0;font-size:15px;line-height:1.4}.wside .lead{font-size:17px}
@@ -326,7 +326,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 #ctx .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(400px,calc(100vw - 16px))}#ctx .pick p{grid-column:1/-1;max-width:none;padding:10px 12px 6px;font-weight:600;border-top:1px solid #c4c4c4}
 #ctx .pick .tile{display:grid;justify-items:center;align-content:start;gap:4px;min-height:74px;padding:8px 3px;border:0;font-size:12.5px;line-height:1.15;text-align:center;overflow-wrap:anywhere}#ctx .pick .tile .pic{width:34px;height:34px}#ctx .pick .full{grid-column:1/-1;min-height:44px;font-size:15px;align-content:center}#ctx .pick .full .pic{display:none}
 #ctx .off{color:#777}#ctx .pick.form{display:block;width:min(300px,calc(100vw - 16px))}.foef{display:grid;gap:8px;padding:0 12px 12px}.foef p{padding-left:0!important;border:0!important}.foef label{display:grid;grid-template-columns:1fr 110px;align-items:center;font-size:15px}.foef input{height:40px;padding:0 8px;border:1px solid #111;font:16px system-ui,sans-serif;min-width:0}#ctx .foef .act{background:#111;color:#fff;text-align:center}
-@media(max-width:820px){.wmain{grid-template-columns:minmax(0,1fr);grid-template-rows:min(100vw,56dvh) minmax(0,1fr)}.wside{border-left:0;border-top:1px solid #111;padding:10px 10px 40px}#war .ico span{display:none}}
+@media(max-width:820px){.wmain{grid-template-columns:minmax(0,1fr);grid-template-rows:min(100vw,56dvh) auto minmax(0,1fr)}.bdw{grid-row:1}.wmain .inkt{grid-column:1;grid-row:2;padding:6px 10px;border-left:0;border-top:1px solid #111;border-bottom:0}.wmain .wside{grid-column:1;grid-row:3}.wside{border-left:0;border-top:1px solid #111;padding:10px 10px 40px}#war .ico span{display:none}}
 /* профил */
 .pfs{display:inline-flex}.pfs[hidden]{display:none!important}.pf{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 12px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font:500 15px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}.pf:hover{background:#f2f6fe}.pf:disabled{opacity:.55}.pf svg{width:20px;height:20px;flex:none}
 .pf.pfon{width:44px;padding:0;border:0;border-radius:50%;background:none}.pf.pfon:hover{box-shadow:0 0 0 4px #1111111f}.pfi{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:50%;overflow:hidden;background:var(--pen);color:#fff;font:500 19px/1 system-ui,sans-serif}.pfi img{width:100%;height:100%;object-fit:cover;display:block}
@@ -345,6 +345,15 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .hps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}.own1{display:grid;gap:10px}.own1:empty{display:none}.box .hp1{display:grid;grid-template-columns:22px 56px minmax(0,1fr);gap:10px;align-items:center;min-height:68px;padding:6px 12px;background:#fff;border:1px solid #111;cursor:pointer}.hp1:has(:checked){outline:3px solid #1f5fd0;outline-offset:-2px}.hp1.off{opacity:.55;cursor:default}#page .hp1 input{width:22px;height:22px;padding:0;margin:0;accent-color:#1f5fd0}.hp1 img{width:56px;height:56px;object-fit:contain}.hp1 .plus{font:40px/1 Neucha,cursive;text-align:center}.hp1>span:last-child{display:grid;gap:2px}.hp1 b{font:20px/1.1 Neucha,cursive;overflow-wrap:anywhere}.hp1 small{font-size:13.5px;line-height:1.3;color:#333}
 .hn{margin:18px 0}.hcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}.hc{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;align-content:space-between;padding:14px;background:#ececec}.hc img{width:88px;height:88px;object-fit:contain}.hc h2{overflow-wrap:anywhere}.hc p{font-size:15px;line-height:1.4}.hc .row{grid-column:1/-1}.hc .row .main{flex:1}
 .swv{display:grid;gap:8px;padding:10px;background:#ececec}.swv b{font:21px/1.1 Neucha,cursive}.swv small{font-size:14px;color:#333}
+/* рисуване и снимки на екрана */
+.ink{position:absolute;left:var(--g);top:0;width:calc(var(--c)*var(--n));height:calc(var(--c)*var(--n));z-index:10;pointer-events:none;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ink path{stroke:var(--u);stroke-width:max(3px,calc(var(--c)*.09));vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 calc(1px*var(--p)) #fff) drop-shadow(0 0 calc(1px*var(--p)) #fff)}
+.ink .inkg{filter:drop-shadow(0 0 calc(1px*var(--p)) #8a4b00) drop-shadow(0 0 calc(3px*var(--p)) #ff9d00) drop-shadow(0 0 calc(5px*var(--p)) #ffb800)}
+.ink.on{pointer-events:all;touch-action:none;cursor:crosshair}.ink.on.rub{cursor:cell}
+.inkt{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-left:1px solid #111;border-bottom:1px solid #c4c4c4}.inkt.on{background:#fff6b8}.inkt .act{min-height:38px;padding:4px 12px;font-size:15px}.inkt [aria-pressed=true]{background:#111;color:#fff}.sw1{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:50%;border:1px solid #111;vertical-align:-2px}.inkt .main .sw1{border-color:#fff}
+.toast{position:fixed;right:16px;bottom:16px;z-index:19;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;max-width:min(460px,calc(100vw - 32px));padding:12px 14px;background:#111;color:#fff;box-shadow:0 6px 24px #0007}.toast>span{flex:1 1 150px}.toast img{height:64px;max-width:120px;object-fit:cover;object-position:top}.toast .act{min-height:40px;padding:4px 14px;background:#111;color:#fff;border-color:#fff}.toast .main{background:#fff;color:#111}
+.flash{position:fixed;inset:0;z-index:18;background:#fff;pointer-events:none;animation:flash .4s forwards}@keyframes flash{to{opacity:0}}@media(prefers-reduced-motion:reduce){.flash{display:none}}
+.shotv{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;background:#222}.shotv header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #111}.shotv header b{flex:1;min-width:0;font:22px/1.1 Neucha,cursive;overflow-wrap:anywhere}.shotv>div{flex:1;min-height:0;overflow:auto;display:grid;place-content:safe center}.shotv img{max-width:100vw;max-height:calc(100dvh - 62px);cursor:zoom-in}.shotv.big img{max-width:none;max-height:none;cursor:zoom-out}
 /* правила и музика */
 .hs{display:flex;flex:none;gap:4px}.hs .act{width:38px;min-height:36px;padding:0!important;display:grid;place-items:center;position:relative}.hs svg{width:22px;height:22px}
 #page .hs .act{width:44px;min-height:44px}
@@ -2169,6 +2178,7 @@ function ctxOpen(x,y){
   if(!locked())rows.push(['Фигура за битка',()=>ctxShow(x,y,[...Object.entries(TOPS).map(([k,n])=>[(raw('fig')===k?'✓ ':'')+n,()=>{ctxHide();put('fig',k);tipSay('name','Фигура за битка: '+n)}]),['Отказ',ctxHide]],'Как да изглежда героят на бойното поле?')]);
   if(!locked()&&mode!=='cup')rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
   if(mode==='game'&&!locked()&&myHeroes().length)rows.push(['Избери от моите герои',()=>pickHero(x,y)]);
+  if(mode==='game')rows.push(['Покажи екрана на Dungeon Master',()=>{ctxHide();showScreen()}]);
   if(mode==='test')rows.push(['Герои…',()=>ctxHeroes(x,y)]);
   ctxShow(x,y,rows);
 }
@@ -2437,7 +2447,9 @@ async function login(b){
       const c=e.code==='auth/credential-already-in-use'&&fb.GoogleAuthProvider.credentialFromError(e);if(!c)throw e;
       await moveTo(c,u.uid);clear();await fb.signInWithCredential(auth,c);
     }
-    uid=auth.currentUser.uid;clear();noteWho();linkHeroes();await shareGames().catch(()=>{});route();
+    uid=auth.currentUser.uid;clear();noteWho();linkHeroes();await shareGames().catch(()=>{});
+    // менюто може вече да е отворено: прерисуването не бива да го затваря
+    const open=!ctx.hidden&&ctxBox.className==='pfm';route();const w=whoNow(),f=[...document.querySelectorAll('.pfon')].find(x=>x.offsetWidth);if(open&&w&&f)acctMenu(f,w);
   }catch(e){
     b.disabled=false;const c=e.code||'';
     if(/popup-closed|cancelled-popup/.test(c))return;
@@ -2770,7 +2782,7 @@ function openGame(code,d,see){
     if(ph!==x.phase)tipSay(bar,'Играта започна!');
     playerBar();
   });
-  listen('sheets/'+code+'/'+uid,v=>{receive(v);if(game.see)return;if(mode!=='game'){setMode('game');playerBar();if(!see)offerHero();if(see)setTimeout(()=>{if(game===mine)seePlayer(see)},0);listen('battles/'+code,x=>{if(game===mine)warData(x)},()=>{})}else{paint();mirror()}},()=>{});
+  listen('sheets/'+code+'/'+uid,v=>{receive(v);if(game.see)return;if(mode!=='game'){setMode('game');playerBar();if(!see)offerHero();if(see)setTimeout(()=>{if(game===mine)seePlayer(see)},0);listen('battles/'+code,x=>{if(game===mine)warData(x)},()=>{});inkListen(mine)}else{paint();mirror()}},()=>{});
 }
 const hideBookNow=()=>{if(!book.hidden)closeBook()};
 
@@ -2806,7 +2818,7 @@ function openDm(code,d,who){
     game.data=x;hear(x.music);track();
   });
   let first=true;
-  listen('sheets/'+code,x=>{if(game!==mine)return;game.sheets=x||{};track();if(first){first=false;listen('battles/'+code,b=>{if(game===mine)warData(b)},()=>{})}},()=>{});
+  listen('sheets/'+code,x=>{if(game!==mine)return;game.sheets=x||{};track();if(first){first=false;listen('battles/'+code,b=>{if(game===mine)warData(b)},()=>{});inkListen(mine);shotListen(mine)}},()=>{});
 }
 function note(u,k,label,from,to){
   const L=game.log,p=game.data.players[u]?.name||'',last=L.find(x=>x.u===u);
@@ -2851,7 +2863,7 @@ function buildDm(){
   D.fight=act('Започни битка',askWar);
   D.list=el('div','cards');D.none=el('p','','Още няма играчи. Дайте им кода или връзката.');D.log=el('ul','log');
   page.replaceChildren(el('div','in',
-    el('div','top',act('‹ Начало',()=>go('')),diceBtn(),aids(),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',async()=>{await fb.remove(dbAt('battles/'+g.code)).catch(()=>{});return fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})}),'no')),
+    el('div','top',act('‹ Начало',()=>go('')),diceBtn(),aids(),act('Изтрий играта',b=>ask(b,'Играта и всички листовки в нея ще се изтрият за всички играчи. Това не може да се върне.','Да, изтрий играта',async()=>{await Promise.all(['battles/','ink/','shots/'].map(k=>fb.remove(dbAt(k+g.code)).catch(()=>{})));return fb.update(dbAt('/'),{['sheets/'+g.code]:null,['games/'+g.code]:null})}),'no')),
     el('h1','',g.data.name),
     el('div','box code',el('div','',el('span','','Код за играчите'),el('b','',g.code.slice(0,3)+' '+g.code.slice(3))),act('Копирай връзката',async b=>{try{await navigator.clipboard.writeText(url);tipSay(b,'Връзката е копирана')}catch{tipSay(b,url)}})),
     signed()?'':el('div','line keep',el('p','grow','Тази игра се отваря като Dungeon Master само от този браузър. За достъп от друго устройство влезте с Google.'),loginBtn()),
@@ -2862,9 +2874,9 @@ function dmCard(u){
   const c={},A=(...k)=>k.map(n=>c[n]=el('dd'));
   c.name=el('h3');c.hero=el('p');c.badge=el('span','badge');c.off=el('small');
   const [hp,tm,xp,tr]=A('hp','tm','xp','tr'),cell=(t,d)=>el('div','',el('dt','',t),d);
-  c.see=act('Виж листовката',()=>go('#'+game.code+'/'+u),'main');c.un=act('Отключи героя',b=>unlock(b,u));
-  c.del=act('Премахни',b=>ask(b,game.data.players[u].name+' ще излезе от играта и листовката ще се изтрие. Това не може да се върне.','Да, премахни',async()=>{if(B?.units[u])await fb.remove(dbAt('battles/'+game.code+'/units/'+u)).catch(()=>{});return fb.update(dbAt('/'),{['sheets/'+game.code+'/'+u]:null,['games/'+game.code+'/players/'+u]:null})}),'no');
-  c.box=el('article','card',el('div','head',c.name,c.badge),c.hero,el('dl','',cell('ЖТ',hp),cell('ТМ',tm),cell('Опит',xp),cell('ТР',tr)),c.off,el('div','row',c.see,c.un,c.del));
+  c.see=act('Виж листовката',()=>go('#'+game.code+'/'+u),'main');c.un=act('Отключи героя',b=>unlock(b,u));c.shot=act('',()=>shotOpen(u));
+  c.del=act('Премахни',b=>ask(b,game.data.players[u].name+' ще излезе от играта и листовката ще се изтрие. Това не може да се върне.','Да, премахни',async()=>{for(const k of['ink/','shots/'])fb.remove(dbAt(k+game.code+'/'+u)).catch(()=>{});if(B?.units[u])await fb.remove(dbAt('battles/'+game.code+'/units/'+u)).catch(()=>{});return fb.update(dbAt('/'),{['sheets/'+game.code+'/'+u]:null,['games/'+game.code+'/players/'+u]:null})}),'no');
+  c.box=el('article','card',el('div','head',c.name,c.badge),c.hero,el('dl','',cell('ЖТ',hp),cell('ТМ',tm),cell('Опит',xp),cell('ТР',tr)),c.off,el('div','row',c.see,c.shot,c.un,c.del));
   return c;
 }
 const set1=(e,t)=>{if(e.textContent!==t)e.textContent=t};
@@ -2885,7 +2897,7 @@ function drawDm(){
     set1(c.name,p.name);set1(c.badge,p.ready?'Готов ✓':'Попълва');c.badge.classList.toggle('wait',!p.ready);
     set1(c.hero,(v.name||'Герой без име')+(v.race?', '+v.race.toLowerCase():'')+', ниво '+(w('lvl')==='–'?0:w('lvl')));
     set1(c.hp,max('hp','vit'));set1(c.tm,max('tm','mana'));set1(c.xp,max('xp','next'));set1(c.tr,w('tr'));
-    set1(c.off,p.online?'':'Не е на линия');c.un.hidden=!p.ready;
+    set1(c.off,p.online?'':'Не е на линия');c.un.hidden=!p.ready;{const x=game.shots?.[u];c.shot.hidden=!shotOk(x);if(x&&!c.shot.hidden)set1(c.shot,'Екран от '+shotTime(x))}
   }
   D.log.replaceChildren(...(game.log.length?game.log.slice(0,100).map(x=>el('li','',el('time','',new Date(x.t).toLocaleTimeString('bg',{hour:'2-digit',minute:'2-digit'})),el('span','',el('b','',x.p+' '),x.k?x.label+': '+(x.from||'празно')+' → '+(x.to||'празно'):x.label))):[el('li','','Тук ще се вижда какво променят играчите.')]));
 }
@@ -3259,7 +3271,7 @@ function jpanel(){
   const i=Object.assign(el('input'),{maxLength:300,placeholder:'Какво не е наред?'});i.setAttribute('aria-label','Какво не е наред?');
   const f=el('form','row',i,Object.assign(el('button','act','Отбележи проблем'),{type:'submit'}));
   f.onsubmit=e=>{e.preventDefault();const x=i.value.trim();if(!x)return i.focus();jot('bug',{x});jsave();i.value='';i.blur();tipSay(f,'Отбелязано. Ще личи в дневника за бъгове')};
-  return el('section','jot',el('h2','','Дневник'),f,el('div','row',act('Дневник за бъг',b=>jgive(b,J,'bug')),act('Сценарий за клип',b=>jgive(b,J,'clip'))));
+  return el('section','jot',el('h2','','Дневник'),f,game.dm?'':act('Покажи екрана на Dungeon Master',showScreen),el('div','row',act('Дневник за бъг',b=>jgive(b,J,'bug')),act('Сценарий за клип',b=>jgive(b,J,'clip'))));
 }
 // Последните битки, записани на това устройство
 function jbattles(){
@@ -3382,8 +3394,8 @@ function warData(x){
   if(ended()){if(t!==wfin&&!boss()&&war.hidden)openWar();wfin=t;watchAct(x);relost();claim();return}wfin='';
   watchAct(x);relost();autoAct();think();
 }
-function wreset(){jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set();wact=null;wuntil=0;wclaim=finKey=wfin=''}
-function openWar(){if(!B)return;ctxHide();hideBookNow();document.activeElement?.blur?.();war.hidden=false;if(!wui)buildWar();drawWar();think()}
+function wreset(){if(game?.dm&&!game.local&&B)fb.remove(dbAt('ink/'+game.code)).catch(()=>{});inkReset();jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set();wact=null;wuntil=0;wclaim=finKey=wfin=''}
+function openWar(){if(!B)return;ctxHide();hideBookNow();document.activeElement?.blur?.();war.hidden=false;if(!wui)buildWar();drawWar();inkTools();think()}
 function closeWar(){war.hidden=true;if(game)game.warOff=true}
 
 /* екран */
@@ -3392,7 +3404,8 @@ function buildWar(){
   U.title=el('b');U.sub=el('small');U.bd=el('div','bd');U.wrap=el('div','bdw',U.bd);U.last=el('p','last');U.last.setAttribute('role','status');
   U.box=el('div','wbox');U.list=el('div','wlist');U.log=el('ul','log');
   U.head=el('header','',Object.assign(act('‹',()=>game.cup?(closeWar(),cupHome()):game.local?go(''):closeWar(),'back'),{ariaLabel:game.cup?'Към турнира':game.local?'Начало':boss()?'Към играчите':'Към листовката'}),el('span','ttl',U.title,U.sub),Object.assign(act('−',()=>zoomWar(wz/1.4),'sq'),{ariaLabel:'Намали полето'}),Object.assign(act('+',()=>zoomWar(wz*1.4),'sq'),{ariaLabel:'Увеличи полето'}),diceBtn(),aids(true));
-  war.replaceChildren(U.head,el('div','wmain',U.wrap,el('div','wside',U.last,U.box,U.list,jpanel(),el('h2','','Ход на битката'),U.log)));
+  U.ink=document.createElementNS('http://www.w3.org/2000/svg','svg');U.ink.setAttribute('class','ink');U.ink.setAttribute('aria-hidden','true');U.bd.append(U.ink);U.ink.onpointerdown=inkDown;U.ink.onpointermove=inkMove;U.ink.onpointerup=inkUp;U.ink.onpointercancel=inkStop;U.ink.onclick=e=>e.stopPropagation();U.ink.oncontextmenu=e=>{e.preventDefault();e.stopPropagation()};U.inkT=el('div','inkt');
+  war.replaceChildren(U.head,el('div','wmain',U.wrap,U.inkT,el('div','wside',U.last,U.box,U.list,jpanel(),el('h2','','Ход на битката'),U.log)));
   U.bd.onclick=e=>{if(wdrag?.moved)return;const[x,y]=wspot(e);if(x>=0)tapCell(x,y,e)};
   U.bd.oncontextmenu=e=>{e.preventDefault();const[x,y]=wspot(e);if(x<0||wdrag?.moved)return;wdrag=null;if(chief())cellMenu(x,y,e.clientX,e.clientY)};
   U.bd.onpointerdown=e=>{
@@ -3427,7 +3440,7 @@ function sizeWar(){
   const U=wui,w=U.wrap.clientWidth,h=U.wrap.clientHeight;if(!w)return;
   const c0=(Math.min(w,h)-24)/B.n*wz,f=Math.max(9,Math.min(15,c0*.5));
   U.g=Math.ceil(B.n>9?f*1.25+6:f+6);U.c=Math.max(8,(Math.min(w,h)-U.g-2)/B.n*wz); // мястото стига и за двуцифрен номер
-  U.bd.style.cssText=`--c:${U.c}px;--g:${U.g}px;--f:${f}px;width:${U.c*B.n+U.g}px;height:${U.c*B.n+U.g}px`;
+  U.bd.style.cssText=`--n:${B.n};--p:${1/U.c};--c:${U.c}px;--g:${U.g}px;--f:${f}px;width:${U.c*B.n+U.g}px;height:${U.c*B.n+U.g}px`;
 }
 function zoomWar(z,px,py){
   const U=wui,W=U.wrap;z=Math.max(1,Math.min(6,z));if(px===undefined){px=W.clientWidth/2;py=W.clientHeight/2}
@@ -4611,6 +4624,159 @@ async function cupSheet(){
   if(!here())return;for(const f in byId)els[f].value=val(f);paint();bar.querySelector('small').textContent='Героят в турнира, ниво '+num('lvl');
   tipSay('tr','Ниво '+num('lvl')+'! Имате '+(num('tr')||0)+' ТР за показатели, умения и магии');
 }
+
+/* рисуване върху полето: ink/{код}/{участник}/{черта} = „x,y x,y …“ в стотни от полето, затова сочи едно и също на всеки екран.
+   Не променя битката. Цветът не се записва: той е цветът на участника, а на Dungeon Master е златен */
+const ink={all:{},on:false,line:false,rub:false,now:null,past:[],els:{}},INKMAX=4000,INKKEEP=150;
+const inkMe=()=>game?.cup?'me':game?.local?'dm':uid,inkGold=u=>game?.local?u==='dm':u===game?.data?.dm,inkMine=()=>ink.all[inkMe()]||{};
+const inkDec=t=>/^[-\d, ]{3,4000}$/.test(t)?t.split(' ').map(p=>p.split(',').map(n=>+n/100)).filter(p=>p.length===2&&p.every(Number.isFinite)):[];
+function inkEnc(P){ // излишните точки по права се махат, докато се побере
+  for(let e=.025;;e*=1.6){const t=inkThin(P,e).map(p=>Math.round(p[0]*100)+','+Math.round(p[1]*100)).join(' ');if(t.length<=INKMAX||e>9)return t.slice(0,INKMAX)}
+}
+const inkGap=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=x*x+y*y,k=l?Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/l)):0;return Math.hypot(p[0]-a[0]-k*x,p[1]-a[1]-k*y)};
+function inkThin(P,e){
+  if(P.length<3)return P;const keep=new Set([0,P.length-1]),Q=[[0,P.length-1]];
+  while(Q.length){const[a,b]=Q.pop();let m=0,i=0;for(let j=a+1;j<b;j++){const d=inkGap(P[j],P[a],P[b]);if(d>m){m=d;i=j}}if(m>e){keep.add(i);Q.push([a,i],[i,b])}}
+  return P.filter((p,i)=>keep.has(i));
+}
+const inkPath=P=>P.length?'M'+P[0].join(' ')+(P.length>1?P.slice(1).map(p=>'L'+p.join(' ')).join(''):'l.001 0'):'';
+const inkEl=u=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.style.setProperty('--u',inkGold(u)?'#ffcc1a':hueOf(u));if(inkGold(u))e.setAttribute('class',"inkg");return e};
+function inkDraw(){
+  const s=wui?.ink;if(!s||!B)return;s.setAttribute('viewBox',`0 0 ${B.n} ${B.n}`);const live=ink.now?.id;
+  if(ink.els.svg!==s)ink.els={svg:s,L:{}};const L=ink.els.L,on=new Set();
+  for(const u in ink.all)for(const k in ink.all[u]){if(k===live&&u===inkMe())continue;const id=u+'/'+k,t=ink.all[u][k];on.add(id);if(L[id]?.t!==t){L[id]?.e.remove();const e=inkEl(u);e.setAttribute('d',inkPath(inkDec(String(t))));s.append(e);L[id]={t,e}}}
+  for(const id in L)if(!on.has(id)){L[id].e.remove();delete L[id]}
+  const any=on.size>0,own=Object.keys(inkMine()).length>0,T=wui.inkT;T.toggleAttribute('data-any',any);if(T.undo){T.undo.disabled=!own&&!ink.past.length;T.mine.disabled=!own;if(T.wipe)T.wipe.disabled=!any}
+}
+function inkPut(u,o){
+  const S=ink.all[u]={...ink.all[u]};for(const k in o)if(o[k]===null)delete S[k];else S[k]=o[k];
+  if(!game.local)fb.update(dbAt('ink/'+game.code+'/'+u),o).catch(()=>{if(!ink.told)tipSay(wui?.inkT||war,'Рисунката не стига до другите. Dungeon Master трябва да публикува новите правила');ink.told=true});
+  inkDraw();
+}
+// Ако правилата още не са публикувани, опитва пак, за да тръгне без презареждане
+function listenOn(g,p,fn){listen(p,fn,()=>setTimeout(()=>{if(game===g)listenOn(g,p,fn)},10000))}
+function inkListen(g){ink.told=false;listenOn(g,'ink/'+g.code,v=>{if(game===g){ink.all=v||{};inkDraw()}})}
+function inkReset(){ink.all={};ink.on=ink.line=ink.rub=false;ink.now=null;ink.past=[];clearTimeout(ink.timer);ink.timer=0}
+function inkTools(){
+  const T=wui.inkT,on=ink.on,tog=(t,k,h)=>{const b=act(t,()=>{ink[k]=!ink[k];if(ink[k])ink[k==='rub'?'line':'rub']=false;inkTools()});b.setAttribute('aria-pressed',ink[k]);b.title=h;return b};
+  wui.ink.classList.toggle('on',on);wui.ink.classList.toggle('rub',ink.rub);T.classList.toggle('on',on);T.undo=T.mine=T.wipe=null;
+  const sw=el('i','sw1');sw.style.background=inkGold(inkMe())?'#ffcc1a':hueOf(inkMe());
+  const pen=act(on?'Готово':'Рисувай',()=>{ink.on=!on;ink.rub=ink.line=false;wbrush='';wgo=waim=null;drawWar();inkTools()},on?'main':'');pen.prepend(sw);pen.title=on?'Към битката (Esc)':'Рисуване върху полето: вижда се от всички и не променя битката';
+  if(!on)return T.replaceChildren(pen),inkDraw();
+  T.undo=act('Назад',inkUndo);T.undo.title='Ctrl+Z';T.mine=act('Изтрий моите',()=>inkWipe(false));
+  if(boss()&&!game.cup)T.wipe=act('Изтрий всичко',()=>inkWipe(true),'no');
+  T.replaceChildren(pen,tog('Права','line','Права черта; на клавиатура задръжте Shift'),tog('Гума','rub','Минете през черта, за да я изтриете'),T.undo,T.mine,...(T.wipe?[T.wipe]:[]));inkDraw();
+}
+const inkAt=e=>{const r=wui.ink.getBoundingClientRect();return[Math.max(0,Math.min(B.n,(e.clientX-r.left)/r.width*B.n)),Math.max(0,Math.min(B.n,(e.clientY-r.top)/r.height*B.n))]};
+function inkDown(e){
+  e.stopPropagation();if(e.pointerType==='touch'&&!e.isPrimary)return inkStop();if(e.button||!B||ink.now)return;e.preventDefault();
+  const p=inkAt(e);wui.ink.setPointerCapture(e.pointerId);
+  if(ink.rub){ink.now={p:e.pointerId,rub:{}};return inkRub(p,p)}
+  const n=ink.now={p:e.pointerId,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),P:[p],e:inkEl(inkMe())};n.e.setAttribute('d',inkPath(n.P));wui.ink.append(n.e);
+}
+function inkMove(e){
+  const n=ink.now;if(!n||n.p!==e.pointerId)return;e.stopPropagation();
+  if(n.rub){const p=inkAt(e);inkRub(n.was||p,p);return}
+  // със Shift: права от мястото, където е натиснат, до показалеца
+  if(e.shiftKey||ink.line){n.fix??=n.P.length;n.P.length=n.fix;n.P.push(inkAt(e))}
+  else{n.fix=undefined;for(const x of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=inkAt(x),l=n.P.at(-1);if(Math.hypot(p[0]-l[0],p[1]-l[1])>.03)n.P.push(p)}}
+  n.e.setAttribute('d',inkPath(n.P));if(!game.local)ink.timer||=setTimeout(()=>{ink.timer=0;if(ink.now===n){n.sent=true;inkPut(inkMe(),{[n.id]:inkEnc(n.P)})}},160);
+}
+function inkUp(e){
+  const n=ink.now;if(!n||n.p!==e.pointerId)return;e.stopPropagation();ink.now=null;clearTimeout(ink.timer);ink.timer=0;
+  if(n.rub){if(Object.keys(n.rub).length)ink.past.push({del:n.rub});return inkDraw()}
+  n.e.remove();const o={[n.id]:inkEnc(n.P)},old=Object.keys(inkMine()).sort();for(const k of old.slice(0,Math.max(0,old.length+1-INKKEEP)))o[k]=null;
+  ink.past.push({add:n.id});inkPut(inkMe(),o);
+}
+// Вторият пръст мащабира полето, затова започнатата черта се отказва
+function inkStop(){const n=ink.now;if(!n)return;ink.now=null;clearTimeout(ink.timer);ink.timer=0;if(n.rub){if(Object.keys(n.rub).length)ink.past.push({del:n.rub});return}n.e.remove();if(n.sent)inkPut(inkMe(),{[n.id]:null});else inkDraw()}
+function inkRub(a,b){
+  ink.now.was=b;const r=Math.max(.22,9/wui.c),me=inkMe(),N=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.15));
+  for(const u in ink.all)if(u===me||boss()&&!game.cup)for(const k in ink.all[u]){
+    const P=inkDec(String(ink.all[u][k]));let hit=false;
+    for(let i=0;i<=N&&!hit;i++){const p=[a[0]+(b[0]-a[0])*i/N,a[1]+(b[1]-a[1])*i/N];hit=P.some((q,j)=>inkGap(p,P[Math.max(0,j-1)],q)<r)}
+    if(hit){if(u===me)ink.now.rub[k]=ink.all[u][k];inkPut(u,{[k]:null})}
+  }
+}
+function inkUndo(){
+  const me=inkMe();if(ink.now)return;
+  while(ink.past.length){const o=ink.past.pop();if(o.del){inkPut(me,o.del);return}if(inkMine()[o.add]){inkPut(me,{[o.add]:null});return}}
+  const k=Object.keys(inkMine()).sort().pop();if(k)inkPut(me,{[k]:null});
+}
+function inkWipe(every){
+  const me=inkMe(),own={...inkMine()};if(Object.keys(own).length)ink.past.push({del:own});
+  if(every){ink.all={};if(!game.local)fb.remove(dbAt('ink/'+game.code)).catch(()=>tipSay(wui.inkT,NOPE));inkDraw()}
+  else inkPut(me,Object.fromEntries(Object.keys(own).map(k=>[k,null])));
+}
+addEventListener('keydown',e=>{
+  if(war.hidden||!B||ended()||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.code==='KeyZ'){e.preventDefault();inkUndo()} // мястото на клавиша, за да работи и на кирилица
+  else if(e.key==='Escape'&&ink.on&&ctx.hidden&&!rolling){inkStop();ink.on=ink.rub=ink.line=false;inkTools()}
+});
+
+/* снимка на екрана до Dungeon Master (Ctrl+Shift+D): страницата сама се прерисува в картинка, без разрешение от браузъра.
+   shots/{код}/{играч} = {at, img}; пази се последната от всеки играч */
+const SHOTMAX=600000,urls=new Map();let shooting=false;
+const dataUrl=u=>{if(!urls.has(u))urls.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)})).catch(()=>{urls.delete(u);return''}));return urls.get(u)};
+async function fontCss(){
+  const L=await Promise.all([...document.querySelectorAll('link[rel=stylesheet]')].map(async l=>{try{
+    let t=await(await fetch(l.href)).text();const U=[...new Set([...t.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))],D=await Promise.all(U.map(dataUrl));U.forEach((u,i)=>{t=t.replaceAll(u,D[i])});return t}catch{return''}}));
+  return L.join('\n');
+}
+async function snapScreen(){
+  const W=innerWidth,H=innerHeight,root=document.documentElement,c=root.cloneNode(true),A=[root,...root.querySelectorAll('*')],C=[c,...c.querySelectorAll('*')],wait1=[],gone=[];
+  A.forEach((a,i)=>{
+    const x=C[i];if(/^(SCRIPT|LINK|META|IFRAME|NOSCRIPT|TITLE)$/.test(a.tagName)||a.classList.contains('nosnap')){gone.push(x);return}
+    if(a.hidden){gone.push(...x.childNodes);return}
+    if(a.tagName==='INPUT'){x.setAttribute('value',a.value);x.toggleAttribute('checked',a.checked)}else if(a.tagName==='TEXTAREA')x.textContent=a.value;else if(a.tagName==='SELECT')[...x.options].forEach((o,j)=>o.toggleAttribute('selected',j===a.selectedIndex));
+    else if(a.scrollTop||a.scrollLeft)for(const k of x.children)k.style.translate=-a.scrollLeft+'px '+-a.scrollTop+'px';
+    if(a.tagName==='IMG'){const s=a.currentSrc||a.src;x.removeAttribute('loading');x.removeAttribute('src');if(a.offsetWidth&&s&&(s.startsWith('data:')||new URL(s,location).origin===location.origin))wait1.push(dataUrl(s).then(d=>{if(d)x.setAttribute('src',d)}))}
+  });
+  for(const x of gone)x.remove();
+  const css=el('style');css.textContent=await fontCss()+'\n*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';await Promise.all(wait1);
+  c.querySelector('head').append(css);c.style.cssText=`display:block;position:relative;width:${W}px;height:${H}px;overflow:hidden;transform:translate(0)`;
+  const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(c).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')}</foreignObject></svg>`;
+  const im=new Image;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await im.decode();
+  // Safari показва картинките в нея чак след малко
+  const slow=/^((?!chrome|android|crios|firefox).)*safari/i.test(navigator.userAgent),cv=document.createElement('canvas'),g=cv.getContext('2d');
+  for(let k=Math.min(2,Math.max(1,devicePixelRatio||1),1920/Math.max(W,H)),q=.82,i=0;i<8;i++){
+    cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+    for(let j=0;j<(slow&&!i?4:1);j++){if(j)await new Promise(r=>setTimeout(r,250));g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height)}
+    const t=cv.toDataURL('image/jpeg',q);if(t.length<=SHOTMAX)return t;k*=.82;q=Math.max(.6,q-.06);
+  }
+  throw Error('голяма снимка');
+}
+function toast(kids,ms){document.querySelector('.toast')?.remove();const t=el('div','toast nosnap',...kids);t.setAttribute('role','status');document.body.append(t);if(ms)setTimeout(()=>t.remove(),ms);return t}
+async function showScreen(){
+  if(shooting||!game)return;shooting=true;const g=game;tip.hidden=true;
+  try{
+    const img=await snapScreen();if(game!==g)return;
+    if(g.dm)return shotView('Така се вижда вашият екран',img);
+    const f=el('div','flash nosnap');document.body.append(f);setTimeout(()=>f.remove(),400);
+    await fb.set(dbAt('shots/'+g.code+'/'+uid),{at:fb.serverTimestamp(),img});toast([el('span','','Екранът ви е изпратен на Dungeon Master.')],3500);
+  }catch(e){toast([el('span','',/permission/i.test(e.code||e.message||'')?'Снимката не е приета. Dungeon Master трябва да публикува новите правила.':'Снимката не се получи. Проверете връзката и опитайте пак.')],5000)}
+  finally{shooting=false}
+}
+const shotOk=x=>typeof x?.img==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.img),shotTime=x=>new Date(x.at).toLocaleTimeString('bg',{hour:'2-digit',minute:'2-digit'});
+function shotView(title,img,del){
+  document.querySelector('.shotv')?.remove();const back=document.activeElement,i=Object.assign(new Image,{src:img,alt:title}),close=()=>{v.remove();removeEventListener('keydown',key,true);back?.focus?.({preventScroll:true})};
+  const x=act('Затвори',close,'main'),v=el('div','shotv nosnap',el('header','',el('b','',title),del?act('Изтрий',()=>{close();del()},'no'):'',x),el('div','',i)),key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();close()}};
+  i.onclick=()=>v.classList.toggle('big');i.title='Натиснете за истински размер';addEventListener('keydown',key,true);document.body.append(v);x.focus({preventScroll:true});
+}
+function shotOpen(u){
+  const g=game,x=g?.shots?.[u];if(!shotOk(x))return;document.querySelector('.toast')?.remove();shotSeen(u,x.at);
+  shotView((g.data.players?.[u]?.name||'Играч')+', '+shotTime(x),x.img,()=>fb.remove(dbAt('shots/'+g.code+'/'+u)).catch(()=>tipSay(bar.hidden?page:bar,NOPE)));
+}
+const shotSeen=(u,at)=>store('ax16shots',{...store('ax16shots'),[game.code+u]:at});
+function shotListen(g){
+  g.shots={};listenOn(g,'shots/'+g.code,v=>{
+    if(game!==g)return;g.shots=v||{};drawDm();const S=store('ax16shots')||{};
+    const n=Object.entries(g.shots).filter(([u,x])=>shotOk(x)&&g.data.players?.[u]&&S[g.code+u]!==x.at&&g.told!==u+x.at).sort((a,b)=>b[1].at-a[1].at)[0];if(!n)return;
+    const[u,x]=n;g.told=u+x.at;navigator.vibrate?.(150);
+    toast([Object.assign(new Image,{src:x.img,alt:''}),el('span','',el('b','',g.data.players[u].name),' ви показва екрана си'),act('Виж',()=>shotOpen(u),'main'),act('По-късно',()=>{document.querySelector('.toast')?.remove();shotSeen(u,x.at)})]);
+  });
+}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&e.code==='KeyD'&&game){e.preventDefault();e.stopPropagation();if(!e.repeat)showScreen()}},true);
 
 addEventListener('hashchange',route);
 
