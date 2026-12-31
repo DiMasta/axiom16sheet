@@ -347,7 +347,20 @@ html:has(.one),html:has(.one) body{background:#2c0631}
 .one{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .glow4{position:fixed;z-index:2;width:0;height:0;pointer-events:none}.glow4::before{content:'';position:absolute;left:-130px;top:-130px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#fff3cf 0,#ffc14dcc 16%,#f8a51b66 38%,#f8a51b00 70%);animation:glow4 .6s ease-out both}.glow4 i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffe6a8;box-shadow:0 0 8px 2px #f8a51b;animation:spark4 .7s cubic-bezier(.1,.7,.4,1) both}
 @keyframes glow4{0%{opacity:0;transform:scale(.15)}25%{opacity:.95}to{opacity:0;transform:scale(1)}}@keyframes spark4{0%{opacity:1}70%{opacity:1}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}@media(prefers-reduced-motion:reduce){.glow4 i{display:none}.glow4::before{animation-name:calm4}}@keyframes calm4{0%,to{opacity:0}30%{opacity:.7}}
-#dice.home{background:radial-gradient(circle,#5a1262f2,#2c0631f7)}#dice.home .t{max-width:min(94vw,720px);gap:clamp(24px,7vmin,60px);--s:clamp(70px,25vmin,150px)}#dice.home .throw{filter:drop-shadow(0 10px 16px #0009)}#dice.home #sum{color:#f8a51b}#dice.home #sum small{color:#fff}#dice.home.gold .throw{filter:drop-shadow(0 0 18px #ffc14d)}
+/* заровете в началото: само те, оранжеви с лилави точки; изправено 1 + 2, легнало 3 на ред */
+#dice.home{background:radial-gradient(circle,#4a0e5466,#2c063185)}#dice.home .t{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;justify-items:center;max-width:none;gap:calc(var(--s)*.34);--s:min(31vw,21vh)}#dice.home .throw{perspective:calc(var(--s)*6);filter:drop-shadow(0 10px 14px #1a031dcc)}#dice.home .throw:first-child{grid-column:span 2}
+@media(orientation:landscape){#dice.home .t{grid-template-columns:repeat(3,auto);--s:min(20vw,42vh)}#dice.home .throw:first-child{grid-column:auto}}
+#dice.home .cube i{background:radial-gradient(circle at 35% 28%,#ffd27a,#f8a51b 45%,#e27d08);border:calc(var(--s)*.035) solid #4a0e54}#dice.home .cube b{background:radial-gradient(circle at 40% 35%,#7a1f88,#3a0843 70%)}
+#dice.home #sum{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+/* три еднакви: колкото по-голямо е числото, толкова повече блясък (--n от 2 до 6); 1 1 1 е провал */
+#dice:not(.home) .fx4{display:none}.fx4{position:absolute;inset:0;overflow:hidden;pointer-events:none}canvas.fx4{z-index:2;width:100%;height:100%}
+.fx4 i{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;border-radius:50%;opacity:calc((var(--n) - 1)*.17);background:repeating-conic-gradient(#ffc14d00 0 7deg,#ffc14daa 11deg,#ffc14d00 15deg);mask:radial-gradient(#000,#000a 20%,#0000 calc(var(--n)*11%));-webkit-mask:radial-gradient(#000,#000a 20%,#0000 calc(var(--n)*11%));animation:rays4 40s linear infinite}.fx4 i+i{animation-duration:26s;animation-direction:reverse;background:repeating-conic-gradient(#fff3cf00 0 12deg,#fff3cf88 16deg,#fff3cf00 20deg)}@keyframes rays4{to{transform:rotate(1turn)}}
+.fx4 b{position:absolute;inset:0;background:radial-gradient(circle,#fff,#ffd27a 60%,#f8a51b);opacity:0;animation:flash4 .7s ease-out}@keyframes flash4{0%{opacity:calc((var(--n) - 3)*.3)}to{opacity:0}}
+#dice.home.gold .throw{filter:drop-shadow(0 0 calc(var(--n)*5px) #ffc14d) drop-shadow(0 8px 10px #1a031d99);animation:win4 calc(.45s + var(--n)*.07s) cubic-bezier(.3,.7,.4,1) both;animation-delay:calc(var(--i)*.09s)}@keyframes win4{0%,to{transform:none}45%{transform:translateY(calc(var(--n)*var(--s)*-.05)) scale(calc(1 + var(--n)*.03))}}
+#dice.home.w6 .throw{animation:win6 1.5s cubic-bezier(.35,.6,.35,1) both,float6 2.4s 1.7s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.13s),calc(1.6s + var(--i)*.4s)}@keyframes win6{0%{transform:none}35%{transform:translateY(calc(var(--s)*-.45)) scale(1.18) rotate(180deg)}70%{transform:scale(1.1) rotate(360deg)}to{transform:rotate(360deg)}}@keyframes float6{to{transform:translateY(calc(var(--s)*-.07)) scale(1.05)}}
+#dice.home.dark{background:radial-gradient(circle,#2a0310a6,#0b0208e0);animation:shake4 .5s linear}@keyframes shake4{0%,to{transform:none}15%{transform:translate(-12px,5px)}30%{transform:translate(11px,-6px)}45%{transform:translate(-8px,-4px)}60%{transform:translate(7px,4px)}80%{transform:translate(-4px,2px)}}
+#dice.home.dark .cube i{background:radial-gradient(circle at 35% 28%,#6b5560,#3b2a35 60%,#251922);border-color:#120a10}#dice.home.dark .cube b{background:#ff3b30;box-shadow:0 0 calc(var(--s)*.12) #ff3b30}#dice.home.dark .throw{animation:lose4 .8s cubic-bezier(.5,0,.8,.6) both;animation-delay:calc(var(--i)*.12s)}@keyframes lose4{to{transform:translateY(calc(var(--s)*.1)) rotate(calc(var(--i)*17deg - 15deg))}}
+@media(prefers-reduced-motion:reduce){#dice.home,#dice.home .throw,.fx4 i,.fx4 b{animation:none!important}}
 /* профилът е вграден в горния десен ъгъл на рамката */
 .medal{position:fixed;right:0;top:0;z-index:1;width:140px;height:140px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%23f2a21c' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='126' cy='14' r='10' fill='%23490e4f' stroke='none'/%3E%3Ccircle cx='106' cy='34' r='31' fill='%234a0e50' stroke='none'/%3E%3Ccircle cx='106' cy='34' r='29' stroke-width='3'/%3E%3Ccircle cx='106' cy='34' r='25' stroke-width='1.3'/%3E%3Cpath d='M77 25C67 20 60 22 54 27S41 35 39 28s8-9 10-3-4 6-5 3M66 21c-2-5-9-5-12-1 4 2 8 3 12 1'/%3E%3Cg transform='matrix%280 -1 -1 0 140 140%29'%3E%3Cpath d='M77 25C67 20 60 22 54 27S41 35 39 28s8-9 10-3-4 6-5 3M66 21c-2-5-9-5-12-1 4 2 8 3 12 1'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}.medal .pfs{position:absolute;right:12px;top:12px;pointer-events:auto}.medal .pfi{width:44px;height:44px}.medal .pf.pfon:hover{box-shadow:0 0 0 3px #f8a51b}
 .g4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);max-height:900px;width:100%;max-width:1080px;margin:0 auto;gap:12px;min-height:0}
@@ -2065,7 +2078,7 @@ async function roll(k,R=ROLLS[k]){
   const sum=vals.reduce((a,b)=>a+b,0),[main,note]=R.done(sum,vals),small=document.createElement('small');
   small.textContent=(vals.length>1?vals.join(' + ')+' = '+sum:'')+(note?(vals.length>1?'. ':'')+note:'');
   jot('roll',{d:vals,x:[main,note].filter(Boolean).join('. ')});
-  if(R.au&&vals[0]===vals[1]&&vals[1]===vals[2])box.classList.add(vals[0]>1?'gold':'dark');
+  if(R.au&&vals[0]===vals[1]&&vals[1]===vals[2]){box.classList.add(vals[0]>1?'gold':'dark');R.fx?.(vals[0])}
   $('sum').replaceChildren(main,small);paint();
   await new Promise(ok=>{me.skip=ok;if(!R.hold)setTimeout(ok,wquick?1000:2600)});
   box.hidden=true;rolling=null;
@@ -2735,7 +2748,45 @@ function glowAt(x,y){
   page.append(g);setTimeout(()=>g.remove(),750);
 }
 // Надписът „Аксиом16“: три зара за удоволствие, не се записват никъде
-const homeDice=()=>{navigator.vibrate?.(12);roll('',{n:()=>3,on:()=>true,hold:true,au:true,look:'home',done:sum=>[String(sum)]})};
+const homeDice=()=>{navigator.vibrate?.(12);document.querySelectorAll('.fx4').forEach(e=>e.remove());roll('',{n:()=>3,on:()=>true,hold:true,au:true,look:'home',fx:homeFx,done:(sum,v)=>[String(sum),v[0]===v[1]&&v[1]===v[2]?'Автоматичен '+(v[0]>1?'успех '+v[0]:'неуспех'):'']})};
+// Три еднакви в началото: n от 2 до 6 е все по-пищен успех, 1 е провал
+function homeFx(n){
+  const box=$('dice'),D=[...box.querySelectorAll('.throw')],win=n>1,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  box.style.setProperty('--n',n);D.forEach((e,i)=>e.style.setProperty('--i',i));if(n===6)box.classList.add('w6');
+  if(win){const g=el('div','fx4');for(let i=0;i<(n===6?2:n>2?1:0);i++)g.append(el('i'));if(n>3&&!calm)g.append(el('b'));box.append(g)}
+  navigator.vibrate?.(n===6?[60,40,60,40,60,40,260]:win?20*n:[120,60,200]);if(calm)return;
+  const c=el('canvas','fx4'),q=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight,k=Math.min(W,H)/400,x=c.getContext('2d'),P=[],R=[],Q=[],rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+  c.width=W*q;c.height=H*q;box.append(c);
+  const GOLD=['#fff3cf','#ffc14d','#f8a51b','#ff7468'],ALL=[...GOLD,'#c46bff','#7fd4ff','#ffffff'],mid=D.map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+  const burst=(X,Y,N,v,col,o={})=>{for(let i=0;i<N;i++){const a=rnd(0,Math.PI*2),w=v*Math.sqrt(Math.random())*k;P.push({x:X,y:Y,u:Math.cos(a)*w,v:Math.sin(a)*w,g:170*k,r:rnd(1.6,3.4)*k,l:0,m:rnd(.7,1.4),c:pick(col),...o})}};
+  const drop=big=>P.push({x:rnd(0,W),y:-20,u:rnd(-20,20),v:rnd(90,190)*k,g:30,r:rnd(4,big?10:7)*k,l:0,m:6,c:pick(GOLD),d:1,a:rnd(0,6)}),rocket=()=>{const X=rnd(.1,.9)*W,Y=rnd(.08,.6)*H,col=n===6?[pick(ALL),pick(ALL),'#fff3cf']:GOLD;R.push({x:X,y:Y,l:0,m:.5,s:90*k});burst(X,Y,n===6?70:42,n===6?330:240,col)};
+  if(win){
+    mid.forEach(([X,Y],i)=>Q.push([i*.09,()=>burst(X,Y,8+n*8,120+n*55,GOLD)]));
+    for(let i=0;i<n-1;i++)Q.push([i*.16,()=>R.push({x:W/2,y:H/2,l:0,m:.9,s:(.25+n*.13)*Math.max(W,H)})]);
+    for(let i=0;i<[0,0,0,0,3,8,30][n];i++)Q.push([.5+i*(n===6?.24:.3),rocket]);
+    if(n>4)for(let i=0;i<(n===6?170:45);i++)Q.push([.4+i*(n===6?.05:.06),()=>drop(n===6)]);
+  }else{
+    mid.forEach(([X,Y])=>Q.push([.1,()=>burst(X,Y,16,190,['#ff3b30','#7a1420','#3b2a35'])]));
+    for(let i=0;i<60;i++)Q.push([i*.06,()=>{const m=pick(mid);P.push({x:m[0]+rnd(-40,40)*k,y:m[1],u:rnd(-14,14),v:rnd(-70,-30)*k,g:-12,r:rnd(9,24)*k,l:0,m:rnd(1.4,2.6),c:'#1a1016',s:1})}]);
+  }
+  let t0=0,last=0;
+  const tick=now=>{
+    if(!c.isConnected||box.hidden)return c.remove();
+    t0||=last=now;const dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
+    for(let i=Q.length;i--;)if(Q[i][0]<=t)Q.splice(i,1)[0][1]();
+    x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,W,H);
+    for(let i=R.length;i--;){const o=R[i];o.l+=dt;const f=o.l/o.m;if(f>=1){R.splice(i,1);continue}x.globalAlpha=(1-f)*.8;x.strokeStyle='#ffd27a';x.lineWidth=(1-f)*9*k+1;x.beginPath();x.arc(o.x,o.y,o.s*(1-(1-f)**3),0,7);x.stroke()}
+    for(let i=P.length;i--;){
+      const o=P[i];o.l+=dt;if(o.l>=o.m||o.y>H+30){P.splice(i,1);continue}
+      const f=o.l/o.m,z=o.d||o.s?1:Math.exp(-1.6*dt);o.u*=z;o.v=o.v*z+o.g*dt;o.x+=o.u*dt;o.y+=o.v*dt;x.fillStyle=o.c;
+      if(o.d){x.globalAlpha=.95;const w=o.r*Math.abs(Math.cos(o.a+o.l*4))+.6;x.beginPath();x.moveTo(o.x,o.y-o.r);x.lineTo(o.x+w,o.y);x.lineTo(o.x,o.y+o.r);x.lineTo(o.x-w,o.y);x.fill();continue}
+      x.globalAlpha=o.s?Math.sin(f*Math.PI)*.4:1-f*f;x.beginPath();x.arc(o.x,o.y,o.s?o.r*(1+f):o.r,0,7);x.fill();
+      if(!o.s){x.globalAlpha*=.4;x.strokeStyle=o.c;x.lineWidth=o.r;x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x-o.u*.07,o.y-o.v*.07);x.stroke()}
+    }
+    if(P.length||R.length||Q.length)requestAnimationFrame(tick);else c.remove();
+  };
+  requestAnimationFrame(tick);
+}
 // Плочките в началото: видимо натискане, после страницата
 function pressable(a){
   const at=e=>{const r=a.getBoundingClientRect();if(e.clientX||e.clientY){a.style.setProperty('--x',e.clientX-r.left+'px');a.style.setProperty('--y',e.clientY-r.top+'px')}},off=()=>a.classList.remove('press');
@@ -2754,7 +2805,7 @@ function home(msg='',code='',name=''){
   // без профил първо се влиза; ако сървърът е недостъпен, сайтът се отваря и така
   const ax=act('Аксиом16',homeDice);ax.className='';ax.title='Хвърли три зара';ax.ariaLabel='Аксиом16: хвърли три зара';
   const box=el('div','in one'),draw=open=>{
-    const w=whoNow(),main=w||open?el('nav','g4',tile('heroes','Герои','33%'),tile('games','Игри','28%'),tile('arena','Турнир','10%'),tile('battle','Тестова битка','30%')):
+    const w=whoNow(),main=w||open?el('nav','g4',tile('heroes','Герои','33%'),tile('games','Игри','28%'),tile('arena','Турнир','10%'),tile('battle','Битка','30%')):
       el('section','in1',el('div','pic1',pic('heroes','35%')),el('p','','Влезте с Google. Героите и игрите ви ще са с вас на всяко устройство.'),el('div','',acct(),el('i','','Свързване…')));
     box.replaceChildren(...(w?[el('div','medal',acct())]:[]),el('div','ttl',el('h1','','Приключение ',el('span','','с меч и магия')),alert),main,el('p','foot4','Ролева игра по система ',ax));
     return!!w||!!open};
@@ -3323,7 +3374,7 @@ function jbattles(){
   const box=el('section','box wide jl');
   const draw=()=>{
     if(J)jsave();const L=jlist().map(a=>store(JKEY+a)).filter(x=>x?.e&&x.start);box.hidden=!L.length;
-    box.replaceChildren(el('h2','','Дневници на битките'),...L.map(x=>{const r=x.now['turn/r']||0;return el('div','jr',el('div','',el('b','',(x.test?'Тестова битка':'Битка')+', '+new Date(x.at).toLocaleString('bg',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})),el('small','',(r?r+(r===1?' рунд':' рунда'):'не е започнала')+', '+(Object.values(jnames(x)).join(', ')||'без участници'))),
+    box.replaceChildren(el('h2','','Дневници на битките'),...L.map(x=>{const r=x.now['turn/r']||0;return el('div','jr',el('div','',el('b','','Битка'+', '+new Date(x.at).toLocaleString('bg',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})),el('small','',(r?r+(r===1?' рунд':' рунда'):'не е започнала')+', '+(Object.values(jnames(x)).join(', ')||'без участници'))),
       el('div','row',act('Дневник за бъг',b=>jgive(b,x,'bug')),act('Сценарий за клип',b=>jgive(b,x,'clip')),act('Изтрий',b=>ask(b,'Дневникът на тази битка ще се изтрие от това устройство.','Да, изтрий',async()=>{if(J?.at===x.at)J=null;localStorage.removeItem(JKEY+x.at);draw()}),'no')))}));
   };draw();return box;
 }
@@ -3498,7 +3549,7 @@ function drawWar(){
   if(!B||!wui)return;war.classList.toggle('over',ended());if(ended())return drawFin();if(finKey){finKey='';wui.fin?.remove();wui.fin=null}const U=wui,fight=B.ph==='fight',t=B.turn;
   sizeWar();U.bd.dataset.th=B.th||'';
   set1(U.title,B.ph==='prep'?'Подготовка на полето':B.ph==='place'?'Разположете се':'Рунд '+t.r+(t.p===2?', финална фаза':''));
-  set1(U.sub,!online&&!game.local?'Няма връзка…':fight?(B.th?CUPMAPS[B.th][0]+', на ход: ':'На ход: ')+(B.units[t.id]?wname(t.id):'–'):B.ph==='prep'?game.local?'Тестова битка, само на това устройство':'Играчите още не го виждат':'Полето е '+B.n+' × '+B.n+', по 2 метра');
+  set1(U.sub,!online&&!game.local?'Няма връзка…':fight?(B.th?CUPMAPS[B.th][0]+', на ход: ':'На ход: ')+(B.units[t.id]?wname(t.id):'–'):B.ph==='prep'?game.local?'Битка, само на това устройство':'Играчите още не го виждат':'Полето е '+B.n+' × '+B.n+', по 2 метра');
   const base=[],go=reachNow(),shots=targetsNow();
   for(let i=0;i<B.n;i++){const a=el('i','lx',LET[i]),b=el('i','ly',String(B.n-i));a.style.left=`calc(var(--c)*${i} + var(--g))`;b.style.top=`calc(var(--c)*${i})`;base.push(a,b)}
   for(const k in B.cells||{}){const[x,y]=k.split('_').map(Number),L=LAND[B.cells[k]];if(!L)continue;const c=el('div','ld '+B.cells[k],L[1]?svgOf(L[1]):'');c.title=L[0]+' '+cellName(x,y);put2(c,x,y);base.push(c)}
@@ -4291,7 +4342,7 @@ const SAMPLE={
 };
 function testWar(){
   let T=store('ax16war');if(!T?.sheets?.test||!T.players)T={sheets:{test:{}},players:{},battles:{}};T.battles??={};
-  game={code:'test',dm:true,local:T,data:{name:'Тестова битка',players:T.players},sheets:copy(T.sheets.test)};
+  game={code:'test',dm:true,local:T,data:{name:'Битка',players:T.players},sheets:copy(T.sheets.test)};
   warSetup();if(T.battles.test){warData(copy(T.battles.test));openWar()}
 }
 // Участват копия на избраните герои
@@ -4317,7 +4368,7 @@ function warSetup(){
     for(const[k,v]of[['4_6','wall'],['5_6','wall'],['6_6','wall'],['1_5','tree'],['10_5','tree'],['9_7','rock'],['2_8','bush'],['3_8','bush'],['8_5','chest']])o[wat('cells/'+k)]=v;
     wsend(o);
   };
-  page.replaceChildren(el('div','in',el('div','top',act('‹ Начало',()=>go('')),aids()),el('h1','','Тестова битка'),el('p','lead','Пробвайте битките сами. Вие местите и героите, и противниците. Битката се пази само в този браузър и не променя героите ви.'),
+  page.replaceChildren(el('div','in',el('div','top',act('‹ Начало',()=>go('')),aids()),el('h1','','Битка'),el('p','lead','Пробвайте битките сами. Вие местите и героите, и противниците. Битката се пази само в този браузър и не променя героите ви.'),
     el('div','cols',
       el('section','box wide',el('h2','','Кои герои участват?'),box,el('div','row',act('+ Нов герой',newHero))),
       el('section','box',el('h2','','Готова битка'),el('p','','Избраните герои срещу двама гоблини и вълк, на поле 12 × 12 с препятствия.'),act('Пусни готовата битка',ready,'main')),
@@ -4423,7 +4474,7 @@ function drawFin(){
     if(edit&&!d.it.length)R.append(el('p','','Няма плячка: '+(d.by==='l'?'противниците не са победени.':'победените не носят нищо.')));
   }
   kids.push(R);
-  const close=x=>ask(x,wait.length&&!game.local?'Още не са прибрали наградите си: '+wait.map(wname).join(', ')+'. Ако затворите битката сега, ще ги загубят.':game.local?'Тестовата битка ще се изтрие. Героите ви не са променени.':'Полето ще се затвори за всички. Раните и наградите остават в листовките.','Да, затвори битката',()=>wput({[wat()]:null}));
+  const close=x=>ask(x,wait.length&&!game.local?'Още не са прибрали наградите си: '+wait.map(wname).join(', ')+'. Ако затворите битката сега, ще ги загубят.':game.local?'Битката ще се изтрие. Героите ви не са променени.':'Полето ще се затвори за всички. Раните и наградите остават в листовките.','Да, затвори битката',()=>wput({[wat()]:null}));
   if(game.cup)kids.push(el('div','row',act('Към турнира',()=>cupClose(),'main'),d.by==='w'?'':act('Опитай пак, на друг терен',x=>cupClose(x))));
   else kids.push(el('div','row',...(b?edit?[A.length?act('Раздай наградите',x=>saveFin({...d,g:1},x),'main'):'',act('Продължи битката',resume),act('Затвори битката',close,'no')]:[act('Затвори битката',close,wait.length?'no':'main')]:[act('Към листовката',closeWar,'main')]).filter(Boolean)));
   wui.fin.replaceChildren(el('div','fi',...kids));wui.fin.classList.toggle('new',first);if(!first)wui.fin.scrollTop=top;
