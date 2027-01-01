@@ -3488,7 +3488,7 @@ function armsNow(){
 // Умения, които битката ползва: ds „Двоен изстрел“, ms „Майстор стрелец“ (степени), vo „Войн“ от 7-ма
 function feats(){
   const g=n=>own().find(x=>x.k==='s'&&x.n===n)?.g,su={},d=g('Двоен изстрел'),m=g('Майстор стрелец');
-  if(d!==undefined)su.ds=d;if(m!==undefined)su.ms=m;if(g('Войн')>=7)su.vo=1;{const b=g('Убиец'),w=g('Бой с две оръжия');if(b!==undefined){su.ub=b;su.pr=num('sneak')||0}if(w!==undefined)su.dw=w}return Object.keys(su).length?{su}:{};
+  if(d!==undefined)su.ds=d;if(m!==undefined)su.ms=m;if(g('Войн')>=7)su.vo=1;{const q=g('Поток от изстрели');if(q!==undefined)su.po=q}{const b=g('Убиец'),w=g('Бой с две оръжия');if(b!==undefined){su.ub=b;su.pr=num('sneak')||0}if(w!==undefined)su.dw=w}return Object.keys(su).length?{su}:{};
 }
 // Фигури, гледани отгоре (img/t_*.webp, главата е нагоре); без избор се познават по уменията, расата и оръжието
 const TOPS={warrior:'Воин',axe:'Воин с брадва',archer:'Стрелец',wizard:'Магьосник',druid:'Друид',assassin:'Убиец',thief:'Крадец',giant:'Гигант',goblin:'Гоблин',f_lizard:'Гущероид'};
@@ -3536,9 +3536,10 @@ function shotDice(n,d,m){
 }
 function heroStats(v,name){
   return peek(v,()=>{
-    const N=k=>num(k)||0,a=[];
+    const N=k=>num(k)||0,a=[],bn={'Ръка':N('un_b'),'Крак':N('un_b')};
     for(const i of[1,2,3]){
       const n=val('w'+i+'_n'),w=gun(i),at=num('w'+i+'_at');if(!n||isNaN(at))continue;
+      if(w)bn[n]=(w[6]?N('sh_b'):meleeB())+withArm(n,'at');
       const d=val('w'+i+'_d')||calc('w'+i+'_d'),far=!!w?.[6],two=/двуръч|дърварска|алебарда|пика|тояга/i.test(n);let p;
       if(/аму/.test(d)){p=shotDice(n,d)}
       else{const m=d.match(/(\d+)(?:\+(\d+))?\s*зара?\)?\s*([+-]\s*\d+)?/);p=m?(+m[1]+ +(m[2]||0))+(m[3]||'').replace(/\s/g,''):'1'}
@@ -3549,7 +3550,7 @@ function heroStats(v,name){
     }
     a.push(['Ръка',N('un_h'),'1',5,2,0,'т',9],['Крак',N('un_l'),'1+3',6,2,0,'т',9]);
     const ab=val('body_ab')||calc('body_ab'),div=ab==='100%'?999:+(ab.match(/\d/)||[1])[0];
-    return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),in:N('in'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),iz:N('iz'),tu:N('tu'),tn:N('tn'),end:N('end'),ar:armsNow(),...feats(),...(isW(heroes[cur].v)?{fw:1}:{}),...(raceOf(heroes[cur].v)?{rc:raceOf(heroes[cur].v)}:{}),fg:figOf(heroes[cur].v)||autoTop(),a};
+    return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),in:N('in'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),iz:N('iz'),tu:N('tu'),tn:N('tn'),end:N('end'),bn,ar:armsNow(),...feats(),...(isW(heroes[cur].v)?{fw:1}:{}),...(raceOf(heroes[cur].v)?{rc:raceOf(heroes[cur].v)}:{}),fg:figOf(heroes[cur].v)||autoTop(),a};
   })||null;
 }
 function heroUnit(v,p){
@@ -3565,7 +3566,7 @@ function mirror(){
     const v={...heroes.g.v},o={};
     for(const k in now.q||{}){const c=peek(v,()=>num(k))||0;v[k]=String(Math.max(0,c+now.q[k]));o['sheets/'+game.code+'/'+uid+'/'+k]=v[k]}
     const h=heroUnit(v,me()?.name||'');if(!h)return;
-    {const S=JSON.parse(h.s);for(const k of['ss','ur','am','w','w2','ps','fa','won'])if(now[k]||now[k]!==undefined&&/^(w2|fa)$/.test(k))S[k]=now[k];if(PICKFACE){const f=now.fc?now.fg+(now.fw===1?'_w':now.fw===0?'_m':''):store('ax16fig')?.[game.code],k=f?.replace(/_[wm]$/,'');if(k&&Object.hasOwn(TOPS,k)){S.fg=k;S.fc=1;if(k!==f)S.fw=+f.endsWith('_w')}}h.s=JSON.stringify(S)}
+    {const S=JSON.parse(h.s);for(const k of['ss','ur','am','pt','w','w2','ps','fa','won'])if(now[k]||now[k]!==undefined&&/^(w2|fa)$/.test(k))S[k]=now[k];if(PICKFACE){const f=now.fc?now.fg+(now.fw===1?'_w':now.fw===0?'_m':''):store('ax16fig')?.[game.code],k=f?.replace(/_[wm]$/,'');if(k&&Object.hasOwn(TOPS,k)){S.fg=k;S.fc=1;if(k!==f)S.fw=+f.endsWith('_w')}}h.s=JSON.stringify(S)}
     for(const k of['s','hp','vs','tm'])if(h[k]!==x[k])o[wat('units/'+uid+'/'+k)]=h[k];
     if(Object.keys(o).length)wput(o).catch(()=>{});
   },400);
@@ -3719,7 +3720,7 @@ function drawList(){
     const c=el('article','uc'+(fight&&B.turn.id===u?' now':'')+(down(u)?' down':''),head,fxList(u));c.dataset.u=u;c.style.setProperty('--u',hueOf(u));
     if(open){
       const F1=[['Реакция',s.re],['МЗ',s.mz||0],s.ma?['МА',s.ma]:0,['Сила',s.si],['Ниво',s.lvl||0]].filter(Boolean);
-      c.append(body1(u),handRow(u),topRow(u),facts(F1),el('ul','',...s.a.map(a=>el('li','',a[0]+': АТ '+a[1]+', '+diceT(a[2])+(a[7]&&s.bd?' + БЩ '+DMG(s.si,a[7],dice3(a[2])[0]):'')+', '+a[3]+' ТД, обсег '+String(a[4]).replace('.',',')+' м'))),(M=>M.length?el('ul','sp',...M.map(m=>el('li','','„'+m.n+'“: '+(m.bad||'МА '+m.ma+', '+m.m+' ТМ'+keepText(m)+', '+m.td+' ТД'+(powerOf(m)?', '+powerOf(m):''))))):'')(foe(u)||boss()||u===uid?bookOfU(u):[]),span(x)>1?el('p','note','Заема '+span(x)+' × '+span(x)+' полета.'):'',s.t?el('p','note',s.t):'');
+      c.append(body1(u),handRow(u),topRow(u),facts(F1),el('ul','',...s.a.map(a=>el('li','',a[0]+': '+atText(u,a)+', '+diceT(a[2])+(a[7]&&s.bd?' + БЩ '+DMG(s.si,a[7],dice3(a[2])[0]):'')+', '+a[3]+' ТД, обсег '+String(a[4]).replace('.',',')+' м'))),(M=>M.length?el('ul','sp',...M.map(m=>el('li','','„'+m.n+'“: '+(m.bad||'МА '+m.ma+', '+m.m+' ТМ'+keepText(m)+', '+m.td+' ТД'+(powerOf(m)?', '+powerOf(m):''))))):'')(foe(u)||boss()||u===uid?bookOfU(u):[]),span(x)>1?el('p','note','Заема '+span(x)+' × '+span(x)+' полета.'):'',s.t?el('p','note',s.t):'');
       if(!foe(u)&&u!==uid&&!game.local&&game.data.players?.[u])c.append(el('div','tls',act('Виж листовката',()=>{closeWar();go('#'+game.code+'/'+u)})));
       if(chief())c.append(tools(u));
     }
@@ -3864,7 +3865,7 @@ function reachOf(id,max){
   return D;
 }
 function walk(b){
-  const go=reachNow(),g=go?.[wgo];if(!g?.ok)return;const u=B.turn.id,[x,y]=wgo.split('_').map(Number),o={[wat('units/'+u+'/x')]:x,[wat('units/'+u+'/y')]:y};
+  const go=reachNow(),g=go?.[wgo];if(!g?.ok)return;const u=B.turn.id,[x,y]=wgo.split('_').map(Number),o={[wat('units/'+u+'/x')]:x,[wat('units/'+u+'/y')]:y};if(baseOf(u).pt)sEdit(o,u,S=>{delete S.pt});
   {const[a,b]=(g.p||wgo).split('_').map(Number),me=reachAs(u,wgo),v=units().find(v=>v!==u&&!down(v)&&foe(v)!==foe(u)&&metres(me,B.units[v])<=3&&v===nearFoe(me,foe(u)));
     if(v)turnTo(o,u,...way(me,B.units[v]));else turnTo(o,u,x-a,y-b)}
   spend(o,u,g.c);wlog(o,wname(u)+' отива на '+cellName(x,y)+' за '+g.c+' ТД.');wgo=null;wsend(o,b);
@@ -3959,36 +3960,47 @@ function cover1(a,b){
 }
 // Може ли този удар да се нанесе: колко ТД струва и какво трябва да се хвърли
 // how: '' с оръжието в ръка, 'draw' вади и удря, 'two' две стрели наведнъж, 'off' само с другата ръка, 'dual' с двете (виж pairShot)
+// „Поток от изстрели“ (Специални умения, стр. 31): всеки следващ изстрел е с 1 ТД по-бърз, СУ/2 изстрела подред, после с 1 по-бавен до началните; по същата цел +1 за всеки пореден.
+// S.pt: n изстрела досега, t последна цел, c поредни по нея, w оръжие, x и y мястото; прекъсва се при движение
+const FLOWNO=/арбалет|дракон|гръмострел|диск/i,flows=(u,a)=>a[5]&&!a[8]&&!isNat(a)&&baseOf(u).su?.po!==undefined&&!FLOWNO.test(a[0]);
+function flowOf(u,a,t){
+  const q=B.units[u],p=baseOf(u).pt,ok=p&&p.w===itemOf(a[0])&&p.x===q.x&&p.y===q.y,n=ok?p.n:0,top=Math.max(0,F(baseOf(u).su.po/2)-1),k=top?n%(2*top):0;
+  return{n,td:k>top?2*top-k:k,c:ok&&p.t===t?p.c+1:0};
+}
+// От какво е атаката: показатели и бонус от нивото и уменията, както са в листовката
+const atText=(u,a)=>{const s=baseOf(u),b=s.bn?.[noAmmo(a[0])],m=a[1]-(rowOf(u,a[0])?.[1]??a[1]);return'АТ '+a[1]+(b||b===0&&m?' ('+(a[1]-m-b)+(b?(b>0?' + ':' − ')+'бонус '+Math.abs(b):'')+(m?(m>0?' + ':' − ')+'магии '+Math.abs(m):'')+')':'')};
+const whyText=h=>{const L=(h.why||[]).filter(w=>w[1]);return L.length?' ('+L.map(([n,k])=>n+(L.length>1?' '+(k>0?'+':'−')+Math.abs(k):'')).join(', ')+')':''};
 const ammoLeft=(u,a)=>a[11]-(baseOf(u).am?.[a[0]]||0); // само за редовете със специални стрели
 function shot(f,t,a,how=''){
-  const p=B.units[f],q=B.units[t],s=sOf(f),z=sOf(t),[p1,q1,wl]=lineOf(p,q),m=metres(p1,q1),c=cover1(p1,q1);let td=a[3],pen=0,div=1,back=0,bp=0;const pf=poseOf(f),pt=poseOf(t),su=s.su||{};
+  const p=B.units[f],q=B.units[t],s=sOf(f),z=sOf(t),[p1,q1,wl]=lineOf(p,q),m=metres(p1,q1),c=cover1(p1,q1);let td=a[3],pen=0,div=1,back=0,bp=0;const why=[],P=(n,k)=>{if(k){pen+=k;why.push([n,-k])}},pf=poseOf(f),pt=poseOf(t),su=s.su||{};
   if(a[11]&&ammoLeft(f,a)<(how==='two'?2:1))return{no:'Свършиха'};
   if(wl)return{no:a[5]?'Спира го стена':'Пречи стена'};
   if(!a[5]){
     if(c&&c[2]&&c[4]>1)return{no:'Пречи '+c[0].toLowerCase()};
     if(m>a[4]){if(m>a[4]+1)return{no:'Извън обсега'};td++}
-    if(!a[8]&&behind(f,t)){back=1;bp=sizeOf(a)>1?2*sizeOf(a):0;pen+=bp}
-    if(how==='off')pen+=8;
-    pen+=2*(pf-pt); // който е по-високо, удря с +2 за ниво
+    if(!a[8]&&behind(f,t)){back=1;bp=sizeOf(a)>1?2*sizeOf(a):0;P('в гръб с МР '+sizeOf(a),bp)}
+    if(how==='off')P('другата ръка',8);
+    P(pf>pt?'по-ниско от целта':'по-високо от целта',2*(pf-pt)); // който е по-високо, удря с +2 за ниво
   }else{
     const k=Math.ceil(m/a[4]);if(k>4)return{no:'Извън обсега'};div=[1,1,2,5,10][k];
-    const e=Math.max(1,Math.ceil(m/(s.res||30)));pen+=(e-1)**2;
-    if(c){if(c[5]===1&&m<=2*c[4])return{no:'Скрит зад препятствие: '+c[0].toLowerCase()};pen+=Math.round(Math.max(0,10*c[4]-m)*c[5])}
-    if(!a[8]){pen+=2*pt;const n=a[0],mech=/арбалет|дракон|гръмострел/i.test(n);if(pf===1)pen-=(mech||/лък/i.test(n)?2:0)+(su.ms>=7?1:0);if(pf===2&&mech)pen-=4}
-    if(how==='two'){pen+=Math.max(0,6-F(su.ds/2));if(su.ds<12)td+=2}
+    const e=Math.max(1,Math.ceil(m/(s.res||30)));P('далечина',(e-1)**2);
+    if(c){if(c[5]===1&&m<=2*c[4])return{no:'Скрит зад препятствие: '+c[0].toLowerCase()};P('прикритие',Math.round(Math.max(0,10*c[4]-m)*c[5]))}
+    if(!a[8]){P('ниска цел',2*pt);const n=a[0],mech=/арбалет|дракон|гръмострел/i.test(n);if(pf===1)P('клекнал',-(mech||/лък/i.test(n)?2:0)-(su.ms>=7?1:0));if(pf===2&&mech)P('легнал',-4)}
+    if(how==='two'){P('двоен изстрел',Math.max(0,6-F(su.ds/2)));if(su.ds<12)td+=2}
+    if(flows(f,a)){const w=flowOf(f,a,t);td=Math.max(1,td-w.td);P('поток',-w.c)}
   }
-  if(how==='draw'){td++;if(!su.vo)pen+=3}
+  if(how==='draw'){td++;if(!su.vo)P('вади и удря',3)}
   const E=efx(f);if(a[5]&&!a[8]&&E.ns)return{no:'Мракът не му дава да стреля'};
-  if(E.tx)td*=2;if(a[5]&&!a[8])pen+=efx(t).bf||0;
+  if(E.tx)td*=2;if(a[5]&&!a[8])P('магия на целта',efx(t).bf||0);
   const need=(a[8]?16+2*a[8]+(z.mz||0):16+z.bz)+pen-a[1];
-  return{td,need,pen,div,m,back,bp,poor:td>left(f)};
+  return{td,need,pen,why,div,m,back,bp,poor:td>left(f)};
 }
 // С двете оръжия: едно хвърляне, отделен успех за всяко; 1 ТД над по-бавното, без нея от 12-та степен
 function pairShot(f,t,t2=t){
   const L=sOf(f).a,a=L.find(x=>x[0]===heldOf(f)),b=L.find(x=>x[0]===offOf(f)),dw=baseOf(f).su?.dw;let[p,q]=pairPen(f);if(t2!==t)p=q;
   const x=shot(f,t,a),y=shot(f,t2,b);if(x.no||y.no)return{no:(x.no?a[0]:b[0])+': '+(x.no||y.no).toLowerCase()};
   const td=Math.max(x.td,y.td)+(dw>=12?0:efx(f).tx?2:1);
-  return{td,need:x.need+p,pen:x.pen+p,div:1,m:x.m,back:x.back,bp:x.bp,poor:td>left(f),b,two:{...y,need:y.need+q,pen:y.pen+q}};
+  return{td,need:x.need+p,pen:x.pen+p,why:[...x.why,['две оръжия',-p]],div:1,m:x.m,back:x.back,bp:x.bp,poor:td>left(f),b,two:{...y,need:y.need+q,pen:y.pen+q,why:[...y.why,['две оръжия',-q]]}};
 }
 const oddsOf=h=>'успех '+odds(h.need)+'%'+(h.two?' и '+odds(h.two.need)+'%':'');
 // Всички начини този да удари онзи с това, което носи
@@ -4025,7 +4037,7 @@ async function strike(f,t,i,counter,mode='',t2=t){
     let z=null;const V=[...new Set(G.map(g=>g[2]))],N=V.map(v=>sneakNeed(f,v));
     await roll('',{n:()=>3,on:()=>true,done:(sum,v)=>{const tri=v[0]===v[1]&&v[1]===v[2]?v[0]:0;z={sum,v,ok:N.map(n=>tri===1?false:!!tri||sum>n)};return[z.ok.every(Boolean)?'Незабелязано!':z.ok.some(Boolean)?'Единият го усеща':'Усещат го!','Промъкване зад '+V.map(wname).join(' и ')+', нужно е над '+N.join(' и над ')]}});
     if(!z||!B||!game||!B.units[f]||!B.units[t]||!B.units[t2]){wbusy=false;return B&&!war.hidden&&drawWar()}
-    for(const g of G)if(!z.ok[V.indexOf(g[2])]){const h=g[1];h.back=0;h.seen=1;h.need-=h.bp;h.pen-=h.bp}
+    for(const g of G)if(!z.ok[V.indexOf(g[2])]){const h=g[1];h.back=0;h.seen=1;h.need-=h.bp;h.pen-=h.bp;h.why=h.why.filter(w=>!/^в гръб/.test(w[0]))}
     hush=' Промъкване: зарове '+z.v.join('+')+' + '+(baseOf(f).su.pr||0)+' срещу '+V.map(v=>'16 + '+alertOf(v)).join(' и ')+', '+V.map((v,i)=>(V.length>1?wname(v)+' ':'')+(z.ok[i]?'не го усеща':'го усеща')).join(', ')+'.';
   }
   await roll('',{n:()=>3,au:true,on:()=>true,done:(sum,v)=>{
@@ -4037,11 +4049,11 @@ async function strike(f,t,i,counter,mode='',t2=t){
   const L=H.map(([a,h],n0)=>{
     const[n1,p1]=dice3(a[2]),k2=mode==='two'?2:1,p=p1*k2,D=Array.from({length:n1*k2},d6),ace=a[5]&&!a[8]&&s.su?.ms>=11?6:0,au=R.tri>1&&(!n0||duo)?2*R.tri:0,bd=DMG(s.si,a[7]||0,n1),fire=E.fi&&a[0]==='Ръка'?d6():0,curse=E.dm?E.dm+total(Array.from({length:E.dd||0},d6)):0,x=h.back?backBy(f):1,
       d=Math.max(0,F((total(D)+p+bd+fire+ace)/h.div)*x-curse)+au,ok=R.ok[n0],
-      how=' ('+['зарове '+D.join('+')+(p?(p>0?' + ':' − ')+Math.abs(p):''),bd&&'БЩ '+(bd>0?'+':'−')+Math.abs(bd),fire&&'огън +'+fire,ace&&'„Майстор стрелец“ +6',h.div>1&&'разделено на '+h.div,x>1&&'в гръб × '+x,curse&&'проклятие −'+curse,au&&'автоматичен успех +'+au].filter(Boolean).join(', ')+')';
-    T.push((H.length>1?' '+a[0]+(duo?' по '+wname(n0?t2:t):'')+(h.back&&duo?' (в гръб)':'')+': ':' + ')+'АТ '+a[1]+(h.pen?(h.pen>0?' − ':' + ')+Math.abs(h.pen):'')+' = '+(R.sum+a[1]-h.pen)+(ok?', успех '+ok+(R.tri&&!n0?' (автоматичен '+R.tri+': '+AUT[R.tri][0].toLowerCase()+AUT[R.tri].slice(1)+')':'')+', '+hurtKind(a[0],a[6])+' щета '+d+how+'.'+(R.tri>1&&!foe(f)&&!n0?' Получава '+AUTR[R.tri]+' ТР за специалист с това оръжие (на ръка).':''):', не улучва'+(R.tri===1&&!n0?' (автоматичен неуспех). Последица: '+FAIL[d6()-1]+' (на ръка)':'')+'.'));
+      how=' ('+['зарове '+D.join('+')+(p?(p>0?' + ':' − ')+Math.abs(p):''),(bd||a[7]&&!foe(f))&&'БЩ '+(bd>0?'+':bd<0?'−':'')+Math.abs(bd),fire&&'огън +'+fire,ace&&'„Майстор стрелец“ +6',h.div>1&&'разделено на '+h.div,x>1&&'в гръб × '+x,curse&&'проклятие −'+curse,au&&'автоматичен успех +'+au].filter(Boolean).join(', ')+')';
+    T.push((H.length>1?' '+a[0]+(duo?' по '+wname(n0?t2:t):'')+(h.back&&duo?' (в гръб)':'')+': ':' + ')+atText(f,a)+(h.pen?(h.pen>0?' − ':' + ')+Math.abs(h.pen):'')+whyText(h)+' = '+(R.sum+a[1]-h.pen)+(ok?', успех '+ok+(R.tri&&!n0?' (автоматичен '+R.tri+': '+AUT[R.tri][0].toLowerCase()+AUT[R.tri].slice(1)+')':'')+', '+hurtKind(a[0],a[6])+' щета '+d+how+'.'+(R.tri>1&&!foe(f)&&!n0?' Получава '+AUTR[R.tri]+' ТР за специалист с това оръжие (на ръка).':''):', не улучва'+(R.tri===1&&!n0?' (автоматичен неуспех). Последица: '+FAIL[d6()-1]+' (на ръка)':'')+'.'));
     return{s:ok,d,k:a[6]||'',at:R.sum+a[1]-h.pen,mr:(a[9]||2)+(h.back?100:h.seen?200:0),n:a[0]};
   });
-  if(mode==='draw')sEdit(o,f,takeArm(f,a[0]));if(a[11])sEdit(o,f,S=>{S.am={...S.am,[a[0]]:(S.am?.[a[0]]||0)+(mode==='two'?2:1)}});spend(o,f,h.td);
+  if(mode==='draw')sEdit(o,f,takeArm(f,a[0]));if(flows(f,a)){const w=flowOf(f,a,t),q=B.units[f];sEdit(o,f,S=>{S.pt={n:w.n+1,t,c:w.c,w:itemOf(a[0]),x:q.x,y:q.y}})}if(a[11])sEdit(o,f,S=>{S.am={...S.am,[a[0]]:(S.am?.[a[0]]||0)+(mode==='two'?2:1)}});spend(o,f,h.td);
   {const p=B.units[f],q=B.units[t],z=B.units[t2],c=dirOf(...way(p,q)),e=dirOf(...way(p,z));turnTo(o,f,...way(p,q));if(dirGap(c,e)>2){const m=[0,1,2,3,4,5,6,7].find(m=>dirGap(m,c)<=2&&dirGap(m,e)<=2);sEdit(o,f,S=>{S.fa=m})}}
   // q: второто оръжие; ако удря друг, чака реда си след първия (и през контраатаката му)
   const[x,y]=L,q=y?JSON.stringify([y.s,y.d,y.k,y.at,y.mr,y.n,duo?t2:'',f,h.td,id+'_2'+tail]):counter&&nextOf(B.act)?B.act.q:null;
@@ -4444,6 +4456,12 @@ function fxList(u){
   return el('div','fxs',...L.map(([k,v])=>el('div','fx',el('span','',el('b','',v.n),' '+(v.t===u?v.f===u?'':'от '+(B.units[v.f]?wname(v.f):'?'):v.t?'върху '+(B.units[v.t]?wname(v.t):'?'):v.c?'на '+cellName(...v.c.split('_').map(Number)):'')+(v.u?(v.k?', '+v.k+' ТМ на рунд':''):v.r?', до рунд '+(v.r-1):'')+(Object.keys(fxE(v)).length?'':', ефектът е на ръка')),
     !ai(v.f)&&mine(v.f)||chief()?act('Спри',b=>dropFx(k,'',b)):'')));
 }
+// Стрелец с лък, арбалет или огнестрелно стреля по-добре клекнал, затова бутонът е отпред, а не в „Друго“
+function kneelBtn(u){
+  const a=rowOf(u,heldOf(u)),p=poseOf(u);if(!a?.[5]||p>1||left(u)<1)return'';
+  const k=(/лък|арбалет|дракон|гръмострел/i.test(a[0])?2:0)+(baseOf(u).su?.ms>=7?1:0);if(!k)return'';
+  return act(p?'Изправи се, 1 ТД':'Клекни, 1 ТД: стрелба +'+k,()=>setPose(u,p?0:1));
+}
 function moreMenu(b){
   const u=B.turn.id,r=b.getBoundingClientRect(),n=left(u);
   ctxShow(r.left,r.bottom+6,[...(foe(u)&&prowl()?[['Обръщане',0,'t']]:[]),...[0,1,2].filter(p=>p!==poseOf(u)).map(p=>[['Изправяне','Клякане','Залягане'][p],POSETD[poseOf(u)][p],p]),['Взимане на предмет',3],['Друго за 1 ТД',1],['Друго за 2 ТД',2],['Друго за 5 ТД',5]].map(([t,k,p])=>[t.replace(/ за \d ТД/,'')+', '+k+' ТД',k>n?ctxHide:()=>{ctxHide();if(p==='t'){wlook=u;wgo=null;return drawWar()}if(p!==undefined)return setPose(u,p);const o={};spend(o,u,k);wlog(o,wname(u)+': '+(/Друго/.test(t)?'друго действие':t.toLowerCase())+', '+k+' ТД.');wsend(o)},k>n?'off':'']).concat([['Отказ',ctxHide]]),wname(u)+' е '+POSE[poseOf(u)]+'. Клекнал: +2 към стрелбата с лък, по-труден за улучване отдалеч, по-лесен отблизо и ходи по-бавно');
@@ -4627,7 +4645,7 @@ function drawBox(){
       else{
         const g=wgo&&reachNow()?.[wgo];
         K.push(el('p','lead',(u===uid?'Ваш ред е':'На ход е '+n)+': '+left(u)+' ТД'+(sOf(u).mm?', '+(B.units[u].tm||0)+' ТМ':'')+'.'),fxList(u),el('p','',g?'До '+cellName(...wgo.split('_').map(Number))+' са '+g.c+' ТД'+(backCells(u)[wgo]?', в гръб на '+backCells(u)[wgo]:'')+'. Натиснете полето още веднъж или бутона.':'Натиснете оцветено поле, за да се преместите, или противник, за да го ударите'+(bookOfU(u).length?' с оръжие или магия':'')+'.'+(Object.keys(backCells(u)).some(k=>reachNow()?.[k]?.ok)?' Оранжевите полета са в гръб на враг.':'')),
-          acts(g?act('Премести се, '+g.c+' ТД',walk,'main'):'',bookOfU(u).length?act('Магия',castMenu):'',armsList(u).length>1||pairsOf(u).length?act('Оръжие: '+bothOf(u),armMenu):'',tireLeft(u)?act('Напрегни се',tireMenu):'',act('Друго',moreMenu),t.p===1&&left(u)>0?act('Изчакай',x=>endTurn('wait',x)):'',act('Край на хода',x=>endTurn('end',x),g?'':'main')));
+          acts(g?act('Премести се, '+g.c+' ТД',walk,'main'):'',bookOfU(u).length?act('Магия',castMenu):'',armsList(u).length>1||pairsOf(u).length?act('Оръжие: '+bothOf(u),armMenu):'',tireLeft(u)?act('Напрегни се',tireMenu):'',kneelBtn(u),act('Друго',moreMenu),t.p===1&&left(u)>0?act('Изчакай',x=>endTurn('wait',x)):'',act('Край на хода',x=>endTurn('end',x),g?'':'main')));
       }
     }else K.push(el('p','lead','На ход е '+n+(ai(u)?' и обмисля хода си.':'.')),chief()?acts(act('Играй вместо '+n,()=>{wdrive=t.r+u;drawWar()}),act('Прескочи',x=>endTurn('end',x))):'');
     if(foes.length&&foes.every(down)){K.unshift(el('p','win','Всички противници са повалени!'),chief()&&!A?acts(act('Край и награди',finish,'main')):'')}else if(hs.length&&hs.every(down))K.unshift(el('p','win bad','Всички герои са повалени.'));
@@ -4657,7 +4675,7 @@ function cupPack(v){
 // Започнат турнир от преди това правило: героят и битката му си връщат отнетите ТД
 function cupFix(T){
   const me=cupPack(T.sheets.test.me),x=T.battles.test?.units?.me;if(!x)return;
-  try{const S=JSON.parse(x.s),h=heroUnit(me,'Герой'),N=h&&JSON.parse(h.s);if(N){S.td=Math.max(S.td,N.td);if(N.rc)S.rc=N.rc;x.s=JSON.stringify(S)}}catch{}
+  try{const S=JSON.parse(x.s),h=heroUnit(me,'Герой'),N=h&&JSON.parse(h.s);if(N){S.td=Math.max(S.td,N.td);S.bn=N.bn;if(N.su)S.su=N.su;if(N.rc)S.rc=N.rc;x.s=JSON.stringify(S)}}catch{}
 }
 
 // Сумата и тройката при 3 зара и колко пъти се падат от 216
