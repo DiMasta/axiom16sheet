@@ -290,7 +290,7 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .fxs{display:grid;gap:4px;padding:0 10px 8px}.wbox .fxs{padding:0}.fx{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14.5px;line-height:1.3;border-left:3px solid #a13bd6;padding-left:8px}.fx .act{min-height:36px;padding:2px 12px;font-size:14px;flex:none}
 .tk .num{position:absolute;right:0;top:0;min-width:calc(var(--c)*.36);padding:0 1px;background:var(--u);color:#fff;font:bold max(8px,calc(var(--c)*.32))/1.15 system-ui,sans-serif;text-align:center}.tk .num:empty{display:none}
 .fl{position:absolute;top:-30%;font:bold max(17px,calc(var(--c)*.7))/1 Neucha,cursive;color:#c00000;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:fl 1.6s forwards;pointer-events:none;z-index:9}.fl.up{color:#1c7a1c}@keyframes fl{to{transform:translateY(-120%);opacity:0}}
-.av{position:absolute;left:0;top:0;z-index:8;pointer-events:none}.av svg{width:100%;height:100%;display:block;overflow:visible}.bolt{position:absolute;left:0;top:0;width:100%;height:100%;z-index:8;pointer-events:none;fill:none;overflow:visible}.bolt polyline{stroke-linejoin:round}
+.av{position:absolute;left:0;top:0;z-index:8;pointer-events:none}.av svg{width:100%;height:100%;display:block;overflow:visible}.av img{display:block;width:74%;height:74%;margin:13%;max-width:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #0009)}.av:has(img){z-index:9}.av .flat{width:100%;height:100%;margin:0}.bolt{position:absolute;left:0;top:0;width:100%;height:100%;z-index:8;pointer-events:none;fill:none;overflow:visible}.bolt polyline{stroke-linejoin:round}
 .eye{position:absolute;left:50%;top:50%;width:calc(var(--c)*1.7);height:calc(var(--c)*1.7);max-width:none;margin:calc(var(--c)*-.85) 0 0 calc(var(--c)*-.85);pointer-events:none;transition:transform .35s;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #0006)}.tk.art .face{color:transparent;border:max(1.5px,calc(var(--c)*.06)) solid var(--u)}.tk.art.hero .face{background:color-mix(in srgb,var(--u) 28%,#fff)!important}.tk.art .face .pic{visibility:hidden}.tk.art.low1 .face,.tk.art.low2 .face{width:84%;height:84%;align-self:center;margin:0;border-radius:50%}.tk.low1 .eye{scale:.85!important}.tk.low2 .eye{scale:.7!important}.tk.down .eye{filter:grayscale(1)}.tk.art.down .face{transform:none}
 .bd[data-th=forest]{--sq1:#eef6e4;--sq2:#e1eed3}.bd[data-th=cave]{--sq1:#e6e4e8;--sq2:#d8d5dc}.bd[data-th=swamp]{--sq1:#eaf0e2;--sq2:#dbe5d2}.bd[data-th=peak]{--sq1:#f4f5f7;--sq2:#e4e8ec}.bd[data-th=ruin]{--sq1:#f5eedd;--sq2:#eadfc8}.bd[data-th=inn]{--sq1:#f6e8d3;--sq2:#ecd9bd}.bd[data-th=village]{--sq1:#f2f3dd;--sq2:#e6e8c9}.arh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.arh img,.arh .pic{width:104px;height:104px;object-fit:contain}.arh p{line-height:1.4}.arx{height:14px;background:#fff;border:1px solid #111}.arx i{display:block;height:100%;background:#2f6fd0}.arl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.arl button{width:100%;height:100%;min-height:92px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;text-align:left;background:#fff;border:1px solid #111;border-radius:0;padding:8px;font:inherit;font-size:14px;line-height:1.25;color:#111;cursor:pointer}.arl img{width:52px;height:52px;object-fit:contain}.arl b{display:block;font-size:15px}.arl small{display:block;color:#444;font-size:13px}.arl .won button{background:#dcefd8}.arl .next button{outline:3px solid #111;outline-offset:-1px}.tk.foe.art .face{background:color-mix(in srgb,var(--u) 18%,#fff)}.dot.foe.art{border-radius:6px}.tile img{width:52px;height:52px;object-fit:contain}.dot img{width:150%;height:150%;max-width:none}.por{border-radius:8px}.dot .por{width:128%;height:128%;border-radius:0;translate:0 5%}.dot.foe .por{width:104%;height:104%;translate:none}.dot.art{width:46px;height:46px}.dot.art{overflow:hidden;background:color-mix(in srgb,var(--u) 28%,#fff)!important;border:2px solid var(--u)}
 .tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;padding:0 10px 10px}.tops .act{display:grid;justify-items:center;padding:4px 2px;font-size:13px;min-height:44px}.tops img{width:58px;height:58px}.tops .act[aria-pressed=true]{outline:3px solid #1f5fd0;outline-offset:-2px}.uc details.fg{padding:0}.uc details.fg summary{padding:6px 10px 10px;cursor:pointer}
@@ -389,10 +389,10 @@ html:has(.one),html:has(.one) body{background:#2c0631}
 .sp4::after{content:'';pointer-events:none;position:absolute;inset:45% 0 0;border-radius:0 0 8px 8px;background:linear-gradient(#1a031d00,#1a031dcc)}.sp4 b{font:700 17px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .lv4{position:absolute;z-index:1;right:-8px;top:-8px;display:grid;place-items:center;width:36px;height:36px;border:2px solid #f2a21c;border-radius:50%;background:radial-gradient(circle at 35% 28%,#9a35a3,#4a0e54 70%);box-shadow:0 2px 5px #1a031dcc}#page .sp4 .lv4{font-size:18px}
 .sk4{position:absolute;z-index:1;left:-8px;top:-8px;display:grid;place-items:center;width:42px;height:42px;border:2px solid #f2a21c;border-radius:50%;background:radial-gradient(circle at 35% 28%,#9a35a3,#4a0e54 70%);box-shadow:0 2px 5px #1a031dcc}.sk4 svg{width:27px;height:27px;overflow:visible}.sp4 .sk4 b{position:absolute;right:-10px;bottom:-9px;min-width:20px;padding:0 4px;border:1.5px solid #3b0a41;border-radius:10px;background:#f8a51b;color:#3b0a41;font-size:13px;line-height:17px;text-align:center}.sk4 path,.sk4 circle{fill:#ffc14d}.sk4 .l{fill:none;stroke:#ffc14d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sk4 .k4{fill:none;stroke:#4a0e54;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.mk4{position:absolute;z-index:1;bottom:38px;display:grid;place-items:center;width:46px;height:46px}.mk4>*{grid-area:1/1}.at4{left:-8px;bottom:36px;height:58px;place-items:start center}.at4 b{align-self:end;justify-self:start;min-width:28px;text-align:center}.sp4 .at4 svg{width:42px;height:42px;margin-left:6px}.df4{right:-8px}.mk4 svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px #1a031d)}.mk4 path,.mk4 circle{fill:#f8a51b;stroke:#3b0a41;stroke-width:1.6;stroke-linejoin:round;paint-order:stroke}.mk4 .l{fill:none;stroke:#ffd27a;stroke-width:3;stroke-linecap:round}.df4 path{fill:#7a2a86;stroke:#f2a21c;stroke-width:2}.sp4 .mk4 b{position:relative;z-index:1;font-size:21px;-webkit-text-stroke:5px #2a052e;paint-order:stroke;stroke-linejoin:round}.sp4 .df4 b{-webkit-text-stroke-width:0;margin-top:-4px}
+.mk4{position:absolute;z-index:1;display:grid;place-items:center;width:58px;height:58px;bottom:36px}.mk4>*{grid-area:1/1}.mk4 img{width:100%;height:100%;filter:drop-shadow(0 2px 2px #1a031d)}.at4{left:-13px;bottom:35px;width:96px;height:96px}.at4 img{filter:drop-shadow(0 0 1px #1a031d) drop-shadow(0 0 5px #f8a51bcc) drop-shadow(0 2px 2px #1a031d)}.at4 .r4{transform:scaleX(-1)}.df4{right:-12px}.sp4 .mk4 b{position:relative;z-index:1;font-size:27px;-webkit-text-stroke:6px #2a052e;paint-order:stroke;stroke-linejoin:round}.sp4 .df4 b{font-size:22px;-webkit-text-stroke-width:4px;margin-top:-5px}
 .bs4{position:absolute;z-index:1;left:4px;right:4px;bottom:4px;display:grid;gap:3px}.br4{position:relative;display:grid;place-items:center;height:16px;border:1px solid #ffd88a;border-radius:8px;background:#1a031d;overflow:hidden}.br4 i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e8483f,#a31717)}.mn4 i{background:linear-gradient(#4f8cff,#1f4fc4)}.sp4 .br4 b{position:relative;font-size:12.5px;line-height:15px;text-shadow:0 1px 2px #000,0 0 2px #000}
 /* малка картинка: легнал телефон */
-.sp4{container-type:inline-size}@container(max-width:165px){.mk4{width:38px;height:38px;bottom:32px}.at4{height:40px;bottom:30px}.sp4 .at4 svg{width:28px;height:28px;margin-left:9px}.sp4 .mk4 b{font-size:18px;-webkit-text-stroke-width:4px}.sp4 .at4 b{min-width:24px}.sp4 .df4 b{-webkit-text-stroke-width:0}.br4{height:13px}.bs4{gap:2px}.sp4 .br4 b{font-size:11px;line-height:12px}.sk4{width:36px;height:36px}.sk4 svg{width:23px;height:23px}.sp4 .sk4 b{right:-12px;bottom:-3px;min-width:18px;font-size:12px;line-height:15px}.lv4{width:32px;height:32px}#page .sp4 .lv4{font-size:16px}}
+.sp4{container-type:inline-size}@container(max-width:165px){.mk4{width:44px;height:44px;bottom:30px}.at4{left:-11px;bottom:30px;width:66px;height:66px}.sp4 .mk4 b{font-size:21px;-webkit-text-stroke-width:5px}.sp4 .df4 b{font-size:18px;-webkit-text-stroke-width:3px}.br4{height:13px}.bs4{gap:2px}.sp4 .br4 b{font-size:11px;line-height:12px}.sk4{width:36px;height:36px}.sk4 svg{width:23px;height:23px}.sp4 .sk4 b{right:-12px;bottom:-3px;min-width:18px;font-size:12px;line-height:15px}.lv4{width:32px;height:32px}#page .sp4 .lv4{font-size:16px}}
 .hi{container-type:inline-size;margin-top:12px}
 #page .hc h2{font:clamp(10px,calc(118cqw/var(--n,8)),28px)/1.05 'Ruslan Display',Neucha,cursive;color:#f8a51b;text-shadow:0 2px 0 #2a052e}
 .hall .act{border:1.5px solid #f2a21c;border-radius:8px;background:#3b0a41;color:#ffd27a;transition:transform .1s,filter .15s}.hall .gb.main{background:linear-gradient(#ffc65c,#f09a12);color:#3b0a41;border-color:#ffd88a;font-weight:600;box-shadow:0 2px 0 #7a4304,0 4px 8px #1a031d99}.hall .act.no{border-color:#ff8f86;color:#ffb1aa}.hall .act:active{transform:translateY(2px) scale(.96);filter:brightness(.8)}.hall .gb.hit{transform:scale(.98);filter:brightness(1.25) drop-shadow(0 0 10px #ffc14d)}.hall .act:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(hover:hover){.hall .act:hover{filter:brightness(1.15)}}
@@ -2826,9 +2826,17 @@ const SCHOOLPIC={
 const CLASSPIC={'Мечове':'sword','Фехтовални':'sword','Брадви':'axe','Трошащи':'mace','Копия и тояги':'spear','Лъкове':'bow','Механични':'cross','Метателни':'orb','На Изобретателя':'cross'};
 const STAR='<path d="M16 2l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z"/>'; // измислено умение
 const specPic=x=>x.n==='Специалист в магическа школа'?SCHOOLPIC[x.v]||STAR:x.n==='Специалист в оръжия'?ARMPIC[CLASSPIC[x.v]]||STAR:Object.hasOwn(SPECPIC,x.n)?SPECPIC[x.n]:STAR;
-function armPic(n){
-  const c=Object.hasOwn(ARMS,n)?ARMS[n][0]:'';
-  return ARMPIC[/Жезъл|Тояга/.test(n)?'staff':n==='Кинжал'?'dagger':CLASSPIC[c]||'fist'];
+// Рисуваните оръжия: img/a_{ключ}.webp, върхът гледа горе вдясно. Същите са на картите на героите и в битката
+const ARMKEY={'Меч къс':'sword1','Меч дълъг':'sword','Меч двуръчен':'sword2','Кинжал':'dagger','Рапира':'rapier','Ятаган':'yatagan','Камшик':'whip','Брадва едноръчна':'axe1','Брадва бойна':'axe','Брадва двуръчна':'axe2','Брадва дърварска':'woodaxe','Боздуган':'mace','Боздуган с верига':'flail','Чук':'hammer1','Чук боен':'hammer','Чук двуръчен':'hammer2','Алебарда':'halberd','Копие късо':'spear','Пика':'pike','Тояга':'pole','Жезъл':'staff','Лък къс':'bow1','Лък дълъг':'bow','Лък елфически':'bowelf','Прашка':'sling','Арбалет':'cross','Арбалет малък':'cross1','Светкавична пръчка':'rod','Гонещ диск':'disc','Малък дракон':'dragon','Гръмострел':'thunder'};
+// Противниците ги пишат другояче („Къс лък“, „Ръждясал меч“), а измислените както решат
+const ARMLIKE=[[/захапка|клюн/i,'bite'],[/лапа|нокт/i,'claw'],[/опашка/i,'slash'],[/крак|ритник/i,'boot'],[/елф.*лък/i,'bowelf'],[/къс.*лък/i,'bow1'],[/лък/i,'bow'],[/малък арбалет/i,'cross1'],[/арбалет/i,'cross'],[/прашка/i,'sling'],[/диск/i,'disc'],[/дракон/i,'dragon'],[/гръмострел|пушка/i,'thunder'],[/алебарда/i,'halberd'],[/копие/i,'spear'],[/пика/i,'pike'],[/дърварска/i,'woodaxe'],[/бойна брадва/i,'axe'],[/(двуръчна|гамбудурска) брадва/i,'axe2'],[/брадва|секач/i,'axe1'],[/двуръчен меч/i,'sword2'],[/дълъг меч/i,'sword'],[/меч/i,'sword1'],[/рапира/i,'rapier'],[/ятаган/i,'yatagan'],[/камшик/i,'whip'],[/нож|кинжал/i,'dagger'],[/боздуган.*верига/i,'flail'],[/боздуган/i,'mace'],[/двуръчен чук/i,'hammer2'],[/боен чук/i,'hammer'],[/чук/i,'hammer1'],[/тояга/i,'pole'],[/жезъл/i,'staff'],[/пръчка/i,'rod']];
+const drawKey=n=>Object.hasOwn(ARMKEY,n)?ARMKEY[n]:ARMLIKE.find(([x])=>x.test(n))?.[1]||'fist';
+function armImg(k,c=''){const i=new Image;i.src='img/a_'+k+'.webp';i.alt='';i.draggable=false;i.className=c;return i}
+// Първото оръжие, а с „Бой с две оръжия“ и без щит и другото за една ръка (както offOf в битката)
+function handsOf(s){
+  const one=a=>!a[5]&&a[7]<3,[m,...L]=s.a.filter(a=>!/^(Ръка|Крак)$/.test(a[0]));
+  const o=m&&s.su?.dw!==undefined&&!s.sh&&one(m)?m[10]===2?m:L.find(one):null;
+  return[(m||s.a[0])[0],...(o?[o[0]]:[])];
 }
 // Портретът с основните показатели по него: ниво, атака, защита, живот и мана (текущи от най-много)
 function statPic(h,done){
@@ -2836,10 +2844,10 @@ function statPic(h,done){
   const sk=peek(h.v,topSpec);
   if(sk){const b=el('span','sk4'),t=title(sk)+', степен '+sk.g;b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true">'+specPic(sk)+'</svg>';b.append(el('b','',String(sk.g)));b.title=t;say.push(t);f.append(b)}
   if(s){
-    const at=s.a[0],[hp,tm]=peek(h.v,()=>[num('hp'),num('tm')])||[],now=(v,m)=>Number.isFinite(v)?v:m;
-    const mark=(c,t,svg,v)=>{const b=el('span','mk4 '+c);b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true">'+svg+'</svg>';b.append(el('b','',String(v)));b.title=t;say.push(t+' '+v);return b};
+    const at=s.a[0],arm=handsOf(s),[hp,tm]=peek(h.v,()=>[num('hp'),num('tm')])||[],now=(v,m)=>Number.isFinite(v)?v:m;
+    const mark=(c,t,K,v)=>{const b=el('span','mk4 '+c,...K.map((k,i)=>armImg(k,i?'r4':'')),el('b','',String(v)));b.title=t;say.push(t+' '+v);return b};
     const bar=(c,t,w,v,m)=>{const i=el('i'),b=el('span','br4 '+c,i,el('b','',v+'/'+m));i.style.width=Math.max(0,Math.min(100,v/m*100))+'%';b.title=t;say.push(w+' '+v+' от '+m);return b};
-    f.append(mark('at4','Атака: '+at[0],armPic(at[0]),at[1]),mark('df4','Защита',SHIELD,s.bz),
+    f.append(mark('at4','Атака: '+arm.join(' и '),arm.map(drawKey),at[1]),mark('df4','Защита',['shield'],s.bz),
       el('span','bs4',bar('hp4','Живот','живот',now(hp,s.max),s.max),s.mm?bar('mn4','Мана','мана',now(tm,s.mm),s.mm):''));
   }
   if(!PICKFACE)f.setAttribute('role','img');if(!s)say.push('още не е попълнен докрай');f.setAttribute('aria-label',say.join(', '));return f;
@@ -3692,7 +3700,7 @@ addEventListener('resize',()=>{if(B&&!war.hidden)sizeWar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!war.hidden&&ctx.hidden&&!rolling&&B){wgo=waim=null;wlook='';wbrush='';drawWar()}});
 
 function drawWar(){
-  if(!B||!wui)return;war.classList.toggle('over',ended());if(ended())return drawFin();if(finKey){finKey='';wui.fin?.remove();wui.fin=null}const U=wui,fight=B.ph==='fight',t=B.turn;
+  if(!B||!wui)return;heat('slash');for(const u of units())for(const a of baseOf(u).a)armLook(a[0],a[5]).forEach(heat);war.classList.toggle('over',ended());if(ended())return drawFin();if(finKey){finKey='';wui.fin?.remove();wui.fin=null}const U=wui,fight=B.ph==='fight',t=B.turn;
   sizeWar();U.bd.dataset.th=B.th||'';
   set1(U.title,B.ph==='prep'?'Подготовка на полето':B.ph==='place'?'Разположете се':'Рунд '+t.r+(t.p===2?', финална фаза':''));
   set1(U.sub,!online&&!game.local?'Няма връзка…':fight?(B.th?CUPMAPS[B.th][0]+', на ход: ':'На ход: ')+(B.units[t.id]?wname(t.id):'–'):B.ph==='prep'?game.local?'Битка, само на това устройство':'Играчите още не го виждат':'Полето е '+B.n+' × '+B.n+', по 2 метра');
@@ -4162,35 +4170,31 @@ const AUT={2:'Бронята не помага, +4 щета',3:'Бронята �
 const FAIL=['изкълчва ръката си и изпуска каквото държи','замайва се с толкова шок, колкото щеше да е щетата, и изпуска оръжието','наранява се с половината щета','оръжието или стрелата отлита към някого наблизо','пада и изпуска оръжието си','Разказвачът измисля провала'];
 const MFAIL=['магията се обръща срещу своя създател','магията се обръща срещу своя създател','изпуска магията и получава шок','изпуска магията и получава шок','магията отлита към друга цел','Разказвачът измисля провала'];
 const ART={
- arrow:'<path d="M4 32H50" stroke="#6b3f16" stroke-width="4"/><path d="M62 32L46 24V40Z" fill="#59636d"/><path d="M4 32L0 24H10L16 32 10 40H0Z" fill="#c33"/>',
- spear:'<path d="M0 32H48" stroke="#7a4a1c" stroke-width="5"/><path d="M64 32L44 23 48 32 44 41Z" fill="#7d8894" stroke="#333"/>',
- sword:'<path d="M16 29H56L64 32 56 35H16Z" fill="#dfe6ec" stroke="#333" stroke-width="1.5"/><path d="M14 22V42" stroke="#a47416" stroke-width="5"/><path d="M0 32H14" stroke="#4d2d10" stroke-width="6"/>',
- mace:'<path d="M0 32H42" stroke="#6b3f16" stroke-width="6"/><path d="M50 16L54 22 62 22 60 30 64 36 56 40 54 48 46 44 38 46 38 38 34 30 40 26 42 18Z" fill="#68727c" stroke="#222" stroke-width="2"/>',
- axe:'<path d="M0 32H58" stroke="#6b3f16" stroke-width="5"/><path d="M40 30C36 18 38 8 40 4 52 6 60 14 60 30Z" fill="#cfd8df" stroke="#333" stroke-width="2"/>',
- rock:'<circle cx="32" cy="32" r="11" fill="#6f6a63" stroke="#222" stroke-width="2"/>',
- disc:'<circle cx="32" cy="32" r="18" fill="none" stroke="#59636d" stroke-width="7"/>',
  spit:'<path d="M58 32C58 42 48 46 40 42 26 40 14 36 4 32 14 28 26 24 40 22 48 18 58 22 58 32Z" fill="#5da82a"/>',
- claw:'<path d="M14 6C24 24 26 42 22 60M30 4C40 22 42 42 38 62M46 6C56 24 58 42 54 60" stroke="#b00000" stroke-width="5" fill="none" stroke-linecap="round"/>',
- bite:'<path d="M6 8H58L52 26 46 12 38 28 32 12 26 28 18 12 12 26Z M6 56H58L52 38 46 52 38 36 32 52 26 36 18 52 12 38Z" fill="#fff" stroke="#7a0000" stroke-width="3" stroke-linejoin="round"/>',
- fist:'<path d="M12 20H48Q56 20 56 28V42Q56 50 48 50H20Q10 50 10 40V24ZM24 20V34M34 20V34M44 20V34" fill="#e8bd92" stroke="#4d2d10" stroke-width="3"/>',
- slash:'<path d="M8 54C10 26 30 8 58 8 40 18 22 32 8 54Z" fill="#fff" stroke="#8fb4ff" stroke-width="2"/>',
  ring:'<circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="5"/>',
  star:'<path d="M32 0L38 24 62 14 44 32 64 44 40 42 36 64 28 42 4 52 20 34 0 22 24 24Z" fill="currentColor"/>',
  orb:'<circle cx="32" cy="32" r="26" fill="currentColor" opacity=".35"/><circle cx="32" cy="32" r="15" fill="currentColor"/><circle cx="28" cy="28" r="6" fill="#fff"/>',
  ice:'<path d="M62 32L30 20 4 32 30 44Z" fill="#c9efff" stroke="#2b8fc4" stroke-width="3"/><path d="M4 32H62" stroke="#2b8fc4" stroke-width="2"/>'
 };
 const MAGE={'Ог':'#ff5a00','Во':'#2b9fdc','Въ':'#4d6bff','Зе':'#8a6a2a','Св':'#e8b400','Мр':'#5b2a86','Ре':'#0a9a8a','Ха':'#c2187a','':'#a13bd6','+':'#1c9a3a'};
-// Как изглежда едно оръжие: [рисунка, начин]
+// Картинките без посока се въртят само с удара; лъкът гледа горе вляво, останалите горе вдясно
+const FLAT='disc stone shot claw bite slash'.split(' '),DRAWN=new Set([...Object.values(ARMKEY),...FLAT,'fist','boot','arrow','bolt']),warm={};
+const heat=k=>{if(DRAWN.has(k))warm[k]||=armImg(k)}; // зарежда се предварително, за да не мигне ударът празен
+// Как изглежда едно оръжие: [какво лети или удря, начин, с какво се стреля]
 function armLook(n,far){
-  if(far)return/лък|арбалет/i.test(n)?['arrow','fly']:/плюнка/i.test(n)?['spit','fly']:/копие/i.test(n)?['spear','fly']:/диск/i.test(n)?['disc','spin']:/нож|кинжал/i.test(n)?['sword','spin']:/брадва/i.test(n)?['axe','spin']:/дракон|гръмострел/i.test(n)?['rock','shot']:['rock','fly'];
-  return/захапка|клюн/i.test(n)?['bite','bite']:/лапа/i.test(n)?['claw','claw']:/копие|пика|рапира|кинжал/i.test(n)?[/копие|пика/i.test(n)?'spear':'sword','stab']:/брадва|секач|алебарда/i.test(n)?['axe','cut']:/меч|ятаган|камшик/i.test(n)?['sword','cut']:/боздуган|чук|тояга|жезъл|пръчка/i.test(n)?['mace','smash']:['fist','punch'];
+  const k=drawKey(n);
+  if(far)return/плюнка/i.test(n)?['spit','fly']:/^bow/.test(k)?['arrow','fly',k]:/^cross/.test(k)?['bolt','fly',k]:k==='sling'?['stone','fly',k]:/dragon|thunder/.test(k)?['shot','shot',k]:k==='spear'||k==='pike'?[k,'fly']:k==='disc'||k==='dagger'||/axe/.test(k)?[k,'spin']:['stone','fly'];
+  return k==='bite'?[k,k]:k==='claw'||k==='slash'?[k,'claw']:/^(spear|pike|rapier|dagger)$/.test(k)?[k,'stab']:/axe|halberd|sword|yatagan|whip/.test(k)?[k,'cut']:k==='fist'||k==='boot'?[k,'punch']:/mace|flail|hammer|pole|staff|rod/.test(k)?[k,'smash']:['fist','punch'];
 }
 const spotOf=(x,y)=>({x:wui.g+(x+.5)*wui.c,y:(y+.5)*wui.c}),seat=p=>{const m=mid(p);return spotOf(m.x,m.y)};
 // Една картинка върху полето; F са кадрите [изместване x, y, завъртане, размер, прозрачност]
 function sprite(k,F1,ms,o={}){
-  const c=wui.c*(o.size||1),e=el('div','av');e.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+ART[k]+'</svg>';e.style.cssText=`width:${c}px;height:${c}px;margin:${-c/2}px 0 0 ${-c/2}px;color:${o.color||'#ffb300'};transform-origin:${o.origin||'50% 50%'}`;
-  wui.bd.append(e);
-  const a=e.animate(F1.map(f=>({transform:`translate(${f[0]}px,${f[1]}px) rotate(${f[2]||0}deg) scale(${f[3]??1})`,opacity:f[4]??1,...(f[5]!==undefined?{offset:f[5]}:{})})),{duration:ms,delay:o.delay||0,fill:'both',easing:o.ease||'linear'});
+  const c=wui.c*(o.size||1),e=el('div','av'),org=o.origin==='0% 50%';
+  if(DRAWN.has(k)){const i=armImg(k,FLAT.includes(k)?'flat':''),t=FLAT.includes(k)?0:/^bow/.test(k)?135:45;i.style.transform=(o.flip?'scaleY(-1) ':'')+`rotate(${t}deg)`;e.append(i)}
+  else e.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+ART[k]+'</svg>';
+  e.style.cssText=`width:${c}px;height:${c}px;margin:${-c/2}px 0 0 ${org?0:-c/2}px;color:${o.color||'#ffb300'};transform-origin:${o.origin||'50% 50%'}`;
+  if(o.hide)e.style.opacity=0;wui.bd.append(e); // hide: не се вижда, докато не тръгне
+  const a=e.animate(F1.map(f=>({transform:`translate(${f[0]}px,${f[1]}px) rotate(${f[2]||0}deg) scale(${f[3]??1})`,opacity:f[4]??1,...(f[5]!==undefined?{offset:f[5]}:{})})),{duration:ms,delay:o.delay||0,fill:o.hide?'forwards':'both',easing:o.ease||'linear'});
   const end=()=>e.remove();a.onfinish=end;a.oncancel=end;setTimeout(end,ms+(o.delay||0)+300);
 }
 const burst=(p,color,delay,size=1.6)=>{sprite('star',[[p.x,p.y,0,.2,0],[p.x,p.y,4,.3,1,.08],[p.x,p.y,40,1,1],[p.x,p.y,60,1.15,0]],380,{color,delay,size});sprite('ring',[[p.x,p.y,0,.2,0],[p.x,p.y,0,.3,1,.08],[p.x,p.y,0,1.3,0]],480,{color,delay,size})};
@@ -4225,17 +4229,18 @@ function playAct(A){
       at+=ms;burst(c,col,at,big?4.5:2);for(const u of T)shake(u,at,1.3);
     }else{bolt(a,b,at,'#c2187a');at+=200}
   }else{
-    const[k,how]=armLook(A.n,A.far),miss=hit?0:1,ex=b.x+(miss?dx/L*wui.c*1.4-dy/L*wui.c*.5:0),ey=b.y+(miss?dy/L*wui.c*1.4+dx/L*wui.c*.5:0);
+    const[k,how,gun]=armLook(A.n,A.far),miss=hit?0:1,ex=b.x+(miss?dx/L*wui.c*1.4-dy/L*wui.c*.5:0),ey=b.y+(miss?dy/L*wui.c*1.4+dx/L*wui.c*.5:0);
     if(how==='fly'||how==='spin'||how==='shot'){
-      const ms=how==='shot'?160:Math.max(220,Math.min(750,150+L*.8)),n=two?2:1;lunge(A.f,b,a,w0,.12);if(how==='shot')burst(a,'#ff9d00',w0,1);at+=how==='shot'?60:200;
+      const ms=how==='shot'?160:Math.max(220,Math.min(750,150+L*.8)),n=two?2:1;lunge(A.f,b,a,w0,.12);if(how==='shot')burst({x:a.x+dx/L*wui.c*.9,y:a.y+dy/L*wui.c*.9},'#ff9d00',w0+110,1);at+=gun==='sling'?420:how==='shot'?120:gun?280:200;
+      if(gun){const g={x:a.x+dx/L*wui.c*.45,y:a.y+dy/L*wui.c*.45},t=at-w0+220,d=gun==='sling'?900:0,back=how==='shot'?.18:0;sprite(gun,[[g.x,g.y,ang-d,.7,0],[g.x,g.y,ang-d*.8,1,1,.2],[g.x,g.y,ang,1,1,(at-w0)/t],[g.x-dx/L*wui.c*back,g.y-dy/L*wui.c*back,ang,1,1,(at-w0+60)/t],[g.x,g.y,ang,1,0]],t,{delay:w0,size:/dragon|cross1/.test(gun)?1.1:1.45,flip:Math.abs(ang)>90})}
       for(let i=0;i<n;i++){const s=n>1?(i?1:-1)*wui.c*.16:0,ox=-dy/L*s,oy=dx/L*s,arc=how==='shot'?0:Math.min(wui.c*.8,L*.12);
-        sprite(k,[[a.x+ox,a.y+oy,ang,.9,1],[(a.x+ex)/2+ox,(a.y+ey)/2+oy-arc,how==='spin'?ang+540:ang,1.05,1],[ex+ox,ey+oy,how==='spin'?ang+1080:ang,.9,miss?0:1]],ms,{delay:at+i*70})}
+        sprite(k,[[a.x+ox,a.y+oy,ang,.9,1],[(a.x+ex)/2+ox,(a.y+ey)/2+oy-arc,how==='spin'?ang+540:ang,1.05,1],[ex+ox,ey+oy,how==='spin'?ang+1080:ang,.9,miss?0:1]],ms,{delay:at+i*70,hide:gun&&k!=='arrow',size:k==='stone'?.4:k==='shot'?.5:k==='disc'?.75:/arrow|bolt/.test(k)?1.1:1.2})}
       at+=ms;if(hit){burst(b,'#ff7a00',at,1.2);shake(A.t,at)}
     }else{
       lunge(A.f,a,b,w0);H.forEach((h,n)=>{const[k,how]=armLook(h.n,0),hit=h.s>0,w=w0+n*240,o=n?-1:1;
-      at=w+280;const ux=dx/L*wui.c,uy=dy/L*wui.c,m={x:b.x-ux*.5,y:b.y-uy*.5};
-      if(how==='cut'||how==='smash'){const s=how==='smash'?-120:-100;sprite(k,[[m.x,m.y,ang+s*o,1,0],[m.x,m.y,ang+(s-15)*o,1.1,1,.3],[m.x,m.y,ang+(how==='smash'?5:70)*o,1.1,1,.75],[m.x,m.y,ang+(how==='smash'?5:80)*o,1,0]],520,{delay:w+60,origin:'0% 50%',size:1.25,ease:'ease-in'});at=w+410;if(how==='cut'&&hit)sprite('slash',[[b.x,b.y,ang+20*o,.5,0],[b.x,b.y,ang+45*o,1.3,1],[b.x,b.y,ang+60*o,1.4,0]],320,{delay:at-60,size:1.3});if(how==='smash'&&hit)sprite('ring',[[b.x,b.y,0,.2,0],[b.x,b.y,0,.3,1,.08],[b.x,b.y,0,1.8,0]],420,{delay:at,size:1.5,color:'#555'})}
-      else if(how==='stab')sprite(k,[[m.x-ux*.6,m.y-uy*.6,ang,1,0],[m.x-ux*.7,m.y-uy*.7,ang,1,1,.4],[m.x+ux*.35,m.y+uy*.35,ang,1.1,1,.7],[m.x-ux*.2,m.y-uy*.2,ang,1,0]],520,{delay:w+40,size:1.2});
+      at=w+280;if(/stab|punch/.test(how))at=w+370;const ux=dx/L*wui.c,uy=dy/L*wui.c,m={x:b.x-ux*.5,y:b.y-uy*.5},q={x:b.x-ux*.95,y:b.y-uy*.95};
+      if(how==='cut'||how==='smash'){const s=how==='smash'?-120:-100;sprite(k,[[q.x,q.y,ang+s*o,1,0],[q.x,q.y,ang+(s-15)*o,1.1,1,.3],[q.x,q.y,ang+(how==='smash'?5:70)*o,1.1,1,.75],[q.x,q.y,ang+(how==='smash'?5:80)*o,1,0]],520,{delay:w+60,origin:'0% 50%',size:1.45,ease:'ease-in',flip:o<0});at=w+410;if(how==='cut'&&hit)sprite('slash',[[b.x,b.y,ang+20*o,.5,0],[b.x,b.y,ang+45*o,1.3,1],[b.x,b.y,ang+60*o,1.4,0]],320,{delay:at-60,size:1.3});if(how==='smash'&&hit)sprite('ring',[[b.x,b.y,0,.2,0],[b.x,b.y,0,.3,1,.08],[b.x,b.y,0,1.8,0]],420,{delay:at,size:1.5,color:'#555'})}
+      else if(how==='stab')sprite(k,[[m.x-ux*.6,m.y-uy*.6,ang,1,0],[m.x-ux*.7,m.y-uy*.7,ang,1,1,.4],[m.x+ux*.35,m.y+uy*.35,ang,1.1,1,.7],[m.x-ux*.2,m.y-uy*.2,ang,1,0]],520,{delay:w+40,size:/spear|pike/.test(k)?1.7:1.35});
       else if(how==='punch')sprite(k,[[m.x-ux*.4,m.y-uy*.4,ang,.6,0],[m.x-ux*.4,m.y-uy*.4,ang,.7,1,.3],[b.x-ux*.1,b.y-uy*.1,ang,.9,1,.7],[m.x,m.y,ang,.6,0]],460,{delay:w+60});
       else sprite(k,[[b.x,b.y,0,1.7,0],[b.x,b.y,0,1.5,1,.35],[b.x,b.y,0,how==='bite'?.7:1.1,1,.7],[b.x,b.y,0,1,0]],480,{delay:w+200});
       if(hit){burst(b,how==='smash'||how==='punch'?'#ffb300':'#e02020',at,how==='smash'?1.7:1.2);shake(A.t,at,how==='smash'?1.6:1)}
