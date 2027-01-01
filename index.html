@@ -2792,8 +2792,10 @@ const ARMLIKE=[[/захапка|клюн/i,'bite'],[/лапа|нокт/i,'claw']
 const drawKey=n=>drawKey1(n.replace(/ \([^)]*\)$/,'')),drawKey1=n=>Object.hasOwn(ARMKEY,n)?ARMKEY[n]:ARMLIKE.find(([x])=>x.test(n))?.[1]||'fist';
 function armImg(k,c='',d='a_'){const i=new Image;i.src='img/'+d+k+'.webp';i.alt='';i.draggable=false;i.className=c;return i}
 // Първото оръжие, а с „Бой с две оръжия“ и без щит и другото за една ръка (както offOf в битката)
+// Силата, с която оръжието се държи с една ръка (тегло × 3); с по-малко то заема и двете ръце
+const oneSi=n=>+(ARMS[n]?.[6].match(/(\d+)[^ ,]* с една/)?.[1]||0);
 function handsOf(s){
-  const one=a=>!a[5]&&a[7]<3,[m,...L]=s.a.filter(a=>!/^(Ръка|Крак)$/.test(a[0]));
+  const one=a=>!a[5]&&a[7]<3&&(s.si||0)>=oneSi(a[0]),[m,...L]=s.a.filter(a=>!/^(Ръка|Крак)$/.test(a[0]));
   const o=m&&s.su?.dw!==undefined&&!s.sh&&one(m)?m[10]===2?m:L.find(one):null;
   return[(m||s.a[0])[0],...(o?[o[0]]:[])];
 }
@@ -3913,7 +3915,7 @@ const inHand=(u,a)=>isNat(a)||itemOf(a[0])===itemOf(heldOf(u)),swapCost=u=>baseO
 const armsList=u=>baseOf(u).a.filter((a,i,L)=>!isNat(a)&&L.findIndex(b=>!isNat(b)&&itemOf(b[0])===itemOf(a[0]))===i);
 // Второто оръжие (w2) е в другата ръка: и двете са за една ръка и за близък бой, без щит (стр. 75–76)
 const oneHand=a=>!!a&&!a[5]&&!isNat(a)&&a[7]<3,rowOf=(u,n)=>baseOf(u).a.find(a=>a[0]===n);
-const pairsOf=u=>{const h=heldOf(u),L=baseOf(u).a;return oneHand(rowOf(u,h))?armsList(u).filter(a=>oneHand(a)&&(a[0]!==h||a[10]===2||L.filter(b=>b[0]===h).length>1)).map(a=>a[0]):[]};
+const pairsOf=u=>{const h=heldOf(u),L=baseOf(u).a;const can=a=>oneHand(a)&&(foe(u)||(baseOf(u).si||0)>=oneSi(a[0]));return can(rowOf(u,h))?armsList(u).filter(a=>can(a)&&(a[0]!==h||a[10]===2||L.filter(b=>b[0]===h).length>1)).map(a=>a[0]):[]};
 const offOf=u=>{const s=baseOf(u),C=pairsOf(u);return sOf(u).sh||!C.length?'':s.w2===undefined?s.su?.dw!==undefined?C[0]:'':C.includes(s.w2)?s.w2:''};
 const bothOf=u=>heldOf(u)+(offOf(u)?' и '+offOf(u):'');
 // Главната ръка взима друго оръжие; ако то е било в другата, двете си сменят местата
@@ -3935,9 +3937,11 @@ function armMenu(b){
 function handRow(u){
   const L=armsList(u),can=(boss()||u===uid)&&(B.ph!=='fight'||canDrive(u)&&B.turn.id===u&&!B.act),C=pairsOf(u);if(L.length<2&&!C.length)return'';
   const main=L.length<2?'':el('div','hand',el('span','','Оръжие в ръка'+(B.ph==='fight'?can?', смяна '+swapCost(u)+' ТД':'':', преди битката смяната е без ТД')),...L.map(a=>{const b=act(a[0],e=>swapArm(u,a[0],e));b.setAttribute('aria-pressed',inHand(u,a));b.disabled=!can&&!inHand(u,a);return b}));
-  if(!C.length)return main;const f=B.ph==='fight',w=offOf(u),dw=baseOf(u).su?.dw,[p,q]=pairPen(u);
+  const weak=!foe(u)&&baseOf(u).su?.dw!==undefined&&!sOf(u).sh?L.filter(a=>oneHand(a)&&(baseOf(u).si||0)<oneSi(a[0])).map(a=>'„'+a[0]+'“ иска Сила '+oneSi(a[0])+' за една ръка'):[],note=weak.length?el('div','hand',el('span','','Бой с две оръжия: '+weak.join(', ')+', а имате '+(baseOf(u).si||0)+'.')):null;
+  if(!C.length){if(!note)return main;const d=el('div','hands');d.append(...[main,note].filter(Boolean));return d}
+  const f=B.ph==='fight',w=offOf(u),dw=baseOf(u).su?.dw,[p,q]=pairPen(u);
   const off=sOf(u).sh?el('div','hand',el('span','','Другата ръка държи щита. За бой с две оръжия го свалете от инвентара.')):el('div','hand',el('span','','Другата ръка'+(f&&can?', смяна '+swapCost(u)+' ТД':'')+(w?'. Удар с двете: −'+p+' и −'+q+(dw===undefined?', без „Бой с две оръжия“':''):'')),...['',...C].map(n=>{const b=act(n||'Празна',e=>setOff(u,n,e));b.setAttribute('aria-pressed',n===w);b.disabled=!can&&n!==w;return b}));
-  const d=el('div','hands');d.append(...[main,off].filter(Boolean));return d;
+  const d=el('div','hands');d.append(...[main,off,note].filter(Boolean));return d;
 }
 // Наказание за двете ръце: без умението 8 и 12, от 1-ва степен 4 и 6, намалени със СУ/3 (приложение „Специални умения“, стр. 7–8)
 const pairPen=u=>{const d=baseOf(u).su?.dw||0;return d<1?[8,12]:[Math.max(0,4-F(d/3)),Math.max(0,6-F(d/3))]};
