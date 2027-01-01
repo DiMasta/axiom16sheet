@@ -3505,10 +3505,10 @@ const topOf=u=>{const s=baseOf(u);return foe(u)?FTOPS.includes(s.i)?'f_'+s.i:'':
 const PICKFACE=false,isW=v=>PICKFACE&&v.face?v.face==='w':v.sex==='Жена',figOf=v=>PICKFACE&&Object.hasOwn(TOPS,v.fig||'')?v.fig:'';
 const TOPW={warrior:'Воителка',axe:'Воителка с брадва',archer:'Стрелкиня',wizard:'Магьосница',druid:'Друидка',assassin:'Убийца',thief:'Крадла',giant:'Гигантка',goblin:'Гоблинка',f_lizard:'Гущероидка'};
 // Портрети по раса: _e за елф, _h за човек; които ги няма в списъка, ползват общия (общите стрелец и друид са елфи, крадецът е полуръст, брадвата е джудже)
-const RACEPIC=new Set('wizard_e warrior_e axe_e assassin_e thief_e archer_h druid_h thief_h axe_h'.split(' ')),raceOf=v=>({'Елф':'e','Човек':'h'})[v.race]||'';
+const RACEPIC=new Set('wizard_e warrior_e axe_e assassin_e thief_e archer_h druid_h thief_h axe_h'.split(' ').flatMap(k=>[k,k+'_w'])),raceOf=v=>({'Елф':'e','Човек':'h'})[v.race]||'';
 const faceKey=(k,w,r='')=>{const q=k+'_'+r+(w?'_w':'');return RACEPIC.has(q)?q:k&&w&&TOPW[k]?k+'_w':k||''};
 // Бутони с всички портрети; fn(фигура, женски ли е, бутон)
-const gallery=(now,c,fn)=>Object.entries(TOPS).flatMap(([k,n])=>[[k,n,0],...(TOPW[k]?[[k,TOPW[k],1]]:[])]).map(([k,n,w])=>{const b=el('button',c,facePic(faceKey(k,w)),el('span','',n));b.type='button';b.onclick=()=>fn(k,w,b);b.setAttribute('aria-pressed',faceKey(k,w)===now);return b});
+const gallery=(now,c,fn)=>Object.entries(TOPS).flatMap(([k,n])=>[[k,n,0],...(TOPW[k]?[[k,TOPW[k],1]]:[])]).map(([k,n,w])=>{const b=el('button',c,facePic(faceKey(k,w)),el('span','',n));b.type='button';b.onclick=()=>fn(k,w,b);b.setAttribute('aria-pressed',faceKey(k,w)===now.replace(/_[eh](?=_w$|$)/,''));return b});
 function faceMenu(x,y,now,fn){ctxShow(x,y,[]);ctxBox.className='pick';ctxBox.append(el('p','','Портрет и фигура за битка'),...gallery(now,'tile',(k,w)=>{ctxHide();fn(k,w)}));ctxPlace(x,y)}
 const topPic=k=>{const i=new Image;i.src='img/t_'+k+'.webp';i.alt='';i.draggable=false;return i};
 // Портрети (img/p_*.webp) за всичко извън полето; без избрана фигура и за измислен противник е непознатият с качулка
