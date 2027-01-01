@@ -3414,7 +3414,7 @@ function autoTop(){
 const topOf=u=>{const s=baseOf(u);return foe(u)?FTOPS.includes(s.i)?'f_'+s.i:'':Object.hasOwn(TOPS,s.fg||'')?s.fg:''};
 // Женските портрети са p_{ключ}_w.webp; без избор решава полето „Пол“, изборът е face='w' или 'm', в битката fw=1 или 0. Фигурата на полето е една и съща
 const isW=v=>v.face?v.face==='w':v.sex==='Жена';
-const TOPW={warrior:'Воителка',axe:'Воителка с брадва',archer:'Стрелкиня',wizard:'Магьосница',druid:'Друидка',assassin:'Убийца',thief:'Крадла',giant:'Гигантка',goblin:'Гоблинка'};
+const TOPW={warrior:'Воителка',axe:'Воителка с брадва',archer:'Стрелкиня',wizard:'Магьосница',druid:'Друидка',assassin:'Убийца',thief:'Крадла',giant:'Гигантка',goblin:'Гоблинка',f_lizard:'Гущероидка'};
 const faceKey=(k,w)=>k&&w&&TOPW[k]?k+'_w':k||'';
 // Бутони с всички портрети; fn(фигура, женски ли е, бутон)
 const gallery=(now,c,fn)=>Object.entries(TOPS).flatMap(([k,n])=>[[k,n,0],...(TOPW[k]?[[k,TOPW[k],1]]:[])]).map(([k,n,w])=>{const b=el('button',c,facePic(faceKey(k,w)),el('span','',n));b.type='button';b.onclick=()=>fn(k,w,b);b.setAttribute('aria-pressed',faceKey(k,w)===now);return b});
