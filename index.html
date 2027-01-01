@@ -4518,15 +4518,15 @@ const saveFin=(d,b)=>wsend({[wat('turn/w')]:JSON.stringify(d)},b);
 function resume(b){let t;try{t=JSON.parse(B.turn.d)}catch{return}const[r,p,id,d,w]=t,o={[wat('turn')]:{r,p,id:B.units[id]?id:units().find(u=>!down(u))||units()[0],d,w}};wlog(o,'Битката продължава.');wsend(o,b)}
 // Наградите на един герой влизат в листовката му; s.won пази да не влязат два пъти
 function award(o,u,v,d){
-  const at='sheets/'+game.code+'/'+u+'/',old=k=>Math.max(0,F(peek(v,()=>num(k)))||0),put1=(k,n)=>{if(n)o[at+k]=String(old(k)+n)},c=d.cu[u]||0,mineIt=d.it.filter(x=>x[2]===u),lost1=[];
+  const at='sheets/'+game.code+'/'+u+'/',old=k=>Math.max(0,F(peek(v,()=>num(k)))||0),put1=(k,n)=>{if(n)o[at+k]=String(old(k)+n)},c=d.cu[u]||0,mineIt=d.it.filter(x=>x[2]===u),lost1=[];let more='';
   put1('xp',d.xp[u]||0);put1('cu',c%100);put1('ag',F(c%1000/100));put1('au',F(c/1000));
   if(mineIt.length){
     const L=copy(peek(v,()=>inv())||[]);
-    for(const[n,q]of mineIt){const{$,...x}=thing(n),same=L.find(y=>y.n===x.n&&y.w===x.w&&y.m===x.m&&y.p==='Р'&&!y.h);if(same)same.q=Math.min(999,same.q+q);else if(L.length<60)L.push({...x,q});else lost1.push(n)}
-    o[at+'inv']=JSON.stringify(L);
+    for(const[n,q]of mineIt){const{$,...x}=thing(n),pl=game.cup?'Д':'Р';x.p=pl;const same=L.find(y=>y.n===x.n&&y.w===x.w&&y.m===x.m&&y.p===pl&&!y.h);if(same)same.q=Math.min(999,same.q+q);else if(L.length<60)L.push({...x,q});else lost1.push(n)}
+    o[at+'inv']=JSON.stringify(L);const k=peek({...v,inv:o[at+'inv']},heavy);if(k)more=' Товарът му е над допустимия и отнема '+k+' ТД. Излишното се оставя от инвентара.';
   }
   sEdit(o,u,S=>{S.won=1});
-  wlog(o,wname(u)+' получава '+(d.xp[u]||0)+' ТО'+(c?', '+coins(c):'')+(mineIt.length?', '+mineIt.map(([n,q])=>n+(q>1?' × '+q:'')).join(', '):'')+(lost1.length?'. Инвентарът е пълен, остават: '+lost1.join(', '):'')+'.');
+  wlog(o,wname(u)+' получава '+(d.xp[u]||0)+' ТО'+(c?', '+coins(c):'')+(mineIt.length?', '+mineIt.map(([n,q])=>n+(q>1?' × '+q:'')).join(', '):'')+(lost1.length?'. Инвентарът е пълен, остават: '+lost1.join(', '):'')+'.'+more);
 }
 // Всеки играч прибира своето от своето устройство; в тестовата битка всичко е на едно
 async function claim(){
@@ -4553,6 +4553,7 @@ function finGifts(u,d,edit){
   }else box.append(el('p','big','+'+(d.xp[u]||0)+' ТО'+(d.cu[u]?' и '+coins(d.cu[u]):'')));
   if(xp!==null&&nx>0)box.append(el('p','note',(got?'Опит: '+xp:'Сега има '+xp)+' от '+nx+' ТО.'+(got&&xp>=nx?' Стига за ново ниво!':'')));
   if(!edit)box.append(own.length?el('ul','',...own.map(([x])=>el('li','',x[0]+(x[1]>1?' × '+x[1]:'')))):'');
+  if(game.cup&&own.length)box.append(el('p','note','Плячката остава в лагера и не тежи. Ако нещо ви трябва, вземете го от инвентара в листовката.'));
   return box;
 }
 function drawFin(){
@@ -4631,8 +4632,21 @@ const CUPMAPS={forest:['Гора',{tree:.1,bush:.07,rock:.02}],cave:['Подзе
 let cupUp=false,cupList=null,wthink=0,wmem={},wsame=['',0];
 const cupHero=()=>game.local.sheets.test.me,cupPut=()=>store('ax16cup',game.local);
 function cupKeep(){if(!game?.cup||!heroes.c)return false;game.local.sheets.test.me=copy(heroes.c.v);game.sheets=copy(game.local.sheets.test);cupPut();return true}
-// Между битките героят почива: раните, маната, умората и бронята са както в началото
-function cupRest(v){for(const k in v)if(/^(hp|vs|tm|tn|tu|iz)$|_na$/.test(k))delete v[k];return v}
+// Между битките героят почива: раните, маната, умората и бронята са както в началото, а излишният товар остава в лагера
+function cupRest(v){for(const k in v)if(/^(hp|vs|tm|tn|tu|iz)$|_na$/.test(k))delete v[k];return cupPack(v)}
+// Плячката не бива да отнема ТД: над допустимия товар последно взетото от раницата се оставя (Д не тежи)
+function cupPack(v){
+  const L=peek(v,()=>{
+    if(!heavy())return null;const L=copy(inv()),max=num('carry');let w=load();
+    for(let i=L.length-1;i>=0&&w>max;i--)if(L[i].p==='Р'&&L[i].w){w-=L[i].w*L[i].q;L[i].p='Д'}
+    return L});
+  if(L)v.inv=JSON.stringify(L);return v;
+}
+// Започнат турнир от преди това правило: героят и битката му си връщат отнетите ТД
+function cupFix(T){
+  const me=cupPack(T.sheets.test.me),x=T.battles.test?.units?.me;if(!x)return;
+  try{const S=JSON.parse(x.s),h=heroUnit(me,'Герой'),td=h&&JSON.parse(h.s).td;if(td>S.td){S.td=td;x.s=JSON.stringify(S)}}catch{}
+}
 
 // Сумата и тройката при 3 зара и колко пъти се падат от 216
 const DICE3=(()=>{const R={};for(let a=1;a<7;a++)for(let b=1;b<7;b++)for(let c=1;c<7;c++){const t=a===b&&b===c?a:0,k=a+b+c+'|'+t;R[k]=(R[k]||0)+1}return Object.entries(R).map(([k,n])=>[...k.split('|').map(Number),n/216])})();
@@ -4775,7 +4789,7 @@ async function cupFight(k,b){
 async function arena(sheet1,run){
   wait('Арената се подготвя…');try{DATA??=await import('./battle-data.js?v=2')}catch{return run===goRun&&home(NOPE)}
   if(run!==goRun)return;const T=store('ax16cup');if(!T?.cup||!T.sheets?.test?.me)return cupStart();
-  T.battles??={};T.cup.won??={};game={code:'test',dm:true,cup:true,local:T,data:{name:'Турнир',players:T.players},sheets:copy(T.sheets.test)};
+  T.battles??={};T.cup.won??={};cupFix(T);store('ax16cup',T);game={code:'test',dm:true,cup:true,local:T,data:{name:'Турнир',players:T.players},sheets:copy(T.sheets.test)};
   if(sheet1)return cupSheet();
   cupHome();if(T.battles.test){warData(copy(T.battles.test));openWar()}
 }
