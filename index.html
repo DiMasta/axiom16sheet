@@ -2242,7 +2242,7 @@ function ctxOpen(x,y){
   const rows=[];
   if(dl)rows.push(['Свали листа като PDF',()=>{ctxHide();savePdf(dl)}],['Експорт на героя',()=>{ctxHide();exportHero(dl)}]);
   if(!locked()&&mode!=='cup')rows.push(['Импорт на герой',()=>{ctxHide();importHero(x,y)}]);
-  if(PICKFACE&&!locked())rows.push(['Портрет и фигура',()=>faceMenu(x,y,faceKey(figOf(heroes[cur].v)||autoTop(),isW(heroes[cur].v)),(k,w)=>{put('fig',k);put('face',w?'w':'m');tipSay('name','Портрет: '+(w?TOPW:TOPS)[k])})]);
+  if(PICKFACE&&!locked())rows.push(['Портрет и фигура',()=>faceMenu(x,y,faceKey(figOf(heroes[cur].v)||autoTop(),isW(heroes[cur].v),raceOf(heroes[cur].v)),(k,w)=>{put('fig',k);put('face',w?'w':'m');tipSay('name','Портрет: '+(w?TOPW:TOPS)[k])})]);
   if(!locked()&&mode!=='cup')rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
   if(mode==='game'&&!locked()&&myHeroes().length)rows.push(['Избери от моите герои',()=>pickHero(x,y)]);
   if(mode==='game')rows.push(['Покажи екрана на Dungeon Master',()=>{ctxHide();showScreen()}]);
@@ -2753,7 +2753,7 @@ function form(title,text,kids,label,fn){
 const OFF='Онлайн игрите още не са включени на този сайт.';
 /* Моите герои: картички за избор и за страницата „Герои“ */
 const heroList=()=>Object.entries(mineH()).filter(([,h])=>full(h)).sort((a,b)=>(b[1].made||0)-(a[1].made||0)).map(([id,h])=>{const u=h.v.name?heroUnit(h.v,''):null,s=u&&JSON.parse(u.s);
-  return{id,v:h.v,s,n:h.v.name||'Герой без име',fg:faceKey(s?.fg||figOf(h.v)||peek(h.v,()=>autoTop())||'warrior',isW(h.v)),x:[h.v.race,'ниво '+(h.v.lvl||0)].filter(Boolean).join(', ')}});
+  return{id,v:h.v,s,n:h.v.name||'Герой без име',fg:faceKey(s?.fg||figOf(h.v)||peek(h.v,()=>autoTop())||'warrior',isW(h.v),raceOf(h.v)),x:[h.v.race,'ниво '+(h.v.lvl||0)].filter(Boolean).join(', ')}});
 let pickRun=0;
 // L: [{id, n, x, fg, off, on}]; many: с отметки, иначе само един. get() връща избраните
 function heroPick(L,many){
@@ -3504,14 +3504,16 @@ const topOf=u=>{const s=baseOf(u);return foe(u)?FTOPS.includes(s.i)?'f_'+s.i:'':
 // PICKFACE=false: изборът на портрет е скрит навсякъде, решават само полът, расата, уменията и оръжието
 const PICKFACE=false,isW=v=>PICKFACE&&v.face?v.face==='w':v.sex==='Жена',figOf=v=>PICKFACE&&Object.hasOwn(TOPS,v.fig||'')?v.fig:'';
 const TOPW={warrior:'Воителка',axe:'Воителка с брадва',archer:'Стрелкиня',wizard:'Магьосница',druid:'Друидка',assassin:'Убийца',thief:'Крадла',giant:'Гигантка',goblin:'Гоблинка',f_lizard:'Гущероидка'};
-const faceKey=(k,w)=>k&&w&&TOPW[k]?k+'_w':k||'';
+// Портрети по раса: _e за елф, _h за човек; които ги няма в списъка, ползват общия (общите стрелец и друид са елфи, крадецът е полуръст, брадвата е джудже)
+const RACEPIC=new Set('wizard_e warrior_e axe_e assassin_e thief_e archer_h druid_h thief_h axe_h'.split(' ')),raceOf=v=>({'Елф':'e','Човек':'h'})[v.race]||'';
+const faceKey=(k,w,r='')=>{const q=k+'_'+r+(w?'_w':'');return RACEPIC.has(q)?q:k&&w&&TOPW[k]?k+'_w':k||''};
 // Бутони с всички портрети; fn(фигура, женски ли е, бутон)
 const gallery=(now,c,fn)=>Object.entries(TOPS).flatMap(([k,n])=>[[k,n,0],...(TOPW[k]?[[k,TOPW[k],1]]:[])]).map(([k,n,w])=>{const b=el('button',c,facePic(faceKey(k,w)),el('span','',n));b.type='button';b.onclick=()=>fn(k,w,b);b.setAttribute('aria-pressed',faceKey(k,w)===now);return b});
 function faceMenu(x,y,now,fn){ctxShow(x,y,[]);ctxBox.className='pick';ctxBox.append(el('p','','Портрет и фигура за битка'),...gallery(now,'tile',(k,w)=>{ctxHide();fn(k,w)}));ctxPlace(x,y)}
 const topPic=k=>{const i=new Image;i.src='img/t_'+k+'.webp';i.alt='';i.draggable=false;return i};
 // Портрети (img/p_*.webp) за всичко извън полето; без избрана фигура и за измислен противник е непознатият с качулка
 const facePic=k=>{const i=new Image;i.src='img/p_'+(k||'unknown')+'.webp';i.alt='';i.draggable=false;i.className='por';return i},foePic=i=>facePic(FTOPS.includes(i)?'f_'+i:'');
-const dotOf=(u,s)=>{const t=faceKey(topOf(u),!foe(u)&&baseOf(u).fw),d=el('span','dot'+(foe(u)?' foe':'')+' art',facePic(t));d.style.setProperty('--u',hueOf(u));if(!foe(u))d.style.background=hueOf(u);return d};
+const dotOf=(u,s)=>{const t=faceKey(topOf(u),!foe(u)&&baseOf(u).fw,foe(u)?'':baseOf(u).rc),d=el('span','dot'+(foe(u)?' foe':'')+' art',facePic(t));d.style.setProperty('--u',hueOf(u));if(!foe(u))d.style.background=hueOf(u);return d};
 // Изборът се пази в героя; заключеният герой не се променя, затова за тази игра се помни на устройството
 function pickTop(u,k,w,b){
   const o={};sEdit(o,u,S=>{S.fg=k;S.fc=1;S.fw=w});const face=v=>{v.fig=k;v.face=w?'w':'m'};
@@ -3547,7 +3549,7 @@ function heroStats(v,name){
     }
     a.push(['Ръка',N('un_h'),'1',5,2,0,'т',9],['Крак',N('un_l'),'1+3',6,2,0,'т',9]);
     const ab=val('body_ab')||calc('body_ab'),div=ab==='100%'?999:+(ab.match(/\d/)||[1])[0];
-    return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),in:N('in'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),iz:N('iz'),tu:N('tu'),tn:N('tn'),end:N('end'),ar:armsNow(),...feats(),...(isW(heroes[cur].v)?{fw:1}:{}),fg:figOf(heroes[cur].v)||autoTop(),a};
+    return{n:val('name')||name,p:name,lvl:N('lvl'),td:F(N('td')),re:N('react'),mr:N('mr')||3,bz:N('bz'),max:N('vit'),mm:N('mana'),ma:F(N('ma')),mz:N('mz'),in:N('in'),si:N('si'),bd:N('bd'),res:N('res'),za:N('body_za'),ab:div,sh:N('sd_za'),iz:N('iz'),tu:N('tu'),tn:N('tn'),end:N('end'),ar:armsNow(),...feats(),...(isW(heroes[cur].v)?{fw:1}:{}),...(raceOf(heroes[cur].v)?{rc:raceOf(heroes[cur].v)}:{}),fg:figOf(heroes[cur].v)||autoTop(),a};
   })||null;
 }
 function heroUnit(v,p){
@@ -4467,7 +4469,7 @@ function testHeroes(L){
 function warSetup(){
   setMode('home');const box=el('div','own1');let pick=null;
   const draw=()=>{
-    const old=pick?.get().map(h=>h.id)||store('ax16pick'),L=heroList(),own=L.filter(h=>h.s),S=Object.entries(SAMPLE).map(([k,[t,v]])=>({id:k,key:k,v,who:t,n:v.name,x:t+', готов герой за проба',fg:faceKey({t1:'warrior',t2:'archer',t3:'wizard'}[k],isW(v))}));
+    const old=pick?.get().map(h=>h.id)||store('ax16pick'),L=heroList(),own=L.filter(h=>h.s),S=Object.entries(SAMPLE).map(([k,[t,v]])=>({id:k,key:k,v,who:t,n:v.name,x:t+', готов герой за проба',fg:faceKey({t1:'warrior',t2:'archer',t3:'wizard'}[k],isW(v),raceOf(v))}));
     const all=[...L.map(h=>({...h,key:'h'+h.id,who:'Ваш герой',off:!h.s,x:h.s?h.x:'Още не е попълнен докрай'})),...S],keepOld=old?.some(id=>(own.length?own:all).some(h=>h.id===id)); // нов собствен герой идва пред готовите
     pick=heroPick(all.map(h=>({...h,on:keepOld?old.includes(h.id):own.length?h.key!==h.id:true})),true);box.replaceChildren(pick.box);
   };draw();heroSeen=()=>{if(box.isConnected)draw()};
@@ -4655,7 +4657,7 @@ function cupPack(v){
 // Започнат турнир от преди това правило: героят и битката му си връщат отнетите ТД
 function cupFix(T){
   const me=cupPack(T.sheets.test.me),x=T.battles.test?.units?.me;if(!x)return;
-  try{const S=JSON.parse(x.s),h=heroUnit(me,'Герой'),td=h&&JSON.parse(h.s).td;if(td>S.td){S.td=td;x.s=JSON.stringify(S)}}catch{}
+  try{const S=JSON.parse(x.s),h=heroUnit(me,'Герой'),N=h&&JSON.parse(h.s);if(N){S.td=Math.max(S.td,N.td);if(N.rc)S.rc=N.rc;x.s=JSON.stringify(S)}}catch{}
 }
 
 // Сумата и тройката при 3 зара и колко пъти се падат от 216
@@ -4823,7 +4825,7 @@ function cupHome(){
   const pic=e=>foePic(e.s.i),odd=e=>h?cupOdds(h,e.s,mage):'';
   const fight=(k,b)=>on?tipSay(b,'Първо довършете започнатата битка'):cupFight(k,b);
   const e=L[next],up=xp>=need&&need>0;
-  const me=el('section','box',el('h2','',h?.n||v.name||'Герой'),el('div','arh',facePic(faceKey(h?.fg||'warrior',h?.fw)),el('div','',el('p','',[v.race,'ниво '+N('lvl')].filter(Boolean).join(', ')),h?el('p','','ЖТ '+h.max+', АТ '+(h.a[0]?.[1]??'–')+', БЗ '+h.bz+', ТД '+h.td+(h.mm?', мана '+h.mm:'')):'',el('p','','Опит '+xp+' от '+need+(tr?', '+tr+' свободни ТР':'')))),
+  const me=el('section','box',el('h2','',h?.n||v.name||'Герой'),el('div','arh',facePic(faceKey(h?.fg||'warrior',h?.fw,h?.rc)),el('div','',el('p','',[v.race,'ниво '+N('lvl')].filter(Boolean).join(', ')),h?el('p','','ЖТ '+h.max+', АТ '+(h.a[0]?.[1]??'–')+', БЗ '+h.bz+', ТД '+h.td+(h.mm?', мана '+h.mm:'')):'',el('p','','Опит '+xp+' от '+need+(tr?', '+tr+' свободни ТР':'')))),
     (()=>{const b=el('div','arx',el('i'));b.firstChild.style.width=Math.min(100,need?xp/need*100:0)+'%';return b})(),
     el('div','row',on?'':up?act('Вдигни на ниво '+(N('lvl')+1),()=>{cupLevel=true;go('#arena/hero')},'main'):'',on?'':act('Листовка',()=>go('#arena/hero')),act('Запази героя',b=>{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);heroes[id]={v:cupRest(copy(v)),made:Date.now(),rev:1,dirty:true};local();later();tipSay(b,'Копие на героя е в „Герои“')}),act('Нов турнир',b=>ask(b,'Сегашният турнир и напредъкът на героя в него ще се изтрият.','Да, започни отначало',async()=>{store('ax16cup',null);go('#arena')}),'no')));
   const foe1=on?el('section','box',el('h2','','Започната битка'),el('p','','Срещу: '+L[c.now].n+', ниво '+(L[c.now].s.lvl||0)+'.'),act('Продължи битката',()=>{if(!B)warData(copy(T.battles.test));openWar()},'main'))
