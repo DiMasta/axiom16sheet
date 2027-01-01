@@ -2505,7 +2505,19 @@ async function cloud(){
 }
 
 /* профил: с Google игрите се отварят от всяко устройство; без него са вързани за браузъра */
+// Браузърът вътре в Messenger, Instagram, Viber и др. не пуска входа с Google („missing initial state“), затова сайтът се отваря в истинския
+function inApp(ua=navigator.userAgent){
+  const n=/FBAN\/Messenger|MessengerForiOS|Orca-Android|FB_IAB\/(MESSENGER|Orca)/i.test(ua)?'Messenger':/Instagram/i.test(ua)?'Instagram':/FBA[NV]|FB_IAB/i.test(ua)?'Facebook':/Viber/i.test(ua)?'Viber':/TikTok|musical_ly|BytedanceWebview/i.test(ua)?'TikTok':/Android.*; wv\)|\bLine\/|MicroMessenger|Snapchat|Twitter for|GSA\//i.test(ua)||/iPhone|iPad|iPod/.test(ua)&&!/Safari\//.test(ua)&&!navigator.standalone?'приложението':'';
+  return n&&{n,ios:/iPhone|iPad|iPod/.test(ua)};
+}
+function outMenu(b,I){
+  const r=b.getBoundingClientRect(),url=location.href,bare=url.replace(/^https?:\/\//,''),ours=Object.values(store('ax16')?.heroes||{}).some(h=>h.made);
+  ctxShow(r.left,r.bottom+6,[[I.ios?'Отвори в Safari':'Отвори в Chrome',()=>{location.href=I.ios?'x-safari-'+url:'intent://'+bare+'#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end'},'main'],
+    ['Копирай връзката',async()=>{let ok=1;try{await navigator.clipboard.writeText(url)}catch{const t=el('textarea');t.value=url;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}ctxHide();tipSay(b,ok?'Копирана е. Поставете я в '+(I.ios?'Safari':'Chrome'):url)}],['Отказ',ctxHide]],
+    'Отворихте сайта вътре в '+I.n+', а там Google не позволява вход. Отворете го в '+(I.ios?'Safari':'Chrome')+'. Ако бутонът не сработи: менюто ⋯ горе вдясно, „Отвори във външен браузър“.'+(ours?' Героите, направени тук, не се прехвърлят сами.':''));
+}
 async function login(b){
+  const I=inApp();if(I)return outMenu(b,I);
   if(b.disabled)return;b.disabled=true;
   const G=new fb.GoogleAuthProvider(),u=auth.currentUser;G.setCustomParameters({prompt:'select_account'});
   try{
