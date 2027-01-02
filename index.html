@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-ui,sans-serif}
 :focus-visible{outline:3px solid #2f62ff;outline-offset:1px}
-#view{position:fixed;inset:66px 12px 53px;overflow:auto;display:grid;place-content:safe center;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#view{position:fixed;inset:100px 12px 32px;overflow:auto;display:grid;place-content:safe center;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #sheet{position:relative;margin:0 auto;aspect-ratio:571/944;background:#fff;container-type:inline-size;width:min(100vw,100vh*571/944)}
 #sheet img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .f{position:absolute}
@@ -76,15 +76,19 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #fr{display:none}#fr.one{display:block;--f:40px}#fr.one::after{inset:3px}#fr.one::before{z-index:0}html:has(#war:not([hidden])) body,html:has(#war:not([hidden])){background:#fff}
 #bar{position:fixed;inset:0 0 auto;height:66px;z-index:8;pointer-events:none;color:#fff}#bar>*{pointer-events:auto}#bar .medal{pointer-events:none}
 #bar .c4 svg{display:block;width:24px;height:24px}#bar .c4.big svg{width:28px;height:28px}#bar .c4>span{display:none}#bar .c4:active{transform:scale(.92)}#bar .c4:focus-visible{outline:3px solid #fff;outline-offset:-2px}
-#bar .medal>:nth-child(3){right:112px}#bar .medal>:nth-child(4){right:162px}#bar .pfs{position:absolute;top:6px;pointer-events:auto}#bar .pfs .pf{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}#bar .pf>span:not(.pfi){display:none}
+#bar .tn{right:112px}#more.big~.tn{right:62px}#bar .pfs{position:absolute;right:12px;top:12px;pointer-events:auto}#bar .pfs .pf{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}#bar .pf>span:not(.pfi){display:none}
+.foot #view{bottom:53px}@media(max-height:700px){#bar .medal{transform:scale(.86);transform-origin:100% 0}#bar .medal.lft{transform-origin:0 0}#view{top:87px}}
 #bar .tn.on::before{content:'';position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#58d27a;border:2px solid #4a0e50}#bar .tn.wake::before{background:#ff6a5a}
-#bar>.ttl,#bar .who{position:absolute;left:112px;right:112px;top:13px;height:50px;min-height:0;align-content:center;text-align:center}#bar[data-r="4"]>:is(.ttl,.who){right:162px}@media(min-width:641px){#bar[data-r="3"]>:is(.ttl,.who){right:162px}#bar[data-r="4"]>:is(.ttl,.who){right:212px}}@media(max-width:640px){#bar .who small{white-space:normal;font-size:11.5px;line-height:1.1}}
-#bar .ttl b{font:clamp(17px,5.6vw,30px)/1.3 'Ruslan Display',Neucha,cursive;color:#f8a51b;text-shadow:0 2px 0 #2a052e}#bar .ttl small{color:#f3d9f5;line-height:1.15}#bar .ico rect{fill:none;stroke:currentColor}#bar .ico g{fill:currentColor}
+#bar>.ttl,#bar .who{position:absolute;left:112px;right:112px;top:13px;height:50px;min-height:0;align-content:center;text-align:center}#bar>.who{right:162px}@media(max-width:640px){#bar .who small{white-space:normal;font-size:11.5px;line-height:1.1}}
+#bar .ttl b{font:clamp(17px,5.6vw,30px)/1.3 'Ruslan Display',Neucha,cursive;color:#f8a51b;text-shadow:0 2px 0 #2a052e}#bar .ttl small{color:#f3d9f5;line-height:1.15}
 #bar .who{padding:0;border:0;background:none;color:inherit;font-family:inherit;cursor:pointer;display:grid;border-radius:8px}#bar .who .ttl{min-height:0}#bar .who .ttl b{font-size:clamp(15px,4.4vw,24px)}.who small::after{content:'\a0▾'}#bar .who:focus-visible{outline:3px solid #fff}
 .ed4{position:fixed;left:44px;right:44px;bottom:5px;display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none!important}.ed4>*{pointer-events:auto}
 #bar .ed4 .act,#bar .badge{min-height:42px;padding:5px 14px;border:1.5px solid #f2a21c;border-radius:9px;background:#3b0a41;color:#ffd27a;font-size:16px;line-height:1.15}.ed4 .badge{display:grid;align-items:center;font-size:15px;cursor:default}
-#bar .ed4 .main,#bar .ed4:not(:has(.main)) #turn{background:linear-gradient(#ffc65c,#f09a12);color:#3b0a41;border-color:#ffd88a;font-weight:600}
-#bar.tight .medal{height:66px}
+#bar .ed4 .main{background:linear-gradient(#ffc65c,#f09a12);color:#3b0a41;border-color:#ffd88a;font-weight:600}
+/* прегънатото ъгълче отгръща листа, както и плъзгането */
+#turn{position:absolute;z-index:3;right:0;bottom:0;width:4cqw;height:4cqw;padding:0;border:0;background:linear-gradient(315deg,#3d0c45 49%,#8f8674 50%,#d8d0be 58%,#fffdf6 82%);box-shadow:-1px -1px 3px #0006;cursor:pointer;transition:width .15s,height .15s}#turn::after{content:'';position:absolute;right:0;bottom:0;width:7cqw;height:5.5cqw}#sheet[data-p="2"] #turn{right:auto;left:0;transform:scaleX(-1)}@media(hover:hover){#turn:hover{width:7cqw;height:7cqw}}
+#flip{position:fixed;z-index:7;pointer-events:none}#flip div{position:absolute;inset:0}#flip i{position:absolute;display:block}#flip .fl1{filter:drop-shadow(-3px 3px 7px #1a031d99)}#flip .fl2 i{width:60px;background:linear-gradient(90deg,#000a,#0004 30%,#0000)}#flip .fl3 i{background:linear-gradient(270deg,#857b69,#c9c0ad 10px,#f7f2e6 34px,#fffdf7 62px,#efe8d8 130px,#faf6ec 220px)}
+#sheet.flip #two{display:block!important;z-index:3}#sheet.flip>*{visibility:visible!important;pointer-events:none}#sheet.flip #turn{display:none}
 #sheet{box-shadow:0 0 0 1px #f2a21c,0 6px 22px #1a031dcc}
 #bar[hidden],#page[hidden],#page [hidden]{display:none!important}
 .ico svg{width:20px;height:20px;flex:none}
@@ -144,7 +148,7 @@ body>:is(#more,#turn){display:none}
 /* страница 2 */
 #two{position:absolute;inset:0;background:#fff}
 #sheet[data-p="1"] #two{display:none}
-#sheet[data-p="2"]>:not(#two):not(#st){visibility:hidden}
+#sheet[data-p="2"]>:not(#two):not(#st):not(#turn){visibility:hidden}
 .cell{position:absolute;display:block;margin:0;padding:0 .3cqw;border:0;border-radius:0;background:none;color:var(--pen);font-family:Neucha,"Comic Sans MS",cursive;line-height:3.25cqw;text-align:left;white-space:nowrap;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .cell.mid{text-align:center;padding:0}
 button.cell{cursor:pointer}button.cell:focus-visible{background:#2f62ff1f}@media(hover:hover){button.cell:hover{background:#2f62ff1f}}
@@ -337,7 +341,6 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 .pfs{display:inline-flex}.pfs[hidden]{display:none!important}.pf{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 12px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font:500 15px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}.pf:hover{background:#f2f6fe}.pf:disabled{opacity:.55}.pf svg{width:20px;height:20px;flex:none}
 .pf.pfon{width:44px;padding:0;border:0;border-radius:50%;background:none}.pf.pfon:hover{box-shadow:0 0 0 4px #1111111f}.pfi{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:50%;overflow:hidden;background:var(--pen);color:#fff;font:500 19px/1 system-ui,sans-serif}.pfi img{width:100%;height:100%;object-fit:cover;display:block}
 #ctx .pfm{width:min(300px,calc(100vw - 16px))}#ctx .pfm .pfc{display:grid;justify-items:center;gap:4px;max-width:none;padding:20px 16px 16px;text-align:center;overflow-wrap:anywhere}#ctx .pfm .pfi{width:72px;height:72px;font-size:34px;margin-bottom:6px}#ctx .pfm small{color:#444;font-size:14px}#ctx .pfm b{font-size:18px}
-@media(max-width:640px){#bar .pfs{display:none}}
 /* начало */
 /* в духа на корицата: лилаво, златни рамки, букви като устав. Цветът на html оцветява и лентата с бутоните на телефона */
 html:has(.one),html:has(.one) body{background:#2c0631}
@@ -445,16 +448,15 @@ html:has(.one),html:has(.one) body{background:#2c0631}
 .cred{margin-top:26px;font-size:13.5px;line-height:1.45;color:#444}
 @media(max-width:640px){#war header{gap:4px;padding:0 4px}#war header .sq{width:34px}#war header .hs .act{width:36px}#book header{gap:8px;padding:8px 10px}#book header .act{padding:6px 10px}#book header h1{font-size:23px;min-width:0}#book header p{gap:5px;font-size:13px}#book header p b{font-size:21px}}
 @media(min-width:641px){#help .tabs{flex-wrap:wrap}}
-@media(max-width:350px){#bar .c4:not(.big){width:38px;height:38px;top:8px;right:60px}#bar .lft .c4:not(.big){right:auto;left:60px}#bar .medal .tn:nth-child(n){right:100px}#bar>:is(.ttl,.who){left:100px;right:100px}#bar[data-r="4"]>:is(.ttl,.who){right:140px}}
+@media(max-width:350px){#bar .c4:not(.big){width:38px;height:38px;top:8px;right:60px}#bar .lft .c4:not(.big){right:auto;left:60px}#bar .medal .tn:nth-child(n){right:100px}#bar>:is(.ttl,.who){left:100px;right:140px}}
 /* широк екран: листът е висок колкото рамката, а всичко друго е отстрани */
-@media(min-aspect-ratio:4/3){#view{inset:13px 12px}#bar{height:54px}#bar[data-r]>:is(.ttl,.who){right:calc(50vw + (100dvh - 26px)*.3025 + 8px);text-align:left;padding-left:4px}.ed4{left:auto;right:46px;flex-direction:column-reverse;align-items:flex-end}.zoomed #bar>.ttl,.zoomed #bar .who{display:none}}
+@media(min-aspect-ratio:4/3){#view,.foot #view{inset:13px 12px}#bar{height:54px}#bar:not(.x)>:is(.ttl,.who){right:calc(50vw + (100dvh - 26px)*.3025 + 8px);text-align:left;padding-left:4px}.ed4{left:auto;right:46px;flex-direction:column-reverse;align-items:flex-end}.zoomed #bar>.ttl,.zoomed #bar .who{display:none}}
 @media(min-aspect-ratio:4/3) and (max-height:520px){#bar>.ttl,#bar .who{left:98px!important;top:11px!important}#bar .ttl b{font-size:20px}}
 @media(max-width:480px){.ed4{left:30px;right:30px;gap:6px}#bar .ed4:has(.main,.badge)>*{padding:4px 9px;font-size:14px;min-width:0;white-space:normal}}
 </style></head><body>
 <div id="fr"></div><div id="bar" class="hall" hidden></div>
 <div id="page"></div>
-<div id="view"><main id="sheet"><img src="sheet.png?v=3" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><div id="two"><img src="sheet2.png" alt="Дневник на героя, Аксиом16, стр. 2 от 2"></div><span id="st" role="status"></span></main></div>
-<button id="turn" class="act" type="button">Инвентар и магии ›</button>
+<div id="view"><main id="sheet"><img src="sheet.png?v=3" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><div id="two"><img src="sheet2.png" alt="Дневник на героя, Аксиом16, стр. 2 от 2"></div><span id="st" role="status"></span><button id="turn" type="button"></button></main></div>
 <button id="more" class="c4 big" type="button" title="Действия с листа" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
 <div id="war" role="region" aria-label="Битка" hidden></div>
 <div id="ctx" hidden><div role="group" aria-label="Действия с листа"></div></div>
@@ -1897,13 +1899,52 @@ function fillSpells(sec){
 /* прелистване */
 let leaf=1,room2=0;const turnBtn=$('turn');
 function turn(n){
-  document.activeElement?.blur?.();hide();leaf=n;sheet.dataset.p=n;turnBtn.textContent=n===1?'Инвентар и магии ›':'‹ Герой';tip.hidden=true;
+  document.activeElement?.blur?.();hide();flat();leaf=n;sheet.dataset.p=n;turnBtn.title=turnBtn.ariaLabel=n===1?'Инвентар и магии':'Герой';tip.hidden=true;
   $('view').scrollTo(0,0);
 }
-turnBtn.onclick=()=>turn(leaf===1?2:1);sheet.dataset.p=1;
-{let s=null;const v=$('view');
-v.addEventListener('touchstart',e=>{const t=e.touches[0];s=e.touches.length===1&&zoom===1&&!e.target.closest('input:focus,textarea:focus')?[t.clientX,t.clientY]:null},{passive:true});
-v.addEventListener('touchend',e=>{if(!s||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];s=null;if(Math.abs(dx)>70&&Math.abs(dy)<50&&(dx<0?leaf===1:leaf===2))turn(dx<0?2:1)},{passive:true})}
+// Листът се прегъва по права през (f, .6h): вдясно от нея вече е втората страница, а самият лист ляга огледално вляво. t: 0 е първата страница, 1 е втората
+let flyer=0,flipBox=null;
+function flat(){cancelAnimationFrame(flyer);flipBox?.remove();flipBox=null;sheet.classList.remove('flip');$('two').style.clipPath=''}
+function bend(t){
+  const q=sheet.getBoundingClientRect(),w=q.width,h=q.height,a=.2*(1-t)*Math.min(1,t*5),n=[Math.cos(a),Math.sin(a)],c=[w*(1-t),h*.6],side=p=>(p[0]-c[0])*n[0]+(p[1]-c[1])*n[1],P=[[0,0],[w,0],[w,h],[0,h]],R=[];
+  if(!flipBox){flipBox=el('div','',el('div','fl2',el('i')),el('div','fl1',el('div','fl3',el('i'))));flipBox.id='flip';document.body.append(flipBox);sheet.classList.add('flip')}
+  P.forEach((p,i)=>{const z=P[(i+1)%4],d=side(p),e=side(z);if(d>=0)R.push(p);if(d>=0!==e>=0){const k=d/(d-e);R.push([p[0]+(z[0]-p[0])*k,p[1]+(z[1]-p[1])*k])}});
+  const poly=L=>L.length>2?'polygon('+L.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join()+')':'polygon(0 0,0 0,0 0)',[sh,fold]=flipBox.children,back=fold.firstChild,L=w*1.6,put1=(e,x,o)=>{e.style.cssText='left:'+x+'px;top:'+(c[1]-h*1.5)+'px;height:'+h*3+'px;transform-origin:'+o+' 50%;transform:rotate('+a+'rad)'};
+  Object.assign(flipBox.style,{left:q.left+'px',top:q.top+'px',width:w+'px',height:h+'px'});
+  $('two').style.clipPath=sh.style.clipPath=poly(R);back.style.clipPath=poly(R.map(p=>{const d=2*side(p);return[p[0]-d*n[0],p[1]-d*n[1]]}));
+  put1(sh.firstChild,c[0],'0');put1(back.firstChild,c[0]-L,'100%');back.firstChild.style.width=L+'px';fold.style.opacity=t>.8?(1-t)*5:1;
+}
+// Довършва прелистването от t до страницата, която е отворена
+function glide(t){
+  const to=leaf===2?1:0,d=to-t,ms=140+480*Math.abs(d),t0=performance.now();
+  const step=x=>{const k=Math.min(1,Math.max(0,(x-t0)/ms));if(k===1)return flat();bend(t+d*(1-(1-k)**2.4));flyer=requestAnimationFrame(step)};cancelAnimationFrame(flyer);bend(t);flyer=requestAnimationFrame(step);
+}
+function flipTo(n,t=leaf===2?1:0){
+  const soft=zoom===1&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(n===leaf&&!flipBox)return;
+  if(n!==leaf)turn(n);if(soft)glide(t);else flat();
+}
+turnBtn.onclick=()=>flipTo(leaf===1?2:1);sheet.dataset.p=1;
+{let s=null,drag=null;const v=$('view'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const start=(x,y,at)=>{s=zoom===1&&!at.closest('input:focus,textarea:focus')?{x,y,at:performance.now()}:null;drag=null};
+const move=(x,y)=>{
+  if(!s)return false;const dx=x-s.x,dy=y-s.y,way=leaf===1?-dx:dx;
+  if(drag===null){if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){s=null;return false}if(way<10||way<Math.abs(dy)*1.3)return false;document.activeElement?.blur?.();getSelection()?.removeAllRanges();hide();tip.hidden=true;cancelAnimationFrame(flyer);s.x+=leaf===1?-10:10}
+  const k=Math.max(0,Math.min(1,(leaf===1?s.x-x:x-s.x)/(sheet.offsetWidth*.8)));drag=leaf===1?k:1-k;if(!calm.matches)bend(drag);return true;
+};
+const end=(x,y)=>{
+  if(!s)return false;const q=s,dx=x-q.x,way=leaf===1?-dx:dx,t=drag,ms=performance.now()-q.at;s=null;drag=null;
+  if(t===null){if(way>70&&Math.abs(y-q.y)<50)flipTo(3-leaf);return false}
+  flipTo((leaf===1?t:1-t)>.3||way>35&&way/ms>.35?3-leaf:leaf,t);return true;
+};
+const stop=()=>{if(drag!==null)glide(drag);s=null;drag=null};
+v.addEventListener('touchstart',e=>{if(e.touches.length>1)return stop();start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
+v.addEventListener('touchmove',e=>{if(e.touches.length===1&&move(e.touches[0].clientX,e.touches[0].clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+v.addEventListener('touchend',e=>{if(!e.touches.length)end(e.changedTouches[0].clientX,e.changedTouches[0].clientY)},{passive:true});v.addEventListener('touchcancel',stop);
+// с мишка: влачене, с клавиатура: стрелките
+v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button&&!e.target.closest('button'))start(e.clientX,e.clientY,e.target)});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&s)move(e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&s&&end(e.clientX,e.clientY)){const no=x=>{x.stopPropagation();x.preventDefault()};addEventListener('click',no,true);setTimeout(()=>removeEventListener('click',no,true),0)}});
+addEventListener('keydown',e=>{const n={ArrowRight:2,ArrowLeft:1}[e.key];if(!n||e.ctrlKey||e.metaKey||e.altKey||bar.hidden||zoom>1||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)||!v.contains(document.elementFromPoint(innerWidth/2,innerHeight/2)))return;e.preventDefault();flipTo(n)})}
 
 /* --- какво значи всяка дума и картинка в листа --- */
 // [заглавие, обяснение, поле, чиято формула се добавя, места: x, y, ширина, височина]
@@ -2204,8 +2245,6 @@ const view=$('view');let zoom=1;
 function fitView(){
   const w=view.offsetWidth,h=view.offsetHeight;if(!w)return;document.body.classList.toggle('zoomed',zoom>1);
   sheet.style.width=Math.floor(Math.min(w,h*W/H))*zoom+'px';place();
-  // завъртулките под ъглите не бива да лягат върху листа
-  const q=sheet.getBoundingClientRect();bar.classList.toggle('tight',zoom>1||q.top<103&&q.left<44);
 }
 for(const v of[view,$('fr')])v.addEventListener('click',e=>{if(e.target===v)glowAt(e.clientX,e.clientY)});
 function zoomTo(z,x=innerWidth/2,y=innerHeight/2){
@@ -2256,8 +2295,7 @@ function ctxOpen(x,y){
   if(PICKFACE&&!locked())rows.push(['Портрет и фигура',()=>faceMenu(x,y,faceKey(figOf(heroes[cur].v)||autoTop(),isW(heroes[cur].v),raceOf(heroes[cur].v)),(k,w)=>{put('fig',k);put('face',w?'w':'m');tipSay('name','Портрет: '+(w?TOPW:TOPS)[k])})]);
   if(!locked()&&mode!=='cup')rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
   if(mode==='game'&&!locked()&&myHeroes().length)rows.push(['Избери от моите герои',()=>pickHero(x,y)]);
-  // на телефон профилът не се събира в рамката
-  if(innerWidth<=640&&known){const w=whoNow(),b=$('more');rows.push(w?['Профил: '+(w.n||w.e),()=>acctMenu(b,w)]:['Влез с Google',()=>{ctxHide();login(b).finally(()=>{b.disabled=false})}])}
+  if(mode!=='view')rows.unshift(['Хвърли зарове',()=>{ctxHide();askDice($('more'))}]);
   if(mode==='game')rows.push(['Покажи екрана на Dungeon Master',()=>{ctxHide();showScreen()}]);
   if(mode==='test')rows.push(['Герои…',()=>ctxHeroes(x,y)]);
   if(mode==='test'&&full(heroes[cur]))rows.push(['Изтрий героя',()=>ctxShow(x,y,[['Да, изтрий го',()=>{ctxHide();remove();location.replace('#heroes')},'no'],['Отказ',ctxHide]],'„'+(heroes[cur].v.name||'Герой без име')+'“ ще се изтрие'+(signed()?' от всичките ви устройства':'')+'. Това не може да се върне.'),'no']);
@@ -2492,6 +2530,8 @@ function drawAcct(){
     else{b.innerHTML=GLOGO;b.append(el('span','','Влез с Google'));b.title=b.ariaLabel='Влез с Google';b.onclick=()=>login(b)}
     s.replaceChildren(b);
   }
+  // профилът е в ъгъла; без него там е менюто
+  $('more').classList.toggle('big',!bar.querySelector('.pfs:not([hidden])'));
 }
 function acctMenu(b,w){
   const r=b.getBoundingClientRect();ctxShow(0,0,[]);ctxBox.className='pfm';
@@ -2676,12 +2716,11 @@ const go=h=>{if(location.hash===h||!h&&!location.hash)route();else location.hash
 const barBtn=(t,fn,c='')=>act(t,fn,c);
 const ring=(t,svg,fn,c='')=>Object.assign(act('',fn,'c4 '+c),{title:t,ariaLabel:t,innerHTML:svg});
 function setBar(back,title,...right){
-  const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи, листовки и код'}):el('span','ttl',...title);
-  // ляв ъгъл: назад и зарове; десен: менюто с действия, правила, музика, профил; долният ръб: другата страница и играта
-  const dice=right.find(b=>b?.matches?.('.ico')),R=[$('more'),ring('Правила',AID.book,()=>openHelp()),game&&ring('Музика',AID.note,()=>openTune(),'tn'),acct()].filter(Boolean);
-  if(dice){dice.classList.add('c4');dice.title=dice.ariaLabel='Хвърли зарове'}
-  bar.dataset.r=R.length;
-  bar.replaceChildren(el('div','medal lft',ring(back[0],BACKPIC,back[1],'back big'),dice||''),who,el('div','medal',...R),el('div','ed4',turnBtn,...right.filter(b=>b&&b!==dice)));queueMicrotask(tuneMark);
+  const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи, листовки и код'}):title?el('span','ttl',...title):'';
+  // ляв ъгъл: назад и правила; десен: профил и менюто с действия (в игра и музика); долният ръб: само в игра
+  const foot=right.filter(Boolean);document.body.classList.toggle('foot',foot.length>0);
+  bar.replaceChildren(el('div','medal lft',ring(back[0],BACKPIC,back[1],'back big'),ring('Правила',AID.book,()=>openHelp())),who,el('div','medal',acct(),$('more'),game?ring('Музика',AID.note,()=>openTune(),'tn'):''),el('div','ed4',...foot));
+  drawAcct();fitView();queueMicrotask(tuneMark);
 }
 const count=()=>{const L=Object.values(game.data.players||{});return[L.filter(p=>p.ready).length,L.length]};
 const diceBtn=()=>{const b=act('',askDice,'ico');b.innerHTML=ICON+'<span>Хвърли зарове</span>';return b};
@@ -2693,7 +2732,7 @@ function shareRoll(vals){
 function playerBar(){
   const p=me(),[r,n]=count(),play=game.data.phase==='play',pick=!p.ready&&myHeroes().length>0;bar.classList.toggle('pick',pick);
   setBar(['Начало',()=>go('')],[el('b','',game.data.name),el('small','',!online?'Няма връзка…':!p.ready?(play?'Играта върви, вие попълвате':'Попълнете героя си'):play?'Играта върви':'Готови '+r+' от '+n)],
-    diceBtn(),pick?act('Избери герой',b=>{const r=b.getBoundingClientRect();pickHero(r.left,r.bottom+6)},'heroes'):'',B&&B.ph!=='prep'?act(B.ph==='fight'&&B.turn.id===uid?'Ваш ред!':'Битка',openWar,'main'):p.ready?el('span','badge',play?'В игра':'Готов ✓'):act('Готов за игра',askReady,'main'));
+    pick?act('Избери герой',b=>{const r=b.getBoundingClientRect();pickHero(r.left,r.bottom+6)},'heroes'):'',B&&B.ph!=='prep'?act(B.ph==='fight'&&B.turn.id===uid?'Ваш ред!':'Битка',openWar,'main'):p.ready?el('span','badge',play?'В игра':'Готов ✓'):act('Готов за игра',askReady,'main'));
 }
 function roster(b){
   const r=b.getBoundingClientRect();
@@ -2745,7 +2784,7 @@ function setMode(m){
 }
 function testSheet(){
   setMode('test');if(store('ax16sync'))boot().catch(()=>{});
-  setBar(['Герои',()=>go('#heroes')],[el('b','','Дневник'),el('small','',signed()||store('ax16who')?'Пази се в профила ви':'Пази се в този браузър')],diceBtn());
+  setBar(['Герои',()=>go('#heroes')],null);
 }
 const wait=t=>{setMode('home');page.replaceChildren(el('div','in',el('p','lead',t)))};
 async function route(){
@@ -4933,7 +4972,7 @@ function cupHome(){
 let cupLevel=false;
 async function cupSheet(){
   keep=[heroes,cur];heroes={c:{v:copy(cupHero()),made:0,rev:0}};cur='c';setMode('cup');for(const f in byId)els[f].value=val(f);paint();
-  setBar(['Към турнира',()=>go('#arena')],[el('b','','Турнир'),el('small','','Героят в турнира, ниво '+(num('lvl')||0))],diceBtn());
+  setBar(['Към турнира',()=>go('#arena')],[el('b','','Турнир'),el('small','','Героят в турнира, ниво '+(num('lvl')||0))]);
   if(!cupLevel)return;cupLevel=false;const g=game,here=()=>game===g&&mode==='cup';
   if(val('tr')==='')await roll('tr');
   while(here()&&num('xp')>=num('next')){
