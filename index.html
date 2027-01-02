@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-ui,sans-serif}
 :focus-visible{outline:3px solid #2f62ff;outline-offset:1px}
-#view{position:fixed;inset:48px 0 0;overflow:auto;display:grid;place-content:safe center;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#view{position:fixed;inset:66px 12px 53px;overflow:auto;display:grid;place-content:safe center;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #sheet{position:relative;margin:0 auto;aspect-ratio:571/944;background:#fff;container-type:inline-size;width:min(100vw,100vh*571/944)}
 #sheet img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .f{position:absolute}
@@ -33,9 +33,6 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 #menu .over{color:#a33}#menu .off{opacity:.35}
 #menu .cur{font-weight:bold;text-decoration:underline}
 /* скрито меню: бледият бутон долу вляво или десен бутон на мишката */
-#more{position:fixed;left:env(safe-area-inset-left,0);bottom:env(safe-area-inset-bottom,0);z-index:8;width:48px;height:40px;padding:0;border:0;background:none;color:#111;opacity:.16;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#more svg{display:block;width:18px;height:18px;margin:20px auto 0}
-#more:hover,#more:focus-visible{opacity:.7}
 #sheet img{pointer-events:none} /* задържане върху листа да не отваря менюто за картинки */
 #view{-webkit-touch-callout:none}
 #sheet{-webkit-user-select:none;user-select:none}
@@ -75,14 +72,23 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 .ask.top{z-index:2} /* думата е по-важна от невидимото поле около бутона под нея */
 .ask:hover{background:#2f62ff1f}
 /* горна лента, начало и игра */
-#bar{position:fixed;inset:0 0 auto;height:48px;z-index:8;display:flex;align-items:center;gap:8px;padding:0 8px;background:#fff;border-bottom:1px solid #111}
+/* листът е в златна рамка като другите страници; бутоните са в нея: ъглите горе и долният ръб */
+#fr{display:none}#fr.one{display:block;--f:40px}#fr.one::after{inset:3px}#fr.one::before{z-index:0}html:has(#war:not([hidden])) body,html:has(#war:not([hidden])){background:#fff}
+#bar{position:fixed;inset:0 0 auto;height:66px;z-index:8;pointer-events:none;color:#fff}#bar>*{pointer-events:auto}#bar .medal{pointer-events:none}
+#bar .c4 svg{display:block;width:24px;height:24px}#bar .c4.big svg{width:28px;height:28px}#bar .c4>span{display:none}#bar .c4:active{transform:scale(.92)}#bar .c4:focus-visible{outline:3px solid #fff;outline-offset:-2px}
+#bar .medal>:nth-child(3){right:112px}#bar .medal>:nth-child(4){right:162px}#bar .pfs{position:absolute;top:6px;pointer-events:auto}#bar .pfs .pf{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}#bar .pf>span:not(.pfi){display:none}
+#bar .tn.on::before{content:'';position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#58d27a;border:2px solid #4a0e50}#bar .tn.wake::before{background:#ff6a5a}
+#bar>.ttl,#bar .who{position:absolute;left:112px;right:112px;top:13px;height:50px;min-height:0;align-content:center;text-align:center}#bar[data-r="4"]>:is(.ttl,.who){right:162px}@media(min-width:641px){#bar[data-r="3"]>:is(.ttl,.who){right:162px}#bar[data-r="4"]>:is(.ttl,.who){right:212px}}@media(max-width:640px){#bar .who small{white-space:normal;font-size:11.5px;line-height:1.1}}
+#bar .ttl b{font:clamp(17px,5.6vw,30px)/1.3 'Ruslan Display',Neucha,cursive;color:#f8a51b;text-shadow:0 2px 0 #2a052e}#bar .ttl small{color:#f3d9f5;line-height:1.15}#bar .ico rect{fill:none;stroke:currentColor}#bar .ico g{fill:currentColor}
+#bar .who{padding:0;border:0;background:none;color:inherit;font-family:inherit;cursor:pointer;display:grid;border-radius:8px}#bar .who .ttl{min-height:0}#bar .who .ttl b{font-size:clamp(15px,4.4vw,24px)}.who small::after{content:'\a0▾'}#bar .who:focus-visible{outline:3px solid #fff}
+.ed4{position:fixed;left:44px;right:44px;bottom:5px;display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none!important}.ed4>*{pointer-events:auto}
+#bar .ed4 .act,#bar .badge{min-height:42px;padding:5px 14px;border:1.5px solid #f2a21c;border-radius:9px;background:#3b0a41;color:#ffd27a;font-size:16px;line-height:1.15}.ed4 .badge{display:grid;align-items:center;font-size:15px;cursor:default}
+#bar .ed4 .main,#bar .ed4:not(:has(.main)) #turn{background:linear-gradient(#ffc65c,#f09a12);color:#3b0a41;border-color:#ffd88a;font-weight:600}
+#bar.tight .medal{height:66px}
+#sheet{box-shadow:0 0 0 1px #f2a21c,0 6px 22px #1a031dcc}
 #bar[hidden],#page[hidden],#page [hidden]{display:none!important}
-#bar .act{min-height:36px;padding:4px 10px;font-size:15px;flex:none;white-space:nowrap}
-#bar .back{border-color:transparent;padding:4px 6px}
-#bar .ico,#bar .main{display:flex;align-items:center;gap:7px;line-height:1.1}.ico svg{width:20px;height:20px;flex:none}
+.ico svg{width:20px;height:20px;flex:none}
 #page .ico{display:inline-flex;align-items:center;gap:8px}
-#bar .who{flex:1;min-width:0;align-self:stretch;padding:0 4px;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer;display:grid;align-content:center}
-#bar .who:hover{background:#fff6b8}.who small::after{content:' ▾'}
 .ttl{flex:1;min-width:0;display:grid;line-height:1.2}
 .ttl b,.ttl small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ttl b{font:19px/1.1 Neucha,cursive}
@@ -113,7 +119,7 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 .box .main{min-height:48px}
 .test{grid-template-columns:1fr auto;align-items:center}
 .test>div{display:grid;gap:6px}
-@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}#bar .back{font-size:26px;line-height:1;padding:4px 10px}#bar .back span{display:none}#bar .ico,#bar .main{white-space:normal;font-size:13px;padding:3px 8px;text-align:left}#bar .ico{width:88px}#bar .main{width:76px}#bar .heroes{width:70px;white-space:normal;font-size:13px;line-height:1.1;padding:3px 8px;text-align:left}#bar.pick .ico{width:auto;padding:3px 8px}#bar.pick .ico span{display:none}}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.test{grid-template-columns:1fr}}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .line .grow{flex:1 1 200px;text-align:left;overflow-wrap:anywhere}
@@ -134,9 +140,8 @@ body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.4 system-u
 .log{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}
 .log li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #dcdcdc;overflow-wrap:anywhere}
 .log time{flex:none;color:#555;font-variant-numeric:tabular-nums}
-body:not([data-mode=test]):not([data-mode=cup]):not([data-mode=game]):not([data-mode=view]) :is(#more,#turn){display:none}
+body>:is(#more,#turn){display:none}
 /* страница 2 */
-#turn{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:max(4px,env(safe-area-inset-bottom,0px));z-index:7;min-height:38px;padding:6px 14px}
 #two{position:absolute;inset:0;background:#fff}
 #sheet[data-p="1"] #two{display:none}
 #sheet[data-p="2"]>:not(#two):not(#st){visibility:hidden}
@@ -331,9 +336,8 @@ input.cell{outline:0;opacity:1;-webkit-text-fill-color:currentColor}input.cell:h
 /* профил */
 .pfs{display:inline-flex}.pfs[hidden]{display:none!important}.pf{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 12px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font:500 15px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}.pf:hover{background:#f2f6fe}.pf:disabled{opacity:.55}.pf svg{width:20px;height:20px;flex:none}
 .pf.pfon{width:44px;padding:0;border:0;border-radius:50%;background:none}.pf.pfon:hover{box-shadow:0 0 0 4px #1111111f}.pfi{display:grid;place-items:center;width:40px;height:40px;margin:auto;border-radius:50%;overflow:hidden;background:var(--pen);color:#fff;font:500 19px/1 system-ui,sans-serif}.pfi img{width:100%;height:100%;object-fit:cover;display:block}
-#bar .pf{width:38px;height:36px;padding:0;justify-content:center;border-radius:50%}#bar .pf>span:not(.pfi){display:none}#bar .pfi{width:34px;height:34px;font-size:17px}
 #ctx .pfm{width:min(300px,calc(100vw - 16px))}#ctx .pfm .pfc{display:grid;justify-items:center;gap:4px;max-width:none;padding:20px 16px 16px;text-align:center;overflow-wrap:anywhere}#ctx .pfm .pfi{width:72px;height:72px;font-size:34px;margin-bottom:6px}#ctx .pfm small{color:#444;font-size:14px}#ctx .pfm b{font-size:18px}
-@media(max-width:640px){body[data-mode=game] #bar .pfs{display:none}}
+@media(max-width:640px){#bar .pfs{display:none}}
 /* начало */
 /* в духа на корицата: лилаво, златни рамки, букви като устав. Цветът на html оцветява и лентата с бутоните на телефона */
 html:has(.one),html:has(.one) body{background:#2c0631}
@@ -418,7 +422,7 @@ html:has(.one),html:has(.one) body{background:#2c0631}
 /* правила и музика */
 .hs{display:flex;flex:none;gap:4px}.hs .act{width:38px;min-height:36px;padding:0!important;display:grid;place-items:center;position:relative}.hs svg{width:22px;height:22px}
 #page .hs .act{width:44px;min-height:44px}
-#bar .hs .act,#war header .hs .act{padding:0}
+#war header .hs .act{padding:0}
 .hs .on::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#1d7a34}.hs .wake{background:#ffd84a}.hs .wake::after{background:#c01818}
 #page .hs{margin-left:auto}#page .ptop{display:flex;margin-bottom:8px}
 #help,#tune{position:fixed;inset:0;z-index:17;background:#fff;display:flex;flex-direction:column;color:#111}
@@ -439,15 +443,19 @@ html:has(.one),html:has(.one) body{background:#2c0631}
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.songs .act{min-height:46px;text-align:left}.songs [aria-pressed=true]{background:#111;color:#fff}
 .vol{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 4px}.vol p{flex:1 1 100%;margin:0;font-size:17px;line-height:1.4}.vol label{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:16px}.vol input{flex:1;min-width:0;height:36px;accent-color:#111}
 .cred{margin-top:26px;font-size:13.5px;line-height:1.45;color:#444}
-@media(max-width:640px){#bar .ico span{display:none}#bar .ico{width:auto!important;padding:3px 8px!important}#bar{gap:4px;padding:0 4px}#bar.pick .hs{gap:0}#bar.pick .hs .act{width:32px;border-color:transparent}#bar.pick .heroes{width:58px;padding:3px 5px}#bar.pick .main{width:62px;padding:3px 6px}#bar.pick .back{padding:4px 5px}#bar.pick .ico{padding:3px 5px!important}#bar.pick .who{padding:0 2px}#bar.pick{gap:3px;padding:0 3px}#war header{gap:4px;padding:0 4px}#war header .sq{width:34px}#war header .hs .act{width:36px}#book header{gap:8px;padding:8px 10px}#book header .act{padding:6px 10px}#book header h1{font-size:23px;min-width:0}#book header p{gap:5px;font-size:13px}#book header p b{font-size:21px}}
-@media(max-width:360px){#bar.pick .ico{display:none!important}}
+@media(max-width:640px){#war header{gap:4px;padding:0 4px}#war header .sq{width:34px}#war header .hs .act{width:36px}#book header{gap:8px;padding:8px 10px}#book header .act{padding:6px 10px}#book header h1{font-size:23px;min-width:0}#book header p{gap:5px;font-size:13px}#book header p b{font-size:21px}}
 @media(min-width:641px){#help .tabs{flex-wrap:wrap}}
+@media(max-width:350px){#bar .c4:not(.big){width:38px;height:38px;top:8px;right:60px}#bar .lft .c4:not(.big){right:auto;left:60px}#bar .medal .tn:nth-child(n){right:100px}#bar>:is(.ttl,.who){left:100px;right:100px}#bar[data-r="4"]>:is(.ttl,.who){right:140px}}
+/* широк екран: листът е висок колкото рамката, а всичко друго е отстрани */
+@media(min-aspect-ratio:4/3){#view{inset:13px 12px}#bar{height:54px}#bar[data-r]>:is(.ttl,.who){right:calc(50vw + (100dvh - 26px)*.3025 + 8px);text-align:left;padding-left:4px}.ed4{left:auto;right:46px;flex-direction:column-reverse;align-items:flex-end}.zoomed #bar>.ttl,.zoomed #bar .who{display:none}}
+@media(min-aspect-ratio:4/3) and (max-height:520px){#bar>.ttl,#bar .who{left:98px!important;top:11px!important}#bar .ttl b{font-size:20px}}
+@media(max-width:480px){.ed4{left:30px;right:30px;gap:6px}#bar .ed4:has(.main,.badge)>*{padding:4px 9px;font-size:14px;min-width:0;white-space:normal}}
 </style></head><body>
-<div id="bar" hidden></div>
+<div id="fr"></div><div id="bar" class="hall" hidden></div>
 <div id="page"></div>
 <div id="view"><main id="sheet"><img src="sheet.png?v=3" alt="Дневник на героя, Аксиом16, стр. 1 от 2"><div id="two"><img src="sheet2.png" alt="Дневник на героя, Аксиом16, стр. 2 от 2"></div><span id="st" role="status"></span></main></div>
-<button id="turn" class="act main" type="button">Инвентар и магии ›</button>
-<button id="more" type="button" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
+<button id="turn" class="act" type="button">Инвентар и магии ›</button>
+<button id="more" class="c4 big" type="button" title="Действия с листа" aria-label="Действия с листа"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></button>
 <div id="war" role="region" aria-label="Битка" hidden></div>
 <div id="ctx" hidden><div role="group" aria-label="Действия с листа"></div></div>
 <div id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden><header><button id="bookBack" class="act" type="button">Назад</button><h1 id="bookTitle"></h1><p><span id="bookWhat">ТР</span> <b id="bookTr"></b><button id="bookRoll" type="button" aria-label="Хвърли Точки за Развитие"></button></p><span id="bookAid"></span></header><div class="bar"><input id="bookFind" type="search" placeholder="Търсене" aria-label="Търсене" autocomplete="off"><div id="bookJump"></div></div><div id="bookList"></div></div>
@@ -2192,11 +2200,14 @@ addEventListener('scroll',place,true);
 
 /* --- мащаб: целият лист по подразбиране; щипване, Ctrl + колелце, Ctrl и + − 0, двойно натискане --- */
 const view=$('view');let zoom=1;
-// Бутонът за другата страница стои в празното място; ако няма такова, листът му отстъпва долния край
+// Мястото за листа е вътре в рамката; задава го стилът на #view
 function fitView(){
-  const w=Math.min(innerWidth,(innerHeight-48)*W/H),gap=(innerHeight-48-w*H/W)/2,free=(innerWidth-w)/2>190||gap>=46?0:Math.min(46,46-gap);
-  view.style.bottom=free+'px';sheet.style.width=Math.floor(Math.min(innerWidth,(innerHeight-48-free)*W/H))*zoom+'px';place();
+  const w=view.offsetWidth,h=view.offsetHeight;if(!w)return;document.body.classList.toggle('zoomed',zoom>1);
+  sheet.style.width=Math.floor(Math.min(w,h*W/H))*zoom+'px';place();
+  // завъртулките под ъглите не бива да лягат върху листа
+  const q=sheet.getBoundingClientRect();bar.classList.toggle('tight',zoom>1||q.top<103&&q.left<44);
 }
+for(const v of[view,$('fr')])v.addEventListener('click',e=>{if(e.target===v)glowAt(e.clientX,e.clientY)});
 function zoomTo(z,x=innerWidth/2,y=innerHeight/2){
   const a=sheet.getBoundingClientRect(),fx=(x-a.left)/a.width,fy=(y-a.top)/a.height;
   zoom=Math.max(1,Math.min(6,z));if(zoom<1.03)zoom=1;fitView();
@@ -2245,6 +2256,8 @@ function ctxOpen(x,y){
   if(PICKFACE&&!locked())rows.push(['Портрет и фигура',()=>faceMenu(x,y,faceKey(figOf(heroes[cur].v)||autoTop(),isW(heroes[cur].v),raceOf(heroes[cur].v)),(k,w)=>{put('fig',k);put('face',w?'w':'m');tipSay('name','Портрет: '+(w?TOPW:TOPS)[k])})]);
   if(!locked()&&mode!=='cup')rows.push(['Изчисти целия лист',()=>ctxShow(x,y,[['Да, изчисти всичко',()=>{ctxHide();resetSheet()},'no'],['Отказ',ctxHide]],'Всички полета на този герой ще се изтрият, включително името. Това не може да се върне.')]);
   if(mode==='game'&&!locked()&&myHeroes().length)rows.push(['Избери от моите герои',()=>pickHero(x,y)]);
+  // на телефон профилът не се събира в рамката
+  if(innerWidth<=640&&known){const w=whoNow(),b=$('more');rows.push(w?['Профил: '+(w.n||w.e),()=>acctMenu(b,w)]:['Влез с Google',()=>{ctxHide();login(b).finally(()=>{b.disabled=false})}])}
   if(mode==='game')rows.push(['Покажи екрана на Dungeon Master',()=>{ctxHide();showScreen()}]);
   if(mode==='test')rows.push(['Герои…',()=>ctxHeroes(x,y)]);
   if(mode==='test'&&full(heroes[cur]))rows.push(['Изтрий героя',()=>ctxShow(x,y,[['Да, изтрий го',()=>{ctxHide();remove();location.replace('#heroes')},'no'],['Отказ',ctxHide]],'„'+(heroes[cur].v.name||'Герой без име')+'“ ще се изтрие'+(signed()?' от всичките ви устройства':'')+'. Това не може да се върне.'),'no']);
@@ -2258,10 +2271,10 @@ function ctxHeroes(x,y){
   ctxShow(x,y,rows);
 }
 function resetSheet(){const h=heroes[cur];h.v={};h.rev++;h.dirty=true;swap(cur);h.asked=true;local();later()}
-$('more').onclick=()=>ctxOpen(8,innerHeight-8);
+$('more').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();ctxOpen(r.right,r.bottom+6)};
 addEventListener('pointerdown',e=>{mouse=e.pointerType==='mouse';editing=e.target===document.activeElement&&!!byId[e.target.id]},true);
 view.addEventListener('mousedown',e=>{if(e.button===2&&!editing)e.preventDefault()}); // десният бутон да не отваря списъка на полето
-view.addEventListener('contextmenu',e=>{
+for(const v of[view,$('fr')])v.addEventListener('contextmenu',e=>{
   if(editing||!mouse)return;e.preventDefault();
   if(ctx.hidden)ctxOpen(e.clientX,e.clientY);
 });
@@ -2661,9 +2674,14 @@ sheet.addEventListener('click',e=>{const f=e.target.closest('.f.no:not(.lock)');
 /* горната лента */
 const go=h=>{if(location.hash===h||!h&&!location.hash)route();else location.hash=h};
 const barBtn=(t,fn,c='')=>act(t,fn,c);
+const ring=(t,svg,fn,c='')=>Object.assign(act('',fn,'c4 '+c),{title:t,ariaLabel:t,innerHTML:svg});
 function setBar(back,title,...right){
   const who=mode==='game'?Object.assign(el('button','who',el('span','ttl',...title)),{type:'button',onclick:e=>roster(e.currentTarget),title:'Играчи, листовки и код'}):el('span','ttl',...title);
-  bar.replaceChildren(Object.assign(act('',back[1],'back'),{ariaLabel:back[0],innerHTML:'‹<span> '+back[0]+'</span>'}),who,...right,aids());
+  // ляв ъгъл: назад и зарове; десен: менюто с действия, правила, музика, профил; долният ръб: другата страница и играта
+  const dice=right.find(b=>b?.matches?.('.ico')),R=[$('more'),ring('Правила',AID.book,()=>openHelp()),game&&ring('Музика',AID.note,()=>openTune(),'tn'),acct()].filter(Boolean);
+  if(dice){dice.classList.add('c4');dice.title=dice.ariaLabel='Хвърли зарове'}
+  bar.dataset.r=R.length;
+  bar.replaceChildren(el('div','medal lft',ring(back[0],BACKPIC,back[1],'back big'),dice||''),who,el('div','medal',...R),el('div','ed4',turnBtn,...right.filter(b=>b&&b!==dice)));queueMicrotask(tuneMark);
 }
 const count=()=>{const L=Object.values(game.data.players||{});return[L.filter(p=>p.ready).length,L.length]};
 const diceBtn=()=>{const b=act('',askDice,'ico');b.innerHTML=ICON+'<span>Хвърли зарове</span>';return b};
@@ -2722,13 +2740,12 @@ function clear(){
 }
 const themeOf=c=>{$('theme').content=c}; // лентата на браузъра на телефон
 function setMode(m){
-  themeOf('#ffffff');
-  mode=m;document.body.dataset.mode=m;page.hidden=m!=='home'&&m!=='dm';bar.hidden=!page.hidden;
+  mode=m;document.body.dataset.mode=m;page.hidden=m!=='home'&&m!=='dm';bar.hidden=!page.hidden;$('fr').className=page.hidden?'one':'';themeOf(page.hidden?'#2c0631':'#ffffff');
   if(page.hidden){turn(1);zoom=1;gate();fitView();paint();view.scrollTo(0,0)}else page.scrollTop=0;
 }
 function testSheet(){
   setMode('test');if(store('ax16sync'))boot().catch(()=>{});
-  setBar(['Герои',()=>go('#heroes')],[el('b','','Листовка на героя'),el('small','',signed()||store('ax16who')?'Пази се в профила ви':'Пази се в този браузър')],diceBtn());
+  setBar(['Герои',()=>go('#heroes')],[el('b','','Дневник'),el('small','',signed()||store('ax16who')?'Пази се в профила ви':'Пази се в този браузър')],diceBtn());
 }
 const wait=t=>{setMode('home');page.replaceChildren(el('div','in',el('p','lead',t)))};
 async function route(){
@@ -2843,7 +2860,7 @@ function heroesPage(){
 function glowAt(x,y){
   const g=el('span','glow4');g.style.cssText=`left:${x}px;top:${y}px`;
   for(let i=0;i<9;i++){const p=el('i'),a=(i+Math.random())*Math.PI*2/9,d=50+Math.random()*80;p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');g.append(p)}
-  page.append(g);setTimeout(()=>g.remove(),750);
+  (page.hidden?document.body:page).append(g);setTimeout(()=>g.remove(),750);
 }
 // Лилавите страници светват, където ги докоснеш, и текстът по тях не се маркира
 function glowing(box){
@@ -3623,8 +3640,8 @@ function warData(x){
   watchAct(x);relost();autoAct();think();
 }
 function wreset(){if(game?.dm&&!game.local&&B)fb.remove(dbAt('ink/'+game.code)).catch(()=>{});inkReset();jsave();J=null;lost={};B=null;wz=1;wsel=wgo=waim=wseen=wui=wdrag=null;wbrush='';wedit=false;wopen=new Set();wturn=wdone='';wbusy=false;whp={};fxDone=new Set();wact=null;wuntil=0;wclaim=finKey=wfin=''}
-function openWar(){if(!B)return;ctxHide();hideBookNow();document.activeElement?.blur?.();war.hidden=false;if(!wui)buildWar();drawWar();inkTools();think()}
-function closeWar(){war.hidden=true;if(game)game.warOff=true}
+function openWar(){if(!B)return;ctxHide();hideBookNow();document.activeElement?.blur?.();war.hidden=false;themeOf('#ffffff');if(!wui)buildWar();drawWar();inkTools();think()}
+function closeWar(){war.hidden=true;if(!bar.hidden)themeOf('#2c0631');if(game)game.warOff=true}
 
 /* екран */
 function buildWar(){
